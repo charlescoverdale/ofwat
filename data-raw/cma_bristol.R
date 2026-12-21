@@ -27,23 +27,59 @@ build_cma_bristol <- function() {
     list("^Total revenue", "allowed_revenue", "appointee", "Total revenue")
   )
   notes_ofwat <- c(
-    totex = "Ofwat's PR14 FD after Bristol's menu choice, as reported by the CMA.",
+    totex_menu = paste("Ofwat's PR14 totex allowance after Bristol's menu choice, as reported",
+                       "by the CMA. Ofwat's baseline, which the CMA compares its own totex with,",
+                       "is metric 'totex' (GBP 409m)."),
     allowed_revenue = "Ofwat's PR14 FD as reported by the CMA; includes a menu adjustment of GBP -16.9m."
   )
   out <- list()
   for (r0 in rows) {
     r <- row_values(t, r0[[1]], n = 2, fixed_label = FALSE)
     loc <- paste0(page_ref("Table 11.7", r$page), ", row '", r0[[4]], "'")
+    # Table 11.7's Ofwat totex is the allowance after Bristol's menu choice;
+    # it is kept as 'totex_menu', and 'totex' for Ofwat comes from Table 7.4.
+    ofwat_metric <- if (r0[[2]] == "totex") "totex_menu" else r0[[2]]
     out[[length(out) + 1]] <- rbind(
-      det_row("PR14", "Ofwat", "final_determination", "BRL", r0[[3]], r0[[2]], r$values[2],
+      det_row("PR14", "Ofwat", "final_determination", "BRL", r0[[3]], ofwat_metric, r$values[2],
               "GBP m", pb, "2015-20", "cma_pr14_bristol", paste0(loc, ", column 'Ofwat PR14'"),
-              notes_ofwat[[r0[[2]]]]),
+              notes_ofwat[[ofwat_metric]]),
       det_row("PR14", "CMA", "redetermination", "BRL", r0[[3]], r0[[2]], r$values[1],
               "GBP m", pb, "2015-20", "cma_pr14_bristol",
               paste0(loc, ", column 'CMA final determination'"),
               if (r0[[3]] == "appointee") "Retail revenue unchanged from Ofwat's FD (indicative)." else NA_character_)
     )
   }
+
+  # PR14: CMA report, Table 7.4 (overall assessment of totex). Columns:
+  # Bristol business plan, Ofwat final determination, CMA econometric
+  # benchmarking assessment (the CMA's determination, paragraph 51 of the
+  # summary), CMA business plan low and high cases. Ofwat's column is its
+  # baseline before the menu choice, which is what the CMA compares with.
+  t74 <- table_block(l15, "Table 7.4:")
+  rows74 <- list(c("Wholesale base expenditure", "totex_base"),
+                 c("Add enhancement", "totex_enhancement"),
+                 c("Totex", "totex"))
+  v74 <- list()
+  for (r0 in rows74) {
+    r <- row_values(t74, r0[1], n = 5)
+    v74[[r0[2]]] <- r$values
+    loc <- paste0(page_ref("Table 7.4", r$page), ", row '", r0[1], "'")
+    out[[length(out) + 1]] <- det_row(
+      "PR14", "Ofwat", "final_determination", "BRL", "wholesale", r0[2], r$values[2],
+      "GBP m", pb, "2015-20", "cma_pr14_bristol",
+      paste0(loc, ", column 'Ofwat final determination'"),
+      "Ofwat's PR14 FD before Bristol's menu choice, as reported by the CMA. The allowance after the menu choice is metric 'totex_menu'.")
+    if (r0[2] != "totex") {
+      out[[length(out) + 1]] <- det_row(
+        "PR14", "CMA", "redetermination", "BRL", "wholesale", r0[2], r$values[3],
+        "GBP m", pb, "2015-20", "cma_pr14_bristol",
+        paste0(loc, ", column 'Econometric benchmarking assessment'"), NA_character_)
+    }
+  }
+  stopifnot(
+    identical(v74$totex[2:3], c(409, 428.6)),
+    all.equal(v74$totex_base + v74$totex_enhancement, v74$totex)
+  )
 
   # PR09: Competition Commission report, TABLE 2 (net capex) and the K
   # factors in paragraph 12.8, 2007-08 prices.
@@ -77,6 +113,8 @@ build_cma_bristol <- function() {
   det <- do.call(rbind, out)
   stopifnot(
     det$value[det$review == "PR14" & det$decided_by == "CMA" & det$metric == "totex"] == 428.6,
+    det$value[det$review == "PR14" & det$decided_by == "Ofwat" & det$metric == "totex"] == 409,
+    det$value[det$review == "PR14" & det$metric == "totex_menu"] == 437.8,
     det$value[det$review == "PR09" & det$decided_by != "Ofwat" & det$metric == "capex_net"] == 243.5
   )
   det
@@ -99,7 +137,9 @@ build_cma_bristol_wacc <- function() {
     if (m != "asset_beta") v <- v / 100
     out[[length(out) + 1]] <- wacc_row(
       "PR14", "CMA", "BRL", m, v, "RPI-real", "cma_pr14_bristol",
-      paste0(page_ref("Table 10.4", r$page), ", row '", rows[[m]], "', column 'CMA point estimate'"))
+      paste0(page_ref("Table 10.4", r$page), ", row '", rows[[m]], "', column 'CMA point estimate'"),
+      if (m == "cost_of_embedded_debt")
+        "Notional embedded debt for a water only company, within a range of 2.9% to 3.15% that includes a 0.1% issuance cost and a premium for small companies (paragraphs 10.80 to 10.82). Not like-for-like with Ofwat's sector-wide 2.65%, which excludes issuance costs." else NA_character_)
   }
   # Wholesale WACC: paragraph 10.230 states the CMA's wholesale cost of
   # capital after a -0.11 percentage point wholesale-appointee adjustment.

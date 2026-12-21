@@ -17,6 +17,12 @@
 #' `retail_margin_adjustment` is signed so that `wacc_wholesale` equals
 #' `wacc_appointee` plus the adjustment.
 #'
+#' Betas follow the reports: `unlevered_beta` excludes the debt beta term,
+#' and `asset_beta` adds it (`unlevered_beta` plus `debt_beta` times
+#' notional gearing, up to rounding). Some reviews give only one of the two. Other
+#' summaries, such as the UK Regulators Network's, may quote the asset
+#' beta, so compare like with like.
+#'
 #' In this version, Ofwat's own values appear as reported in CMA and
 #' Competition Commission documents.
 #'

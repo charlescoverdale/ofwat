@@ -78,7 +78,7 @@
 "PR14","Ofwat","Ofwat",,"debt_beta",0,"RPI-real","cma_pr19_final","Table 9-39 (PDF page 1103), row 'Debt beta', column 'Ofwat PR14'","Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported')."
 "PR14","Ofwat","Ofwat",,"equity_beta",0.8,"RPI-real","cma_pr19_final","Table 9-39 (PDF page 1103), row 'Equity beta', column 'Ofwat PR14'","Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported')."
 "PR14","Ofwat","Ofwat",,"cost_of_new_debt",0.02,"RPI-real","cma_pr19_final","Table 9-39 (PDF page 1103), row 'Cost of new debt', column 'Ofwat PR14'","Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported')."
-"PR14","Ofwat","Ofwat",,"cost_of_embedded_debt",0.0265,"RPI-real","cma_pr19_final","Table 9-39 (PDF page 1103), row 'Cost of embedded debt', column 'Ofwat PR14'","Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported')."
+"PR14","Ofwat","Ofwat",,"cost_of_embedded_debt",0.0265,"RPI-real","cma_pr19_final","Table 9-39 (PDF page 1103), row 'Cost of embedded debt', column 'Ofwat PR14'","Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported'). Excludes Ofwat's 0.1% allowance for issuance costs; with it the figure is 2.75% (CMA 2015 Bristol report, paragraph 10.33)."
 "PR14","Ofwat","Ofwat",,"share_of_new_debt",0.25,"RPI-real","cma_pr19_final","Table 9-39 (PDF page 1103), row 'Proportion of new debt', column 'Ofwat PR14'","Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported')."
 "PR14","Ofwat","Ofwat",,"additional_borrowing_costs",0.001,"RPI-real","cma_pr19_final","Table 9-39 (PDF page 1103), row 'Issuance and Liquidity costs', column 'Ofwat PR14'","Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported')."
 "PR14","Ofwat","Ofwat",,"cost_of_debt",0.0259,"RPI-real","cma_pr19_final","Table 9-39 (PDF page 1103), row 'Pre-tax cost of debt', column 'Ofwat PR14'","Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported')."
@@ -99,7 +99,7 @@
 "PR14","Ofwat","CMA","BRL","cost_of_debt",0.0261,"RPI-real","cma_pr14_bristol","Table 10.4 (PDF page 343), row 'Cost of debt', column 'CMA point estimate'",
 "PR14","Ofwat","CMA","BRL","cost_of_equity",0.0573,"RPI-real","cma_pr14_bristol","Table 10.4 (PDF page 343), row 'Cost of equity', column 'CMA point estimate'",
 "PR14","Ofwat","CMA","BRL","wacc_appointee",0.0378,"RPI-real","cma_pr14_bristol","Table 10.4 (PDF page 343), row 'Appointee WACC', column 'CMA point estimate'",
-"PR14","Ofwat","CMA","BRL","cost_of_embedded_debt",0.0295,"RPI-real","cma_pr14_bristol","Table 10.4 (PDF page 343), row 'Cost of embedded debt', column 'CMA point estimate'",
+"PR14","Ofwat","CMA","BRL","cost_of_embedded_debt",0.0295,"RPI-real","cma_pr14_bristol","Table 10.4 (PDF page 343), row 'Cost of embedded debt', column 'CMA point estimate'","Notional embedded debt for a water only company, within a range of 2.9% to 3.15% that includes a 0.1% issuance cost and a premium for small companies (paragraphs 10.80 to 10.82). Not like-for-like with Ofwat's sector-wide 2.65%, which excludes issuance costs."
 "PR14","Ofwat","CMA","BRL","cost_of_new_debt",0.016,"RPI-real","cma_pr14_bristol","Table 10.4 (PDF page 343), row 'Cost of new debt', column 'CMA point estimate'",
 "PR14","Ofwat","CMA","BRL","rfr",0.0125,"RPI-real","cma_pr14_bristol","Table 10.4 (PDF page 343), row 'RFR', column 'CMA point estimate'",
 "PR14","Ofwat","CMA","BRL","erp",0.0525,"RPI-real","cma_pr14_bristol","Table 10.4 (PDF page 343), row 'ERP', column 'CMA point estimate'",

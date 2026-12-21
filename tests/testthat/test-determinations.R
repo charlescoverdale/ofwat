@@ -48,6 +48,18 @@ test_that("the PR24 CMA revenue uplift matches the published total", {
   expect_equal(uplift, 463)
 })
 
+test_that("PR14 Ofwat totex is the pre-menu baseline the CMA compared with", {
+  # CMA Bristol Water 2015 report, Table 7.4 and Table 11.7.
+  d <- ofwat_determinations("PR14", company = "BRL", decided_by = "Ofwat")
+  expect_equal(d$value[d$metric == "totex"], 409)
+  expect_equal(d$value[d$metric == "totex_menu"], 437.8)
+  expect_equal(d$value[d$metric == "totex_base"] + d$value[d$metric == "totex_enhancement"],
+               d$value[d$metric == "totex"])
+  cma <- ofwat_determinations("PR14", metric = c("totex", "totex_base", "totex_enhancement"),
+                              decided_by = "CMA")
+  expect_equal(sum(cma$value[cma$metric != "totex"]), cma$value[cma$metric == "totex"])
+})
+
 test_that("PR24 gated funding is separate and flagged in the CMA totex", {
   # CMA PR24 Volume 5, Tables 10.2 to 14.2, row 'Potential further funding'.
   g <- ofwat_determinations("PR24", metric = "totex_enhancement_gated")

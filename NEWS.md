@@ -13,7 +13,9 @@
   determination figures as reported in them. The CMA's PR24 enhancement
   totex includes potential further funding for schemes moved into gated
   processes; that amount is given separately as
-  `"totex_enhancement_gated"` and flagged in `notes`.
+  `"totex_enhancement_gated"` and flagged in `notes`. For PR14, Ofwat's
+  `"totex"` is its baseline (the figure the CMA compared with) and the
+  allowance after Bristol Water's menu choice is `"totex_menu"`.
 * `ofwat_wacc()`: allowed return on capital and its components for PR09 to
   PR24, on the price basis in which each was set.
 * `ofwat_sources()`: provenance of every bundled value.

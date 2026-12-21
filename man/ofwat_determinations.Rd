@@ -20,9 +20,9 @@ all.}
 
 \item{metric}{Metric name. One or more of \code{"totex"}, \code{"totex_base"},
 \code{"totex_base_modelled"}, \code{"totex_base_unmodelled"},
-\code{"totex_enhancement"}, \code{"totex_enhancement_gated"}, \code{"totex_other"},
-\code{"allowed_revenue"},
-\code{"average_bill"}, \code{"capex_net"} and \code{"k_factor"}.}
+\code{"totex_enhancement"}, \code{"totex_enhancement_gated"}, \code{"totex_menu"},
+\code{"totex_other"}, \code{"allowed_revenue"}, \code{"average_bill"}, \code{"capex_net"}
+and \code{"k_factor"}.}
 
 \item{decided_by}{Body that made the decision: \code{"Ofwat"}, \code{"CMA"} or
 \code{"Competition Commission"}.}
@@ -75,6 +75,12 @@ funding" for schemes it moved to Ofwat's gated processes, money that is
 released only if the schemes go ahead. That amount is given separately
 as \code{"totex_enhancement_gated"} (before frontier shift) and flagged in
 \code{notes}, so the confirmed allowance can be told apart.
+
+At PR14 a company's totex allowance depended on where it chose to sit on
+Ofwat's totex menu. For Bristol Water, Ofwat's \code{"totex"} is its
+baseline (GBP 409m), which is what the CMA compared its own GBP 428.6m
+with; the allowance after Bristol's menu choice (GBP 437.8m) is
+\code{"totex_menu"}.
 }
 \examples{
 # CMA and Ofwat allowed revenue for the five PR24 disputing companies

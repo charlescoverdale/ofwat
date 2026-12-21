@@ -42,6 +42,12 @@ allowance, for example Bristol Water's cost of debt at PR19. The
 \code{retail_margin_adjustment} is signed so that \code{wacc_wholesale} equals
 \code{wacc_appointee} plus the adjustment.
 
+Betas follow the reports: \code{unlevered_beta} excludes the debt beta term,
+and \code{asset_beta} adds it (\code{unlevered_beta} plus \code{debt_beta} times
+notional gearing, up to rounding). Some reviews give only one of the two. Other
+summaries, such as the UK Regulators Network's, may quote the asset
+beta, so compare like with like.
+
 In this version, Ofwat's own values appear as reported in CMA and
 Competition Commission documents.
 }

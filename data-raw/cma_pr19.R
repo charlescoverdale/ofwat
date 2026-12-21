@@ -143,7 +143,9 @@ build_cma_pr19_wacc <- function() {
     out[[length(out) + 1]] <- wacc_row(
       "PR14", "Ofwat", NA_character_, m, r$values[3], "RPI-real", "cma_pr19_final",
       paste0(page_ref("Table 9-39", r$page), ", row '", rows[[m]], "', column 'Ofwat PR14'"),
-      "Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported').")
+      paste0("Ofwat's PR14 FD as reported by the CMA (Table 9-39, 'presented as reported').",
+             if (m == "cost_of_embedded_debt")
+               " Excludes Ofwat's 0.1% allowance for issuance costs; with it the figure is 2.75% (CMA 2015 Bristol report, paragraph 10.33)." else ""))
   }
 
   # Bristol's company-specific cost of debt (Table 13-5, CMA column). The

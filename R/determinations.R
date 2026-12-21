@@ -22,15 +22,21 @@
 #' as `"totex_enhancement_gated"` (before frontier shift) and flagged in
 #' `notes`, so the confirmed allowance can be told apart.
 #'
+#' At PR14 a company's totex allowance depended on where it chose to sit on
+#' Ofwat's totex menu. For Bristol Water, Ofwat's `"totex"` is its
+#' baseline (GBP 409m), which is what the CMA compared its own GBP 428.6m
+#' with; the allowance after Bristol's menu choice (GBP 437.8m) is
+#' `"totex_menu"`.
+#'
 #' @param review Price review, for example `"PR24"`. `NULL` (default) for
 #'   all.
 #' @param company Ofwat company code, for example `"ANH"`. See
 #'   [ofwat_companies()].
 #' @param metric Metric name. One or more of `"totex"`, `"totex_base"`,
 #'   `"totex_base_modelled"`, `"totex_base_unmodelled"`,
-#'   `"totex_enhancement"`, `"totex_enhancement_gated"`, `"totex_other"`,
-#'   `"allowed_revenue"`,
-#'   `"average_bill"`, `"capex_net"` and `"k_factor"`.
+#'   `"totex_enhancement"`, `"totex_enhancement_gated"`, `"totex_menu"`,
+#'   `"totex_other"`, `"allowed_revenue"`, `"average_bill"`, `"capex_net"`
+#'   and `"k_factor"`.
 #' @param decided_by Body that made the decision: `"Ofwat"`, `"CMA"` or
 #'   `"Competition Commission"`.
 #'

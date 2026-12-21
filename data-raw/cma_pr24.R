@@ -3,8 +3,7 @@
 # determinations dated 10 March 2026, published 26 March 2026.
 #
 # Ofwat's own PR24 figures for these companies are kept here only as the
-# CMA reports them (decided_by = "Ofwat", source = the CMA document). Rows
-# from Ofwat's own publications come from the Ofwat build scripts.
+# CMA reports them (decided_by = "Ofwat", source = the CMA document).
 
 pr24_companies <- data.frame(
   label = c("Anglian", "Northumbrian", "South East", "Southern", "Wessex"),

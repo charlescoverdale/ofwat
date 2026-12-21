@@ -41,9 +41,7 @@ The tables are built by scripts that parse the published PDFs, record a SHA-256 
 ## Installation
 
 ```r
-install.packages("ofwat")
-
-# Or install the development version from GitHub
+# ofwat is not on CRAN yet: install it from GitHub
 # install.packages("devtools")
 devtools::install_github("charlescoverdale/ofwat")
 ```
@@ -162,7 +160,7 @@ Pennon bought Bristol Water in 2021 and moved its business into South West Water
 | PR19 | 2020-25 | CMA (2021) | Anglian, Bristol, Northumbrian, Yorkshire | 2017-18 prices (CPIH) |
 | PR24 | 2025-30 | CMA (2026) | Anglian, Northumbrian, South East, Southern, Wessex | 2022-23 prices (CPIH) |
 
-For each review the tables hold the appeal body's decision and Ofwat's determination for the same companies, as the redetermination reports them, plus the sector-wide allowed return. Ofwat's own determinations for every company, and its tables on performance, financial resilience and enforcement, will arrive in a later release.
+For each review the tables hold the appeal body's decision and Ofwat's determination for the same companies, as the redetermination reports them, plus the sector-wide allowed return. Companies that accepted Ofwat's determination are not covered, and Ofwat's own publications are not used as sources in this version.
 
 
 ## Vignettes
@@ -184,7 +182,7 @@ For each review the tables hold the appeal body's decision and Ofwat's determina
 
 ## Data source and licence
 
-The determinations and allowed returns come from reports published on GOV.UK by the Competition and Markets Authority and the former Competition Commission. They are Crown copyright and reused under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/); the licence of each document is recorded in `ofwat_sources()`. The company register and its history record facts (names, company numbers, dates, owners) from Companies House, legislation.gov.uk, the Drinking Water Inspectorate, CMA reports and the companies' own reports, with a URL for each. Ofwat's own publications state the same licence, excluding third-party material, and each Ofwat document's licence will be checked as it is added.
+The determinations and allowed returns come from reports published on GOV.UK by the Competition and Markets Authority and the former Competition Commission. They are Crown copyright and reused under the [Open Government Licence v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/); the licence of each document is recorded in `ofwat_sources()`. The company register and its history record facts (names, company numbers, dates, owners) from Companies House, legislation.gov.uk, the Drinking Water Inspectorate, CMA reports and the companies' own reports, with a URL for each. Ofwat's own publications state the same licence, excluding third-party material.
 
 This package is not affiliated with or endorsed by Ofwat, the CMA or any water company.
 

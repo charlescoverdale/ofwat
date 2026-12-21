@@ -1,0 +1,17 @@
+url: https://charlescoverdale.github.io/ofwat/
+
+template:
+  bootstrap: 5
+
+reference:
+  - title: Companies
+    contents:
+      - ofwat_companies
+      - ofwat_company_events
+  - title: Price determinations
+    contents:
+      - ofwat_determinations
+      - ofwat_wacc
+  - title: Provenance
+    contents:
+      - ofwat_sources

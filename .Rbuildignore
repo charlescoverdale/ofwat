@@ -1,0 +1,17 @@
+^.*\.Rproj$
+^\.Rproj\.user$
+^\.github$
+^\.git$
+^\.gitignore$
+^LICENSE\.md$
+^README\.Rmd$
+^cran-comments\.md$
+^CRAN-SUBMISSION$
+^data-raw$
+^_pkgdown\.yml$
+^docs$
+^pkgdown$
+^\.DS_Store$
+^llms\.txt$
+^llms-full\.txt$
+^\.[^/]+$

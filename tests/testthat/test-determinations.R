@@ -1,0 +1,56 @@
+test_that("ofwat_determinations returns the documented columns", {
+  d <- ofwat_determinations()
+  expect_s3_class(d, "data.frame")
+  expect_named(d, c("review", "regulator", "decided_by", "stage", "company",
+                    "price_control", "metric", "period", "value", "unit",
+                    "price_base", "source_id", "location", "notes"))
+  expect_true(all(d$review %in% c("PR09", "PR14", "PR19", "PR24")))
+  expect_true(all(d$decided_by %in% c("Ofwat", "CMA", "Competition Commission")))
+  expect_true(all(d$company %in% ofwat_companies(active = FALSE)$code))
+  expect_false(anyNA(d$value))
+  expect_false(anyNA(d$source_id))
+  expect_false(anyNA(d$location))
+})
+
+test_that("every row has a unique key", {
+  d <- ofwat_determinations()
+  key <- paste(d$review, d$decided_by, d$stage, d$company, d$price_control,
+               d$metric, d$period)
+  expect_false(anyDuplicated(key) > 0)
+})
+
+test_that("pinned values match the CMA documents", {
+  pr24 <- ofwat_determinations("PR24", company = "ANH", metric = "allowed_revenue")
+  appt <- pr24[pr24$price_control == "appointee", ]
+  # CMA PR24 FD summary, Table 1.
+  expect_equal(appt$value[appt$decided_by == "CMA"], 9797)
+  expect_equal(appt$value[appt$stage == "final_determination"], 9634)
+  # CMA PR24 FD volume 5, Table 13.3 (Southern totex).
+  srn <- ofwat_determinations("PR24", company = "SRN", metric = "totex", decided_by = "CMA")
+  expect_equal(srn$value, 8864)
+  # CMA PR19 final report, Table 15-2 (Yorkshire totex).
+  yky <- ofwat_determinations("PR19", company = "YKY", metric = "totex")
+  expect_equal(yky$value[yky$decided_by == "Ofwat"], 4053)
+  expect_equal(yky$value[yky$decided_by == "CMA"], 4211)
+  # CMA Bristol Water 2015 report, Table 11.7.
+  brl <- ofwat_determinations("PR14", company = "BRL", metric = "totex")
+  expect_equal(brl$value[brl$decided_by == "CMA"], 428.6)
+  # Competition Commission 2010 report, paragraph 12.8.
+  k <- ofwat_determinations("PR09", metric = "k_factor")
+  expect_equal(k$value, c(0.006, 0.039, 0.039, 0.039, 0.038))
+})
+
+test_that("the PR24 CMA revenue uplift matches the published total", {
+  d <- ofwat_determinations("PR24", metric = "allowed_revenue")
+  d <- d[d$price_control == "appointee", ]
+  uplift <- sum(d$value[d$decided_by == "CMA"]) -
+    sum(d$value[d$stage == "final_determination_updated"])
+  expect_equal(uplift, 463)
+})
+
+test_that("filters are case-insensitive and reject unknown values", {
+  expect_equal(nrow(ofwat_determinations(review = "pr24")),
+               nrow(ofwat_determinations(review = "PR24")))
+  expect_error(ofwat_determinations(review = "PR99"), "Unknown")
+  expect_error(ofwat_determinations(company = 1), "character")
+})

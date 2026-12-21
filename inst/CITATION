@@ -1,0 +1,10 @@
+citHeader("To cite the ofwat package in publications:")
+
+bibentry(
+  bibtype  = "Manual",
+  title    = "{ofwat}: Curated Price Control Data for Water Companies in England and Wales",
+  author   = person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com"),
+  year     = 2026,
+  note     = paste("R package version", meta$Version),
+  url      = "https://github.com/charlescoverdale/ofwat"
+)

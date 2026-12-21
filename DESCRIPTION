@@ -1,0 +1,30 @@
+Package: ofwat
+Title: Curated Price Control Data for Water Companies in England and Wales
+Version: 0.1.0
+Authors@R:
+    person("Charles", "Coverdale", , "charlesfcoverdale@gmail.com", role = c("aut", "cre"),
+      comment = c(ORCID = "0009-0005-0405-6153"))
+Description: Curated, sourced data on the economic regulation of the water
+    and sewerage companies of England and Wales by the Water Services
+    Regulation Authority (Ofwat). Provides a register of the regulated
+    companies with their Ofwat company codes, headline values from price
+    review determinations (totex allowances, allowed revenue and average
+    bills) including redeterminations by the Competition and Markets
+    Authority and the former Competition Commission, and the components of
+    the allowed return on capital with the price basis in which each was
+    set. Every value is a dated snapshot that records its source document,
+    table and retrieval date. Nothing is downloaded at run time.
+Depends: R (>= 4.1.0)
+License: MIT + file LICENSE
+Encoding: UTF-8
+Language: en-US
+Roxygen: list(markdown = TRUE)
+Imports:
+    cli (>= 3.6.0),
+    utils
+Suggests:
+    testthat (>= 3.0.0)
+Config/testthat/edition: 3
+URL: https://github.com/charlescoverdale/ofwat
+BugReports: https://github.com/charlescoverdale/ofwat/issues
+Config/roxygen2/version: 8.1.0

@@ -10,6 +10,9 @@
 #' * [ofwat_determinations()]: headline values from price determinations
 #'   and redeterminations.
 #' * [ofwat_wacc()]: the allowed return on capital and its components.
+#' * [ofwat_cost_panel()], [ofwat_benchmark()] and [ofwat_efficiency()]:
+#'   the panel, coefficients and efficiency scores of Ofwat's PR24 base
+#'   cost models.
 #' * [ofwat_sources()]: the documents behind every value.
 #'
 #' All data are bundled with the package and nothing is downloaded at run

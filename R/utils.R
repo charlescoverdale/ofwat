@@ -9,16 +9,17 @@
   path
 }
 
-# Read a bundled table. Empty strings are missing values; text columns stay
+# Read a bundled table (a gzipped CSV when `ext` is ".csv.gz"; read.csv
+# decompresses it). Empty strings are missing values; text columns stay
 # character, as do the columns named in `character` (codes with leading
 # zeros).
-.ofwat_read <- function(name, character = NULL) {
+.ofwat_read <- function(name, character = NULL, ext = ".csv") {
   classes <- NA
   if (length(character)) {
     classes <- rep("character", length(character))
     names(classes) <- character
   }
-  utils::read.csv(.ofwat_extdata(paste0(name, ".csv")), stringsAsFactors = FALSE,
+  utils::read.csv(.ofwat_extdata(paste0(name, ext)), stringsAsFactors = FALSE,
                   na.strings = "", encoding = "UTF-8", colClasses = classes)
 }
 

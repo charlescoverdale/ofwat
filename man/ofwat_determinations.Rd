@@ -37,9 +37,13 @@ A data frame with one row per value and columns:
 (Ofwat's determination after later adjustments, as reported by the
 CMA) or \code{"redetermination"}.}
 \item{company}{Ofwat company code.}
-\item{price_control}{\code{"appointee"}, \code{"wholesale"} or a wholesale
+\item{price_control}{\code{"appointee"}, \code{"wholesale"}, a wholesale
 control (\code{"water_resources"}, \code{"water_network_plus"},
-\code{"wastewater_network_plus"}, \code{"bioresources"}).}
+\code{"wastewater_network_plus"}, \code{"bioresources"},
+\code{"additional_control_1"}, \code{"additional_control_2"}), a retail
+control (\code{"residential_retail"}, \code{"business_retail"}) or, for PR24
+totex, \code{"wholesale_water"} (water resources and water network plus
+together).}
 \item{metric}{What the value measures.}
 \item{period}{Price control period (for example \code{"2025-30"}) or, for
 annual values, the charging year (for example \code{"2011-12"}).}
@@ -65,10 +69,18 @@ Values are reproduced as published, in the price base stated in
 \code{price_base}; nothing is converted. Each row names the document and the
 table it comes from (\code{source_id}, \code{location}); see \code{\link[=ofwat_sources]{ofwat_sources()}}.
 
-In this version, Ofwat's own figures appear only for companies that
-sought a redetermination, as the CMA or the Competition Commission
-reported them. Those rows have \code{decided_by = "Ofwat"} and a CMA or
-Competition Commission \code{source_id}.
+For PR24, Ofwat's final determination figures cover all 17 companies,
+taken from Ofwat's own publications: totex by price control after
+frontier shift and real price effects (Expenditure allowances summary
+tables), and allowed revenue by price control and the average bill,
+annual and the 2025-30 mean (Key Dataset 2). The CMA's reports of the
+same figures for the disputing companies agree to the CMA's rounding.
+For Southern Water and Thames Water the figures exclude the delivery
+mechanism (the note gives the appointee revenue including it); revenue
+and bills for South West Water include Bristol Water, which Key Dataset
+2 does not give separately. For earlier reviews, Ofwat's figures appear
+only for companies that sought a redetermination, as the CMA or the
+Competition Commission reported them.
 
 The CMA's PR24 enhancement and total totex include "potential further
 funding" for schemes it moved to Ofwat's gated processes, money that is
@@ -85,7 +97,14 @@ with; the allowance after Bristol's menu choice (GBP 437.8m) is
 \examples{
 # CMA and Ofwat allowed revenue for the five PR24 disputing companies
 rev <- ofwat_determinations("PR24", metric = "allowed_revenue")
-rev[rev$price_control == "appointee", c("company", "decided_by", "stage", "value")]
+rev <- rev[rev$price_control == "appointee" &
+             rev$company \%in\% c("ANH", "NES", "SEW", "SRN", "WSX"), ]
+rev[, c("company", "decided_by", "stage", "value")]
+
+# Ofwat's PR24 totex for every company
+tx <- ofwat_determinations("PR24", metric = "totex", decided_by = "Ofwat")
+tx[tx$price_control == "appointee" & tx$stage == "final_determination",
+   c("company", "value")]
 
 # Bristol Water across three redeterminations
 ofwat_determinations(company = "BRL", metric = "totex")

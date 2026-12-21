@@ -26,6 +26,13 @@ reference:
       - ofwat_determinations
       - ofwat_wacc
 
+  - title: "Cost assessment"
+    desc: "The PR24 base cost models: panel, coefficients and efficiency scores"
+    contents:
+      - ofwat_cost_panel
+      - ofwat_benchmark
+      - ofwat_efficiency
+
   - title: "Provenance"
     desc: "The documents every value comes from"
     contents:

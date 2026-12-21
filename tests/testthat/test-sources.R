@@ -2,7 +2,9 @@ test_that("every source_id used in the data is documented", {
   src <- ofwat_sources()
   expect_false(anyDuplicated(src$source_id) > 0)
   used <- unique(c(ofwat_determinations()$source_id, ofwat_wacc()$source_id,
-                   ofwat_companies(active = FALSE)$source_id))
+                   ofwat_companies(active = FALSE)$source_id,
+                   ofwat_cost_panel()$source_id, ofwat_benchmark()$source_id,
+                   ofwat_efficiency()$source_id))
   expect_true(all(used %in% src$source_id))
 })
 
@@ -18,5 +20,6 @@ test_that("sources carry a URL, retrieval date, licence and checksum", {
 
 test_that("dataset filter works", {
   expect_true(all(grepl("wacc", ofwat_sources("wacc")$datasets)))
+  expect_equal(nrow(ofwat_sources("cost_panel")), 4)
   expect_error(ofwat_sources("nope"), "dataset")
 })

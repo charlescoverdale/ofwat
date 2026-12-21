@@ -8,7 +8,8 @@ ofwat_sources(dataset = NULL)
 }
 \arguments{
 \item{dataset}{Optional. Limit to the documents used by one or more
-datasets: \code{"determinations"}, \code{"wacc"} or \code{"companies"}.}
+datasets: \code{"determinations"}, \code{"wacc"}, \code{"companies"},
+\code{"cost_panel"}, \code{"benchmark"} or \code{"efficiency"}.}
 }
 \value{
 A data frame with columns \code{source_id}, \code{publisher}, \code{title},
@@ -19,10 +20,12 @@ A data frame with columns \code{source_id}, \code{publisher}, \code{title},
 Returns one row per source document used by the package: publisher,
 title, publication date, download URL, file name, retrieval date,
 licence and SHA-256 checksum of the file the values were taken from.
-Each data row in \code{\link[=ofwat_determinations]{ofwat_determinations()}}, \code{\link[=ofwat_wacc]{ofwat_wacc()}} and
-\code{\link[=ofwat_companies]{ofwat_companies()}} carries a \code{source_id} that matches this table;
-determinations and allowed returns also carry a \code{location} naming the
-table, row, column and page. Company facts and events carry their own
+Each data row in \code{\link[=ofwat_determinations]{ofwat_determinations()}}, \code{\link[=ofwat_wacc]{ofwat_wacc()}},
+\code{\link[=ofwat_companies]{ofwat_companies()}}, \code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}}, \code{\link[=ofwat_benchmark]{ofwat_benchmark()}} and
+\code{\link[=ofwat_efficiency]{ofwat_efficiency()}} carries a \code{source_id} that matches this table;
+determinations, allowed returns, coefficients and efficiency scores also
+carry a \code{location} naming the table, row, column and page, or the sheet
+and column of a workbook. Company facts and events carry their own
 source URLs.
 }
 \details{
@@ -36,5 +39,6 @@ src[, c("source_id", "publisher", "published", "licence")]
 ofwat_sources("wacc")$title
 }
 \seealso{
-\code{\link[=ofwat_determinations]{ofwat_determinations()}}, \code{\link[=ofwat_wacc]{ofwat_wacc()}}, \code{\link[=ofwat_companies]{ofwat_companies()}}.
+\code{\link[=ofwat_determinations]{ofwat_determinations()}}, \code{\link[=ofwat_wacc]{ofwat_wacc()}}, \code{\link[=ofwat_companies]{ofwat_companies()}},
+\code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}}.
 }

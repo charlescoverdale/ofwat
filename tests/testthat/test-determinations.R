@@ -24,7 +24,8 @@ test_that("pinned values match the CMA documents", {
   appt <- pr24[pr24$price_control == "appointee", ]
   # CMA PR24 FD summary, Table 1.
   expect_equal(appt$value[appt$decided_by == "CMA"], 9797)
-  expect_equal(appt$value[appt$stage == "final_determination"], 9634)
+  # Ofwat's own figure (Key Dataset 2), which the CMA rounds to 9634.
+  expect_equal(round(appt$value[appt$stage == "final_determination"], 1), 9634.4)
   # CMA PR24 FD volume 5, Table 13.3 (Southern totex).
   srn <- ofwat_determinations("PR24", company = "SRN", metric = "totex", decided_by = "CMA")
   expect_equal(srn$value, 8864)
@@ -78,4 +79,29 @@ test_that("filters are case-insensitive and reject unknown values", {
                nrow(ofwat_determinations(review = "PR24")))
   expect_error(ofwat_determinations(review = "PR99"), "Unknown")
   expect_error(ofwat_determinations(company = 1), "character")
+})
+
+test_that("Ofwat's PR24 figures cover all 17 companies and add up", {
+  d <- ofwat_determinations("PR24", decided_by = "Ofwat")
+  d <- d[d$stage == "final_determination", ]
+  expect_setequal(unique(d$company), ofwat_companies(active = FALSE)$code)
+  tx <- d[d$metric %in% c("totex", "totex_base", "totex_enhancement") &
+            d$price_control == "appointee", ]
+  expect_equal(nrow(tx), 3 * 17)
+  w <- stats::reshape(tx[, c("company", "metric", "value")], idvar = "company",
+                      timevar = "metric", direction = "wide")
+  expect_equal(w$value.totex_base + w$value.totex_enhancement, w$value.totex)
+  # Expenditure allowances summary tables, Table 1: sector total after
+  # frontier shift and real price effects.
+  expect_equal(round(sum(w$value.totex), 2), 103666.98)
+  rev <- d[d$metric == "allowed_revenue", ]
+  appt <- rev[rev$price_control == "appointee", ]
+  parts <- rev[rev$price_control %in% c("wholesale", "residential_retail", "business_retail"), ]
+  expect_equal(as.vector(tapply(parts$value, parts$company, sum)[appt$company]), appt$value)
+  # Bristol Water's revenue and bills sit under South West Water.
+  expect_false("BRL" %in% rev$company)
+  bills <- d[d$metric == "average_bill", ]
+  amp <- bills[bills$period == "2025-30", ]
+  ann <- bills[bills$period != "2025-30", ]
+  expect_equal(as.vector(tapply(ann$value, ann$company, mean)[amp$company]), amp$value)
 })

@@ -11,8 +11,10 @@ Description: Curated, sourced data on the economic regulation of the water
     headline values from price review determinations (totex allowances,
     allowed revenue and average bills) including redeterminations by the
     Competition and Markets Authority and the former Competition
-    Commission, and the components of the allowed return on capital with
-    the price basis in which each was set. Every value is a dated snapshot
+    Commission, the components of the allowed return on capital with the
+    price basis in which each was set, and the panel data, coefficients and
+    efficiency scores of the base cost models in Ofwat's 2024 price review
+    final determinations. Every value is a dated snapshot
     that records its source document, table and retrieval date. Nothing is
     downloaded at run time.
 Depends: R (>= 4.1.0)

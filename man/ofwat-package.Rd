@@ -18,6 +18,9 @@ them.
 \item \code{\link[=ofwat_determinations]{ofwat_determinations()}}: headline values from price determinations
 and redeterminations.
 \item \code{\link[=ofwat_wacc]{ofwat_wacc()}}: the allowed return on capital and its components.
+\item \code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}}, \code{\link[=ofwat_benchmark]{ofwat_benchmark()}} and \code{\link[=ofwat_efficiency]{ofwat_efficiency()}}:
+the panel, coefficients and efficiency scores of Ofwat's PR24 base
+cost models.
 \item \code{\link[=ofwat_sources]{ofwat_sources()}}: the documents behind every value.
 }
 

@@ -36,14 +36,18 @@ from the source documents, and every value records where it came from.
 | `ofwat_company_events()` | Licence mergers, renames and acquisitions since 2000 |
 | `ofwat_determinations()` | Totex, allowed revenue, average bills and price limits |
 | `ofwat_wacc()` | The allowed return on capital and its components |
+| `ofwat_cost_panel()` | The panel behind Ofwat's PR24 base cost models |
+| `ofwat_benchmark()` | The coefficients and weights of those models |
+| `ofwat_efficiency()` | Efficiency scores and the catch-up benchmark |
 | `ofwat_sources()` | The documents behind every value |
 
-This version is built from the CMA and Competition Commission reports:
-PR09 (Bristol Water, 2010), PR14 (Bristol Water, 2015), PR19 (Anglian,
-Bristol, Northumbrian and Yorkshire, 2021) and PR24 (Anglian,
-Northumbrian, South East, Southern and Wessex, 2026). Ofwat's own figures
-appear as those reports state them, so companies that accepted Ofwat's
-determination are not covered.
+For PR24, Ofwat's final determination covers all 17 companies and comes
+from Ofwat's own tables, alongside the CMA's redeterminations for the five
+companies that appealed (Anglian, Northumbrian, South East, Southern and
+Wessex, 2026). For earlier reviews the package is built from the
+redetermination reports: PR09 (Bristol Water, 2010), PR14 (Bristol Water,
+2015) and PR19 (Anglian, Bristol, Northumbrian and Yorkshire, 2021), with
+Ofwat's figures as those reports state them.
 
 ## The companies
 
@@ -76,13 +80,15 @@ ev[, c("date", "code", "companies")]
 ## Determinations: Ofwat and the CMA side by side
 
 `ofwat_determinations()` returns one row per value. `decided_by` says who
-set it and `stage` which decision it belongs to. For PR24 there are three
-figures per company: Ofwat's final determination of December 2024, Ofwat's
-determination as updated afterwards, and the CMA's redetermination of
-March 2026.
+set it and `stage` which decision it belongs to. For the five companies
+that appealed PR24 there are three figures each: Ofwat's final
+determination of December 2024, Ofwat's determination as updated
+afterwards, and the CMA's redetermination of March 2026.
 
 ```{r}
-rev <- ofwat_determinations("PR24", metric = "allowed_revenue")
+appellants <- c("ANH", "NES", "SEW", "SRN", "WSX")
+rev <- ofwat_determinations("PR24", company = appellants,
+                            metric = "allowed_revenue")
 rev <- rev[rev$price_control == "appointee", ]
 wide <- reshape(rev[, c("company", "stage", "value")], idvar = "company",
                 timevar = "stage", direction = "wide")
@@ -109,6 +115,8 @@ told apart:
 ```{r}
 tx <- ofwat_determinations("PR24", metric = c("totex_base", "totex_enhancement",
                                               "totex_enhancement_gated"))
+# The CMA compared its figures with Ofwat's updated determination.
+tx <- tx[tx$price_control == "appointee" & tx$stage != "final_determination", ]
 tx <- reshape(tx[, c("company", "metric", "decided_by", "value")],
               idvar = c("company", "metric"), timevar = "decided_by",
               direction = "wide")
@@ -118,6 +126,24 @@ tx[order(tx$metric, tx$company), ]
 Northumbrian's CMA enhancement total of GBP 3,110m includes GBP 450m of
 gated funding, which is why its totex rises while its confirmed revenue
 falls.
+
+Ofwat's own PR24 figures cover every company, by price control. Totex is
+after frontier shift and real price effects, in 2022-23 prices:
+
+```{r}
+d <- ofwat_determinations("PR24", decided_by = "Ofwat",
+                          metric = c("totex", "allowed_revenue"))
+d <- d[d$stage == "final_determination" & d$price_control == "appointee", ]
+wide <- reshape(d[, c("company", "metric", "value")], idvar = "company",
+                timevar = "metric", direction = "wide")
+wide[, -1] <- round(wide[, -1])
+wide[order(-wide$value.totex), ]
+```
+
+Bristol Water has totex but no revenue row: Ofwat's Key Dataset 2 gives
+revenue and bills for South West Water including Bristol, under `SWB`.
+For Southern and Thames the figures exclude the delivery mechanism for
+large schemes; `notes` gives the revenue including it.
 
 Values are kept in the price base in which they were published (the
 `price_base` column). PR24 figures are in 2022-23 prices deflated by
@@ -164,8 +190,53 @@ pr14 <- ofwat_wacc("PR14", component = "wacc_appointee", decided_by = "Ofwat")
 round(100 * to_cpih(pr14$value), 2)
 ```
 
-On that basis Ofwat's PR14 return of 3.74% (RPI-real) is about 4.65% in
+On that basis Ofwat's PR14 return of 3.74% (RPI-real) is about 4.66% in
 CPIH-real terms, well above the 2.96% it set at PR19.
+
+## The PR24 base cost models
+
+Ofwat sets most of each company's base cost allowance from econometric
+models: costs are explained by drivers such as network length, property
+density and treatment complexity, on a panel of all companies from
+2011-12. `ofwat_cost_panel()` returns that panel, `ofwat_benchmark()` the
+coefficients of the 43 models, and `ofwat_efficiency()` the efficiency
+scores they produce.
+
+```{r}
+b <- ofwat_benchmark(model = "WRP1")
+b[, c("variable", "description", "coefficient")]
+```
+
+Each model is one of several in a cost group, and Ofwat averages their
+predictions using `weight`:
+
+```{r}
+m <- ofwat_benchmark("water")
+m <- m[!duplicated(m$model), c("cost_group_name", "model", "weight", "dependent")]
+head(m, 8)
+```
+
+The panel has the dependent variables and the drivers, so the models can
+be re-estimated. Costs are in GBP m at 2022-23 prices; drivers after
+2023-24 are Ofwat's forecasts:
+
+```{r}
+p <- ofwat_cost_panel("water", company = "ANH", period = "actual",
+                      variable = c("realbotexwrp_plus", "properties"))
+reshape(p[, c("year", "variable", "value")], idvar = "year",
+        timevar = "variable", direction = "wide")
+```
+
+An efficiency score is actual over modelled costs for 2019-20 to 2023-24.
+Ofwat set the catch-up benchmark at the upper quartile of the
+triangulated scores, and challenged companies above it to close the gap:
+
+```{r}
+e <- ofwat_efficiency("water", catch_up = TRUE)
+e <- e[order(e$efficiency_score), c("company", "efficiency_score", "benchmark")]
+e$above_benchmark <- e$efficiency_score > e$benchmark
+e
+```
 
 ## Where a number came from
 

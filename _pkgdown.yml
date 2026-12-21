@@ -3,15 +3,34 @@ url: https://charlescoverdale.github.io/ofwat/
 template:
   bootstrap: 5
 
+navbar:
+  structure:
+    left:  [intro, reference, articles, news]
+    right: [search, github]
+
+articles:
+  - title: "Showcase"
+    contents:
+      - articles/appeals
+
 reference:
-  - title: Companies
+  - title: "Companies"
+    desc: "The water companies of England and Wales and how they came to be"
     contents:
       - ofwat_companies
       - ofwat_company_events
-  - title: Price determinations
+
+  - title: "Price determinations"
+    desc: "Allowed revenue, totex, bills and the allowed return, by review"
     contents:
       - ofwat_determinations
       - ofwat_wacc
-  - title: Provenance
+
+  - title: "Provenance"
+    desc: "The documents every value comes from"
     contents:
       - ofwat_sources
+
+  - title: "Package"
+    contents:
+      - ofwat-package

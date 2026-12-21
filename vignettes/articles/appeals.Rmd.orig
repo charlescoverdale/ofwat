@@ -1,0 +1,448 @@
+---
+title: "Fifteen years of water price appeals in five charts"
+description: >
+  What Ofwat allowed, what the Competition Commission and the CMA gave
+  instead, and why: the allowed return from PR09 to PR24 on one basis,
+  the interest rates behind it, and where the money from the 2026
+  redeterminations went.
+---
+
+```{r setup, include = FALSE}
+knitr::opts_chunk$set(
+  collapse = TRUE,
+  comment = "#>",
+  fig.width = 8,
+  fig.height = 4.6,
+  fig.align = "center",
+  fig.path = "figures/appeals-",
+  dev = "ragg_png",
+  dpi = 200,
+  out.width = "100%",
+  warning = FALSE,
+  message = FALSE
+)
+
+# Plain full-width images with real alt text, no "plot of chunk" captions.
+knitr::knit_hooks$set(plot = function(x, options) {
+  sprintf('\n<img src="%s" alt="%s" width="100%%" />\n', x,
+          htmltools::htmlEscape(options$fig.alt %||% "", attribute = TRUE))
+})
+
+library(ggplot2)
+
+# House style for every chart in this article.
+ink    <- "#1d2733"
+muted  <- "#6b7684"
+accent <- "#1f5c99"
+warm   <- "#c4442f"
+grid   <- "#e8ebef"
+minus  <- function(x) gsub("-", "\u2212", x)
+
+# Wrap subtitles to the figure width.
+wrap <- function(x, width = 92) paste(strwrap(x, width), collapse = "\n")
+
+theme_showcase <- function(base = 11) {
+  theme_minimal(base_size = base, base_family = "Lato") +
+    theme(
+      plot.title = element_text(face = "bold", size = rel(1.35), colour = ink,
+                                margin = margin(b = 4)),
+      plot.subtitle = element_text(colour = muted, margin = margin(b = 14),
+                                   lineheight = 1.15),
+      plot.caption = element_text(colour = muted, size = rel(0.75), hjust = 0,
+                                  margin = margin(t = 12)),
+      plot.title.position = "plot",
+      plot.caption.position = "plot",
+      axis.text = element_text(colour = muted),
+      axis.title = element_text(colour = muted, size = rel(0.85)),
+      panel.grid.minor = element_blank(),
+      panel.grid.major = element_line(colour = grid, linewidth = 0.4),
+      strip.text = element_text(face = "bold", colour = ink, hjust = 0),
+      legend.position = "none",
+      plot.background = element_rect(fill = "white", colour = NA),
+      plot.margin = margin(18, 22, 14, 18)
+    )
+}
+
+pct <- function(x, d = 2) paste0(formatC(100 * x, format = "f", digits = d), "%")
+```
+
+Every five years Ofwat sets how much each water company in England and
+Wales may spend, how much it may charge and what return it may earn on
+its regulated capital. A company that rejects the decision can ask for a
+redetermination: from the Competition Commission until 2014 and from the
+Competition and Markets Authority (CMA) since. Bristol Water appealed in
+2010 and 2015, four companies in 2020, and five in 2025.
+
+`ofwat` bundles the numbers from those decisions, each traced to a table
+and page. Everything below comes from three function calls.
+
+```{r data}
+library(ofwat)
+
+wacc <- ofwat_wacc()
+det  <- ofwat_determinations()
+```
+
+## 1. Every appeal since 2015 has raised the allowed return
+
+The allowed return was set in RPI-real terms up to PR14 and in CPIH-real
+terms since, so the raw numbers are not comparable. The CMA's PR19 report
+assumed CPIH inflation of 2.0% and an RPI-CPI wedge of 0.9 percentage
+points; the Fisher relation turns an RPI-real rate into a CPIH-real one on
+those assumptions.
+
+```{r hero-data}
+to_cpih <- function(rate, basis, cpih = 0.02, wedge = 0.009) {
+  ifelse(basis == "RPI-real", (1 + rate) * (1 + cpih + wedge) / (1 + cpih) - 1, rate)
+}
+
+ret <- wacc[wacc$component == "wacc_appointee", ]
+# Sector-wide returns, and Bristol Water's where only Bristol appealed.
+ret <- ret[is.na(ret$company) | ret$review %in% c("PR09", "PR14") & ret$company == "BRL", ]
+ret <- ret[!(ret$review == "PR14" & ret$decided_by == "Ofwat" & !is.na(ret$company)), ]
+ret$cpih_real <- to_cpih(ret$value, ret$basis)
+ret$body <- ifelse(ret$decided_by == "Ofwat", "Ofwat", "Appeal body")
+ret[, c("review", "decided_by", "company", "value", "basis", "cpih_real")]
+```
+
+```{r hero-checks, include = FALSE}
+v <- function(r, b) ret$cpih_real[ret$review == r & ret$body == b]
+gap <- function(r) v(r, "Appeal body") - v(r, "Ofwat")
+stopifnot(gap("PR09") < 0, gap("PR14") > 0, gap("PR19") > 0, gap("PR24") > 0)
+```
+
+```{r hero, echo = FALSE, fig.height = 5, fig.alt = paste0("Line chart of the allowed return on capital at four price reviews, in CPIH-real terms. Ofwat's return falls from ", pct(v("PR09", "Ofwat")), " at PR09 (for Bristol Water) to ", pct(v("PR19", "Ofwat")), " at PR19 and rises to ", pct(v("PR24", "Ofwat")), " at PR24. The appeal body's return is below Ofwat's at PR09 and above it at PR14, PR19 and PR24, where the CMA set ", pct(v("PR24", "Appeal body")), ".")}
+ret$x <- match(ret$review, c("PR09", "PR14", "PR19", "PR24"))
+ret$colour <- ifelse(ret$body == "Ofwat", accent, warm)
+ret$vjust <- ifelse(ret$body == "Ofwat", 1.9, -1.1)
+ret$vjust[ret$review == "PR09"] <- -ret$vjust[ret$review == "PR09"] + 0.8
+
+ggplot(ret, aes(x, cpih_real, group = body, colour = colour)) +
+  geom_line(linewidth = 0.9) +
+  geom_point(size = 2.6) +
+  geom_text(aes(label = pct(cpih_real), vjust = vjust), size = 3.4, family = "Lato",
+            fontface = "bold") +
+  annotate("text", x = 4.12, y = v("PR24", "Ofwat") - 0.0012, label = "Ofwat",
+           colour = accent, hjust = 0, family = "Lato", fontface = "bold", size = 3.6) +
+  annotate("text", x = 4.12, y = v("PR24", "Appeal body") + 0.0012, label = "CMA",
+           colour = warm, hjust = 0, family = "Lato", fontface = "bold", size = 3.6) +
+  annotate("text", x = 1, y = v("PR09", "Appeal body") - 0.0062,
+           label = "Competition\nCommission", colour = warm, hjust = 0.5, family = "Lato",
+           size = 3.1, lineheight = 0.9) +
+  scale_colour_identity() +
+  scale_x_continuous(breaks = 1:4, limits = c(0.8, 4.55),
+                     labels = c("PR09\n2010-15", "PR14\n2015-20", "PR19\n2020-25",
+                                "PR24\n2025-30")) +
+  scale_y_continuous(labels = function(x) pct(x, 0), limits = c(0.02, 0.07)) +
+  labs(
+    title = "Every appeal since 2015 has raised the allowed return",
+    subtitle = wrap(paste0(
+      "Appointee allowed return on capital (vanilla WACC), CPIH-real. PR09 and PR14 ",
+      "figures were set in RPI-real terms and are converted with the CMA's PR19 ",
+      "assumptions (CPIH 2.0%, RPI-CPI wedge 0.9 points). At PR09 and PR14 only Bristol ",
+      "Water appealed, so those points are Bristol's; PR19 and PR24 are sector-wide.")),
+    x = NULL, y = NULL,
+    caption = paste0("Source: Competition Commission (2010); CMA (2015, 2021, 2026). ",
+                     "Data: ofwat::ofwat_wacc().")
+  ) +
+  theme_showcase()
+```
+
+Ofwat's return fell from `r pct(v("PR14", "Ofwat"))` at PR14 to
+`r pct(v("PR19", "Ofwat"))` at PR19, then rose to
+`r pct(v("PR24", "Ofwat"))` at PR24. Only once has an appeal body
+set a lower return than Ofwat: in 2010 the Competition Commission set
+Bristol Water's return at `r pct(v("PR09", "Appeal body"))`, below Ofwat's
+`r pct(v("PR09", "Ofwat"))`. Since then the CMA has come out above Ofwat
+each time, by `r sprintf("%.2f", 100 * gap("PR14"))` points for Bristol in 2015,
+`r sprintf("%.2f", 100 * gap("PR19"))` points in 2021 and
+`r sprintf("%.2f", 100 * gap("PR24"))` points in 2026.
+
+The conversion matters at the margin. The CMA's own comparison table
+(Table 9-39 of its 2021 report) shows Ofwat's PR19 return of 2.96%
+CPIH-real as 1.96% RPI-real, a gap of a full point; with a one-point
+wedge the PR09 and PR14 points above would be about 0.1 percentage
+points higher.
+
+## 2. The risk-free rate swung; the market return moved far less
+
+An allowed return is built up from a risk-free rate, an expected return
+on the whole equity market (TMR), a beta and a cost of debt. Ofwat's own
+components show what moved.
+
+```{r drivers-data}
+parts <- wacc[wacc$decided_by == "Ofwat" &
+                wacc$component %in% c("rfr", "tmr", "cost_of_debt", "wacc_appointee") &
+                (is.na(wacc$company) | wacc$review == "PR09"), ]
+parts$cpih_real <- to_cpih(parts$value, parts$basis)
+reshape(parts[, c("review", "component", "cpih_real")], idvar = "review",
+        timevar = "component", direction = "wide")
+```
+
+```{r drivers-checks, include = FALSE}
+p <- function(r, comp) parts$cpih_real[parts$review == r & parts$component == comp]
+```
+
+```{r drivers, echo = FALSE, fig.alt = paste0("Line chart of Ofwat's risk-free rate, cost of debt and allowed return at four price reviews, CPIH-real. The risk-free rate falls from ", pct(p("PR14", "rfr")), " at PR14 to ", pct(p("PR19", "rfr")), " at PR19 and rises to ", pct(p("PR24", "rfr")), " at PR24; the allowed return follows it, from ", pct(p("PR14", "wacc_appointee")), " to ", pct(p("PR19", "wacc_appointee")), " and back to ", pct(p("PR24", "wacc_appointee")), ".")}
+labels <- c(rfr = "Risk-free rate", cost_of_debt = "Cost of debt",
+            wacc_appointee = "Allowed return", tmr = "Total market return")
+parts$x <- match(parts$review, c("PR09", "PR14", "PR19", "PR24"))
+parts$colour <- ifelse(parts$component == "wacc_appointee", accent,
+                       ifelse(parts$component == "rfr", warm, muted))
+ends <- parts[parts$review == "PR24", ]
+ends$label <- labels[ends$component]
+ends$y <- ends$cpih_real + c(rfr = -0.002, tmr = 0.002, cost_of_debt = -0.002,
+                             wacc_appointee = 0.002)[ends$component]
+ggplot(parts, aes(x, cpih_real, group = component, colour = colour)) +
+  geom_hline(yintercept = 0, colour = muted, linewidth = 0.4) +
+  geom_line(aes(linewidth = component == "wacc_appointee")) +
+  geom_point(size = 2) +
+  geom_text(data = ends, aes(y = y, label = label), x = 4.1, hjust = 0, size = 3.4,
+            family = "Lato", fontface = "bold") +
+  scale_linewidth_manual(values = c(`TRUE` = 1.2, `FALSE` = 0.7)) +
+  scale_colour_identity() +
+  scale_x_continuous(breaks = 1:4, limits = c(0.8, 4.95),
+                     labels = c("PR09\n(Bristol)", "PR14", "PR19", "PR24")) +
+  scale_y_continuous(labels = function(x) minus(pct(x, 0)), breaks = seq(-0.02, 0.08, 0.02)) +
+  labs(
+    title = "The risk-free rate swung; the market return moved far less",
+    subtitle = wrap(paste0(
+      "Ofwat's assumptions at each review, CPIH-real (RPI-real figures converted as in ",
+      "chart 1). Between PR14 and PR19 the risk-free rate fell by ",
+      round(100 * (p("PR14", "rfr") - p("PR19", "rfr")), 1), " points and the allowed ",
+      "return by ", round(100 * (p("PR14", "wacc_appointee") - p("PR19", "wacc_appointee")), 1),
+      ". At PR24 both rose again. PR09 figures are those Ofwat set for Bristol Water.")),
+    x = NULL, y = NULL,
+    caption = paste0("Source: Competition Commission (2010); CMA (2021, 2026). ",
+                     "Data: ofwat::ofwat_wacc().")
+  ) +
+  theme_showcase()
+```
+
+The total market return stayed between
+`r pct(min(parts$cpih_real[parts$component == "tmr"]), 1)` and
+`r pct(max(parts$cpih_real[parts$component == "tmr"]), 1)` from PR14 to
+PR24. With the market return held steady, a lower risk-free rate is
+offset by a higher equity risk premium, so the cost of equity moves less
+than the risk-free rate does. The cost of debt has no such offset: it
+moved with bond yields, down to `r pct(p("PR19", "cost_of_debt"))` at PR19
+and back up to `r pct(p("PR24", "cost_of_debt"))` at PR24.
+
+## 3. At PR24 the CMA paid more for equity and less for debt
+
+```{r components-data}
+pr24 <- wacc[wacc$review == "PR24" & is.na(wacc$company) &
+               wacc$component %in% c("rfr", "tmr", "erp", "cost_of_equity",
+                                     "cost_of_new_debt", "cost_of_embedded_debt",
+                                     "cost_of_debt", "wacc_appointee"), ]
+pr24 <- reshape(pr24[, c("component", "decided_by", "value")], idvar = "component",
+                timevar = "decided_by", direction = "wide")
+pr24$change <- pr24$value.CMA - pr24$value.Ofwat
+pr24
+```
+
+```{r components, echo = FALSE, fig.height = 4.4, fig.alt = paste0("Dot plot comparing Ofwat's and the CMA's PR24 cost of capital components. The CMA's cost of equity is ", pct(pr24$value.CMA[pr24$component == "cost_of_equity"]), " against Ofwat's ", pct(pr24$value.Ofwat[pr24$component == "cost_of_equity"]), "; its cost of debt is lower, ", pct(pr24$value.CMA[pr24$component == "cost_of_debt"]), " against ", pct(pr24$value.Ofwat[pr24$component == "cost_of_debt"]), ".")}
+nm <- c(rfr = "Risk-free rate", tmr = "Total market return", erp = "Equity risk premium",
+        cost_of_equity = "Cost of equity", cost_of_new_debt = "Cost of new debt",
+        cost_of_embedded_debt = "Cost of embedded debt", cost_of_debt = "Cost of debt",
+        wacc_appointee = "Allowed return")
+pr24$label <- factor(nm[pr24$component], levels = rev(nm))
+pr24$up <- pr24$change > 0
+
+ggplot(pr24, aes(y = label)) +
+  geom_segment(aes(x = value.Ofwat, xend = value.CMA, yend = label,
+                   colour = ifelse(up, warm, accent)), linewidth = 1.1) +
+  geom_point(aes(x = value.Ofwat), colour = muted, size = 2.6) +
+  geom_point(aes(x = value.CMA, colour = ifelse(up, warm, accent)), size = 2.6) +
+  geom_text(aes(x = pmax(value.Ofwat, value.CMA) + 0.0025,
+                label = minus(sprintf("%+.2f", 100 * change)),
+                colour = ifelse(up, warm, accent)),
+            hjust = 0, size = 3.3, family = "Lato", fontface = "bold") +
+  scale_colour_identity() +
+  scale_x_continuous(labels = function(x) pct(x, 0), limits = c(0.01, 0.08)) +
+  labs(
+    title = "At PR24 the CMA paid more for equity and less for debt",
+    subtitle = wrap(paste0(
+      "PR24 cost of capital, CPIH-real: Ofwat's final determination (grey) and the CMA's ",
+      "redetermination (coloured). Labels give the change in percentage points. A ",
+      "higher risk-free rate and equity beta lifted the cost of equity; a lower allowance ",
+      "for embedded debt cut the cost of debt.")),
+    x = NULL, y = NULL,
+    caption = "Source: CMA (2026), PR24 final determinations, Volume 4, Table 7.1. Data: ofwat::ofwat_wacc()."
+  ) +
+  theme_showcase() +
+  theme(panel.grid.major.y = element_blank())
+```
+
+```{r components-checks, include = FALSE}
+ch <- function(comp) pr24$change[pr24$component == comp]
+```
+
+The CMA's cost of equity was `r sprintf("%.2f", 100 * ch("cost_of_equity"))`
+points higher than Ofwat's, and its cost of debt
+`r sprintf("%.2f", -100 * ch("cost_of_debt"))` points lower. With 55% notional
+gearing, the equity change outweighs the debt change, and the allowed
+return rose from `r pct(pr24$value.Ofwat[pr24$component == "wacc_appointee"])`
+to `r pct(pr24$value.CMA[pr24$component == "wacc_appointee"])`. The CMA
+attributes the increase to market movements, chiefly higher interest
+rates since Ofwat decided, together with some changes of method, and
+says it accounts for over half of the extra revenue it allowed.
+
+## 4. Appeals won more revenue in 2021 than in 2026
+
+```{r revenue-data}
+# PR19: wholesale revenue against Ofwat's final determination.
+# PR24: total revenue against Ofwat's determination as updated afterwards.
+pr19 <- det[det$review == "PR19" & det$metric == "allowed_revenue" &
+              det$price_control == "wholesale", ]
+r24 <- det[det$review == "PR24" & det$metric == "allowed_revenue" &
+             det$price_control == "appointee" & det$stage != "final_determination", ]
+rev <- rbind(pr19, r24)
+uplift <- reshape(rev[, c("review", "company", "decided_by", "value")],
+                  idvar = c("review", "company"), timevar = "decided_by", direction = "wide")
+uplift$change_pct <- 100 * (uplift$value.CMA / uplift$value.Ofwat - 1)
+uplift
+```
+
+```{r revenue, echo = FALSE, fig.height = 4.6, fig.alt = paste0("Dot plot of the change in allowed revenue won on appeal, by company. At PR19 the four appellants gained between ", round(min(uplift$change_pct[uplift$review == "PR19"]), 1), "% and ", round(max(uplift$change_pct[uplift$review == "PR19"]), 1), "%. At PR24 the five gained between ", round(min(uplift$change_pct[uplift$review == "PR24"]), 1), "% and ", round(max(uplift$change_pct[uplift$review == "PR24"]), 1), "%, with Northumbrian slightly below Ofwat.")}
+co <- ofwat_companies(active = FALSE)
+uplift$name <- co$name[match(uplift$company, co$code)]
+uplift$name <- factor(uplift$name, levels = rev(sort(unique(uplift$name))))
+uplift$colour <- ifelse(uplift$review == "PR19", muted, warm)
+
+ggplot(uplift, aes(change_pct, name)) +
+  geom_vline(xintercept = 0, colour = muted, linewidth = 0.4) +
+  geom_segment(aes(x = 0, xend = change_pct, yend = name, colour = colour), linewidth = 0.8) +
+  geom_point(aes(colour = colour), size = 2.8) +
+  geom_text(aes(label = minus(sprintf("%+.1f%%", change_pct)), colour = colour,
+                hjust = ifelse(change_pct < 0, 1.3, -0.3)),
+            size = 3.3, family = "Lato", fontface = "bold") +
+  facet_wrap(~ review, ncol = 2, labeller = as_labeller(c(
+    PR19 = "PR19: decided 2021 (wholesale revenue)",
+    PR24 = "PR24: decided 2026 (total revenue)"))) +
+  scale_colour_identity() +
+  scale_x_continuous(labels = function(x) minus(paste0(x, "%")), limits = c(-2.5, 11.5)) +
+  labs(
+    title = "Appeals won more revenue in 2021 than in 2026",
+    subtitle = wrap(paste0(
+      "Allowed revenue for the price control set by the CMA, compared with Ofwat's. ",
+      "PR19 compares wholesale revenue with Ofwat's final determination; PR24 compares ",
+      "total revenue with Ofwat's determination as updated after December 2024.")),
+    x = NULL, y = NULL,
+    caption = paste0("Source: CMA (2021), final report, Tables 12-7 to 15-6; CMA (2026), ",
+                     "summary, Table 1. Data: ofwat::ofwat_determinations().")
+  ) +
+  theme_showcase() +
+  theme(panel.grid.major.y = element_blank())
+```
+
+```{r revenue-checks, include = FALSE}
+u <- function(r, c) uplift$change_pct[uplift$review == r & uplift$company == c]
+tot24 <- sum(uplift$value.CMA[uplift$review == "PR24"] - uplift$value.Ofwat[uplift$review == "PR24"])
+tot19 <- sum(uplift$value.CMA[uplift$review == "PR19"] - uplift$value.Ofwat[uplift$review == "PR19"])
+stopifnot(tot24 == 463)
+```
+
+The four companies that appealed PR19 gained between
+`r sprintf("%.1f", min(uplift$change_pct[uplift$review == "PR19"]))`% and
+`r sprintf("%.1f", max(uplift$change_pct[uplift$review == "PR19"]))`% in
+wholesale revenue, GBP `r tot19`m between them in 2017-18 prices; Bristol
+Water gained the most. In 2026 the five
+appellants gained GBP `r tot24`m between them, which the CMA put at 17%
+of what they had sought. Anglian and Northumbrian appealed both times.
+Northumbrian's second appeal left it with
+`r sprintf("%.1f", -u("PR24", "NES"))`% less revenue than Ofwat had allowed,
+because the CMA moved three of its schemes into Ofwat's gated processes,
+where funding is released only once costs are firmer.
+
+## 5. Two thirds of the extra enhancement money is conditional
+
+The CMA's totex tables show its enhancement allowances including
+"potential further funding" for schemes moved into gated processes.
+`ofwat` keeps that amount as a separate metric.
+
+```{r gated-data}
+d24 <- det[det$review == "PR24", ]
+pick <- function(metric, who, codes) {
+  x <- d24[d24$metric == metric & d24$decided_by == who, ]
+  x$value[match(codes, x$company)]
+}
+enh <- data.frame(company = c("ANH", "NES", "SEW", "SRN", "WSX"))
+enh$ofwat <- pick("totex_enhancement", "Ofwat", enh$company)
+enh$cma <- pick("totex_enhancement", "CMA", enh$company)
+enh$gated <- pick("totex_enhancement_gated", "CMA", enh$company)
+enh$increase <- enh$cma - enh$ofwat
+enh
+```
+
+```{r gated-checks, include = FALSE}
+share <- sum(enh$gated) / sum(enh$increase)
+stopifnot(share > 0.6, share < 0.7)
+```
+
+```{r gated, echo = FALSE, fig.height = 4.4, fig.alt = paste0("Bar chart of the increase in PR24 enhancement totex the CMA allowed over Ofwat, by company, next to the part that is potential further funding for gated schemes. In total the increase is GBP ", format(sum(enh$increase), big.mark = ","), "m, of which GBP ", format(sum(enh$gated), big.mark = ","), "m is gated.")}
+co <- ofwat_companies(active = FALSE)
+long <- rbind(
+  data.frame(company = enh$company, what = "Increase over Ofwat", value = enh$increase),
+  data.frame(company = enh$company, what = "of which: gated schemes", value = enh$gated)
+)
+long$name <- factor(co$name[match(long$company, co$code)],
+                    levels = rev(co$name[match(enh$company[order(-enh$increase)], co$code)]))
+long$what <- factor(long$what, levels = c("of which: gated schemes", "Increase over Ofwat"))
+
+ggplot(long, aes(value, name, fill = what)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(aes(label = format(value, big.mark = ","), colour = what),
+            position = position_dodge(width = 0.75), hjust = -0.2, size = 3.2,
+            family = "Lato", fontface = "bold") +
+  geom_text(data = long[long$company == "NES", ],
+            aes(x = 8, label = ifelse(what == "Increase over Ofwat", "Increase over Ofwat",
+                                      "of which: gated schemes")),
+            position = position_dodge(width = 0.75), hjust = 0, colour = "white",
+            size = 3.1, family = "Lato", fontface = "bold") +
+  scale_fill_manual(values = c(`Increase over Ofwat` = accent,
+                               `of which: gated schemes` = warm)) +
+  scale_colour_manual(values = c(`Increase over Ofwat` = accent,
+                                 `of which: gated schemes` = warm)) +
+  scale_x_continuous(labels = function(x) format(x, big.mark = ","),
+                     limits = c(0, 560), expand = c(0, 0)) +
+  labs(
+    title = "Two thirds of the extra enhancement money is conditional",
+    subtitle = wrap(paste0(
+      "PR24 enhancement totex, GBP m in 2022-23 prices: the CMA's allowance minus Ofwat's ",
+      "(blue), and the potential further funding for schemes the CMA moved into gated ",
+      "processes (red, before frontier shift). Across the five companies, GBP ",
+      format(sum(enh$gated), big.mark = ","), "m of the GBP ",
+      format(sum(enh$increase), big.mark = ","), "m increase depends on schemes going ahead.")),
+    x = NULL, y = NULL, fill = NULL,
+    caption = "Source: CMA (2026), PR24 final determinations, Volume 5, Tables 10.2 to 14.3. Data: ofwat::ofwat_determinations()."
+  ) +
+  theme_showcase() +
+  theme(panel.grid.major.y = element_blank())
+```
+
+Most of the rest comes from the CMA's lower frontier shift (an
+efficiency challenge of 0.7% a year against Ofwat's 1.0%), with the CMA's
+own changes to enhancement modelling and individual assessments making
+up the remainder. The CMA's summary puts the confirmed increase in
+enhancement allowances at GBP 289m.
+
+Southern's gated amount, GBP `r enh$gated[enh$company == "SRN"]`m, is
+about the size of its whole increase: without the gated scheme its
+enhancement allowance would be roughly what Ofwat set. Wessex is the
+exception the other way: none of its GBP
+`r enh$increase[enh$company == "WSX"]`m increase depends on a gated
+scheme.
+
+## Sources
+
+The data come from the Competition Commission's 2010 report on Bristol
+Water and the CMA's reports of 2015 (Bristol Water), 2021 (Anglian,
+Bristol, Northumbrian and Yorkshire) and 2026 (Anglian, Northumbrian,
+South East, Southern and Wessex), all published on GOV.UK under the Open
+Government Licence. `ofwat_sources()` lists each document with its URL
+and checksum, and every row of `ofwat_wacc()` and
+`ofwat_determinations()` names the table and page it comes from.
+
+The full source of this article, including the chart code, is in the
+package repository at `vignettes/articles/appeals.Rmd.orig`.

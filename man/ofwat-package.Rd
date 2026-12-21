@@ -28,6 +28,7 @@ document is in \code{\link[=ofwat_sources]{ofwat_sources()}}.
 \seealso{
 Useful links:
 \itemize{
+  \item \url{https://charlescoverdale.github.io/ofwat/}
   \item \url{https://github.com/charlescoverdale/ofwat}
   \item Report bugs at \url{https://github.com/charlescoverdale/ofwat/issues}
 }

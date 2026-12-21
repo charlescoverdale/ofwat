@@ -1,0 +1,214 @@
+---
+title: "Getting started with ofwat"
+output: rmarkdown::html_vignette
+vignette: >
+  %\VignetteIndexEntry{Getting started with ofwat}
+  %\VignetteEngine{knitr::rmarkdown}
+  %\VignetteEncoding{UTF-8}
+---
+
+```{r, include = FALSE}
+knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+options(width = 90)
+```
+
+```{r setup}
+library(ofwat)
+```
+
+## What the package holds
+
+Ofwat sets price controls for the water and sewerage companies of England
+and Wales every five years. Each control fixes how much a company may spend
+(totex), how much revenue it may collect, and the return it may earn on its
+regulatory capital value. A company that rejects Ofwat's final
+determination can ask for a redetermination: by the Competition
+Commission until 2014, and by the Competition and Markets Authority (CMA)
+since.
+
+`ofwat` bundles those numbers as tidy tables. Nothing is downloaded when
+you call a function: the tables are curated snapshots, rebuilt by hand
+from the source documents, and every value records where it came from.
+
+| Function | Returns |
+|---|---|
+| `ofwat_companies()` | The regulated companies, with Ofwat codes, type and owner |
+| `ofwat_company_events()` | Licence mergers, renames and acquisitions since 2000 |
+| `ofwat_determinations()` | Totex, allowed revenue, average bills and price limits |
+| `ofwat_wacc()` | The allowed return on capital and its components |
+| `ofwat_sources()` | The documents behind every value |
+
+This version is built from the CMA and Competition Commission reports:
+PR09 (Bristol Water, 2010), PR14 (Bristol Water, 2015), PR19 (Anglian,
+Bristol, Northumbrian and Yorkshire, 2021) and PR24 (Anglian,
+Northumbrian, South East, Southern and Wessex, 2026). Ofwat's own figures
+appear as those reports state them. Ofwat's own tables for every company
+are planned for a later release.
+
+## The companies
+
+Sixteen companies hold an appointment today: eleven water and sewerage
+companies (WaSCs) and five water only companies (WoCs). Ofwat's data use
+a three-letter code for each.
+
+```{r}
+co <- ofwat_companies()
+co[, c("code", "name", "type", "owner")]
+```
+
+Bristol Water (`BRL`) appears in the older determinations. It merged into
+South West Water in 2023 but is still reported as a separate price
+control, so it is kept as a former company:
+
+```{r}
+bristol <- ofwat_companies("BRL", active = FALSE)
+bristol[, c("code", "legal_name", "successor")]
+```
+
+`ofwat_company_events()` dates each merger, so older data can be matched
+to today's companies:
+
+```{r}
+ev <- ofwat_company_events(event = "licence merger")
+ev[, c("date", "code", "companies")]
+```
+
+## Determinations: Ofwat and the CMA side by side
+
+`ofwat_determinations()` returns one row per value. `decided_by` says who
+set it and `stage` which decision it belongs to. For PR24 there are three
+figures per company: Ofwat's final determination of December 2024, Ofwat's
+determination as updated afterwards, and the CMA's redetermination of
+March 2026.
+
+```{r}
+rev <- ofwat_determinations("PR24", metric = "allowed_revenue")
+rev <- rev[rev$price_control == "appointee", ]
+wide <- reshape(rev[, c("company", "stage", "value")], idvar = "company",
+                timevar = "stage", direction = "wide")
+names(wide) <- sub("value.", "", names(wide), fixed = TRUE)
+wide$change <- wide$redetermination - wide$final_determination_updated
+wide$change_pct <- round(100 * wide$change / wide$final_determination_updated, 1)
+wide
+sum(wide$change)
+```
+
+The CMA allowed the five companies GBP `r sum(wide$change)`m more
+revenue over 2025-30 than Ofwat's updated determination, in 2022-23
+prices. Northumbrian ended up with slightly less: the CMA moved one of its
+large schemes into a "gated" process, where funding is released once costs
+are clearer.
+
+Totex splits into base costs (running and maintaining the existing
+system) and enhancement (new obligations and improvements). The CMA's
+enhancement figures include "potential further funding" for schemes it
+moved into Ofwat's gated processes: money released only if those schemes
+go ahead. That amount is a separate metric, so the confirmed change can be
+told apart:
+
+```{r}
+tx <- ofwat_determinations("PR24", metric = c("totex_base", "totex_enhancement",
+                                              "totex_enhancement_gated"))
+tx <- reshape(tx[, c("company", "metric", "decided_by", "value")],
+              idvar = c("company", "metric"), timevar = "decided_by",
+              direction = "wide")
+tx[order(tx$metric, tx$company), ]
+```
+
+Northumbrian's CMA enhancement total of GBP 3,110m includes GBP 450m of
+gated funding, which is why its totex rises while its confirmed revenue
+falls.
+
+Values are kept in the price base in which they were published (the
+`price_base` column). PR24 figures are in 2022-23 prices deflated by
+CPIH, PR19 figures in 2017-18 prices, and older reviews in RPI terms, so
+convert before comparing across reviews.
+
+## The allowed return
+
+`ofwat_wacc()` holds the weighted average cost of capital and its
+components. Rates are decimals (0.042 is 4.2%). The `basis` column
+matters: up to PR14 Ofwat set the return in RPI-real terms, and from PR19
+in CPIH-real terms.
+
+```{r}
+w <- ofwat_wacc(component = "wacc_appointee")
+w[, c("review", "decided_by", "company", "value", "basis")]
+```
+
+A missing `company` is the return set for the whole sector; a code is a
+return specific to that company. Compare the components of the PR24
+return:
+
+```{r}
+pr24 <- ofwat_wacc("PR24", component = c("cost_of_equity", "cost_of_debt",
+                                         "equity_beta", "notional_gearing",
+                                         "wacc_appointee"))
+reshape(pr24[, c("component", "decided_by", "value")], idvar = "component",
+        timevar = "decided_by", direction = "wide")
+```
+
+The CMA's higher return comes from a higher cost of equity, partly offset
+by a lower allowance for the cost of debt.
+
+To put returns set in RPI-real and CPIH-real terms on one basis, use the
+Fisher relation with an assumed gap between RPI and CPIH inflation. The
+CMA's PR19 report assumed CPIH of 2.0% and an RPI-CPI wedge of 0.9
+percentage points:
+
+```{r}
+to_cpih <- function(r_rpi, cpih = 0.02, wedge = 0.009) {
+  (1 + r_rpi) * (1 + cpih + wedge) / (1 + cpih) - 1
+}
+pr14 <- ofwat_wacc("PR14", component = "wacc_appointee", decided_by = "Ofwat")
+round(100 * to_cpih(pr14$value), 2)
+```
+
+On that basis Ofwat's PR14 return of 3.74% (RPI-real) is about 4.65% in
+CPIH-real terms, well above the 2.96% it set at PR19.
+
+## Where a number came from
+
+Every determination and return carries a `source_id` and a `location`:
+the table, column and PDF page it was read from.
+
+```{r}
+x <- ofwat_determinations("PR24", company = "SRN", metric = "totex",
+                          decided_by = "CMA")
+x[, c("value", "unit", "price_base", "source_id", "location")]
+```
+
+`ofwat_sources()` describes each document, with its URL, publication
+date, the date it was retrieved, its licence and a SHA-256 checksum of the
+file the values were read from:
+
+```{r}
+src <- ofwat_sources()
+src[, c("source_id", "publisher", "published", "licence")]
+```
+
+Company facts carry their own source URLs (`company_url`, `owner_url` and,
+for events, `source_url`), and the date each owner was last confirmed
+(`owner_as_of`).
+
+## Vintage and updates
+
+The tables are snapshots. When a source is reissued, or a new
+determination is published, the tables are rebuilt and the change is
+listed in the package news. Ofwat is expected to be replaced by a new
+water regulator, following the Independent Water Commission's 2025 report;
+every table has a `regulator` column so that a successor's decisions can
+sit alongside Ofwat's.
+
+## Further reading
+
+- Competition and Markets Authority (2021). *Anglian Water Services
+  Limited, Bristol Water plc, Northumbrian Water Limited and Yorkshire
+  Water Services Limited price determinations: Final report*.
+  <https://www.gov.uk/cma-cases/ofwat-price-determinations>
+- Competition and Markets Authority (2026). *Water PR24 references: final
+  determinations*.
+  <https://www.gov.uk/cma-cases/water-pr24-price-redeterminations>
+- Competition Commission (2010). *Bristol Water plc: a reference under
+  section 12(3)(a) of the Water Industry Act 1991*.
+  <https://www.gov.uk/cma-cases/bristol-water-plc-price-determination-cc>

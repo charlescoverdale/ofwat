@@ -15,3 +15,5 @@
 ^llms\.txt$
 ^llms-full\.txt$
 ^\.[^/]+$
+^vignettes/articles$
+^CITATION\.cff$

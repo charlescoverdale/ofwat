@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+message: "If you use this package, please cite it as below."
+type: software
+title: "ofwat: Curated Price Control Data for Water Companies in England and Wales"
+version: 0.1.0
+url: "https://github.com/charlescoverdale/ofwat"
+license: MIT
+authors:
+  - family-names: Coverdale
+    given-names: Charles
+    orcid: "https://orcid.org/0009-0005-0405-6153"
+keywords:
+  - ofwat
+  - water-regulation
+  - price-control
+  - price-review
+  - redetermination
+  - competition-and-markets-authority
+  - cost-of-capital
+  - wacc
+  - totex
+  - regulatory-economics
+  - england-and-wales
+references:
+  - type: report
+    authors:
+      - name: "Competition and Markets Authority"
+    title: "Water PR24 references: Final determinations"
+    year: 2026
+    institution:
+      name: "Competition and Markets Authority"
+    url: "https://www.gov.uk/cma-cases/water-pr24-price-redeterminations"
+  - type: report
+    authors:
+      - name: "Competition and Markets Authority"
+    title: "Anglian Water Services Limited, Bristol Water plc, Northumbrian Water Limited and Yorkshire Water Services Limited price determinations: Final report"
+    year: 2021
+    institution:
+      name: "Competition and Markets Authority"
+    url: "https://www.gov.uk/cma-cases/ofwat-price-determinations"
+  - type: report
+    authors:
+      - name: "Competition and Markets Authority"
+    title: "Bristol Water plc: a reference under section 12(3)(a) of the Water Industry Act 1991"
+    year: 2015
+    institution:
+      name: "Competition and Markets Authority"
+    url: "https://www.gov.uk/cma-cases/bristol-water-plc-price-determination"
+  - type: report
+    authors:
+      - name: "Competition Commission"
+    title: "Bristol Water plc: a reference under section 12(3)(a) of the Water Industry Act 1991"
+    year: 2010
+    institution:
+      name: "Competition Commission"
+    url: "https://www.gov.uk/cma-cases/bristol-water-plc-price-determination-cc"

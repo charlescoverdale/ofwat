@@ -212,3 +212,14 @@ sit alongside Ofwat's.
 - Competition Commission (2010). *Bristol Water plc: a reference under
   section 12(3)(a) of the Water Industry Act 1991*.
   <https://www.gov.uk/cma-cases/bristol-water-plc-price-determination-cc>
+- Independent Water Commission (2025). *Final report*. The case for
+  replacing Ofwat and how the next price controls might be set.
+  <https://assets.publishing.service.gov.uk/media/687dfcc4312ee8a5f0806be6/Independent_Water_Commission_-_Final_Report_-_21_July.pdf>
+- National Audit Office (2015). *The economic regulation of the water
+  sector*. HC 487.
+  <https://www.nao.org.uk/reports/the-economic-regulation-of-the-water-sector/>
+- National Audit Office (2025). *Regulating for investment and outcomes in
+  the water sector*. HC 853. Includes allowed against achieved returns.
+  <https://www.nao.org.uk/wp-content/uploads/2025/04/regulating-for-investment-and-outcomes-in-the-water-sector.pdf>
+- UK Regulators Network (2025). *Cost of capital: annual update report*.
+  <https://ukrn.org.uk/app/uploads/2025/12/UKRN-Annual-Cost-of-Capital-Report-2025-edition-final-Dec-2025.pdf>

@@ -120,6 +120,22 @@ than the risk-free rate does. The cost of debt has no such offset: it
 moved with bond yields, down to 2.14% at PR19
 and back up to 3.15% at PR24.
 
+The risk-free rate has not always followed the market. In 2010 the
+Competition Commission noted that index-linked gilts yielded about 1%
+but, as yields might be distorted, took a range of 1% to 2% and set 2.0%
+(RPI-real) for Bristol Water. At PR14 Ofwat kept 1.25%
+although ten-year index-linked gilts yielded -0.6% in October 2014 and
+-0.9% in November; the CMA later read this as Ofwat choosing not to update
+its estimate for falling market rates.
+
+The cost of equity is the return Ofwat expects shareholders to earn, not
+what they get. The National Audit Office found that the average return on
+regulatory equity was 6.30% over PR14, above the
+5.65%
+Ofwat allowed, and 2.78% over the first four years of PR19, below the
+4.19%
+allowed.
+
 ## 3. At PR24 the CMA paid more for equity and less for debt
 
 
@@ -156,7 +172,9 @@ return rose from 4.03%
 to 4.20%. The CMA
 attributes the increase to market movements, chiefly higher interest
 rates since Ofwat decided, together with some changes of method, and
-says it accounts for over half of the extra revenue it allowed.
+says it accounts for over half of the extra revenue it allowed. By the
+CMA's count, real government bond yields had risen by around 90 basis
+points since Ofwat's cut-off date of 30 September 2024.
 
 ## 4. Appeals won more revenue in 2021 than in 2026
 
@@ -174,15 +192,15 @@ uplift <- reshape(rev[, c("review", "company", "decided_by", "value")],
 uplift$change_pct <- 100 * (uplift$value.CMA / uplift$value.Ofwat - 1)
 uplift
 #>     review company value.CMA value.Ofwat change_pct
-#> 18    PR19     ANH      5916        5708  3.6440084
-#> 34    PR19     BRL       547         502  8.9641434
-#> 52    PR19     NES      3230        3115  3.6918138
-#> 70    PR19     YKY      4971        4823  3.0686295
-#> 84    PR24     ANH      9797        9647  1.5548875
-#> 102   PR24     NES      5190        5199 -0.1731102
-#> 120   PR24     SEW      1740        1679  3.6331149
-#> 136   PR24     SRN      6646        6491  2.3879217
-#> 154   PR24     WSX      3734        3628  2.9217200
+#> 23    PR19     ANH      5916        5708  3.6440084
+#> 39    PR19     BRL       547         502  8.9641434
+#> 57    PR19     NES      3230        3115  3.6918138
+#> 75    PR19     YKY      4971        4823  3.0686295
+#> 89    PR24     ANH      9797        9647  1.5548875
+#> 107   PR24     NES      5190        5199 -0.1731102
+#> 125   PR24     SEW      1740        1679  3.6331149
+#> 141   PR24     SRN      6646        6491  2.3879217
+#> 159   PR24     WSX      3734        3628  2.9217200
 ```
 
 
@@ -256,6 +274,32 @@ South East, Southern and Wessex), all published on GOV.UK under the Open
 Government Licence. `ofwat_sources()` lists each document with its URL
 and checksum, and every row of `ofwat_wacc()` and
 `ofwat_determinations()` names the table and page it comes from.
+
+Facts quoted from other documents: the Competition Commission's 2010
+report, paragraph 9.13; the CMA's 2021 report, footnote 2264, and its
+2026 final determinations, Volume 4, paragraph 7.11 and the summary,
+paragraphs 34 and 35; and National Audit Office (2025), paragraph 3.11.
+
+### Further reading
+
+- Competition and Markets Authority (2026). *Water PR24 references:
+  final determinations*.
+  <https://www.gov.uk/cma-cases/water-pr24-price-redeterminations>
+- Economic Consulting Associates (2017). *Recommendations for the
+  weighted average cost of capital 2020-2025*, for the Consumer Council
+  for Water. Allowed returns from 2004 to 2015 on one basis.
+  <https://www.ccw.org.uk/app/uploads/2017/12/Recommendations-for-the-Weighted-Average-Cost-of-Capital-2020-2025.pdf>
+- Helm, D. (2020). Thirty years after water privatization: is the English
+  model the envy of the world? *Oxford Review of Economic Policy* 36(1),
+  69-85. <https://doi.org/10.1093/oxrep/grz031>
+- Independent Water Commission (2025). *Final report*.
+  <https://assets.publishing.service.gov.uk/media/687dfcc4312ee8a5f0806be6/Independent_Water_Commission_-_Final_Report_-_21_July.pdf>
+- National Audit Office (2025). *Regulating for investment and outcomes in
+  the water sector*. HC 853.
+  <https://www.nao.org.uk/wp-content/uploads/2025/04/regulating-for-investment-and-outcomes-in-the-water-sector.pdf>
+- UK Regulators Network (2025). *Cost of capital: annual update report*.
+  Allowed returns across UK regulators on a common basis.
+  <https://ukrn.org.uk/app/uploads/2025/12/UKRN-Annual-Cost-of-Capital-Report-2025-edition-final-Dec-2025.pdf>
 
 The full source of this article, including the chart code, is in the
 package repository at `vignettes/articles/appeals.Rmd.orig`.

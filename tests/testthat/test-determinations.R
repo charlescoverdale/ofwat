@@ -48,6 +48,19 @@ test_that("the PR24 CMA revenue uplift matches the published total", {
   expect_equal(uplift, 463)
 })
 
+test_that("PR24 gated funding is separate and flagged in the CMA totex", {
+  # CMA PR24 Volume 5, Tables 10.2 to 14.2, row 'Potential further funding'.
+  g <- ofwat_determinations("PR24", metric = "totex_enhancement_gated")
+  expect_equal(g$company, c("ANH", "NES", "SEW", "SRN", "WSX"))
+  expect_equal(g$value, c(184, 450, 40, 223, 0))
+  expect_true(all(g$decided_by == "CMA"))
+  cma <- ofwat_determinations("PR24", metric = c("totex", "totex_enhancement"),
+                              decided_by = "CMA")
+  flagged <- grepl("potential further funding", cma$notes)
+  expect_equal(sort(unique(cma$company[flagged])), c("ANH", "NES", "SEW", "SRN"))
+  expect_false(any(flagged[cma$company == "WSX"]))
+})
+
 test_that("filters are case-insensitive and reject unknown values", {
   expect_equal(nrow(ofwat_determinations(review = "pr24")),
                nrow(ofwat_determinations(review = "PR24")))

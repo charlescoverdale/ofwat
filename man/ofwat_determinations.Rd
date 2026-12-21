@@ -20,7 +20,8 @@ all.}
 
 \item{metric}{Metric name. One or more of \code{"totex"}, \code{"totex_base"},
 \code{"totex_base_modelled"}, \code{"totex_base_unmodelled"},
-\code{"totex_enhancement"}, \code{"totex_other"}, \code{"allowed_revenue"},
+\code{"totex_enhancement"}, \code{"totex_enhancement_gated"}, \code{"totex_other"},
+\code{"allowed_revenue"},
 \code{"average_bill"}, \code{"capex_net"} and \code{"k_factor"}.}
 
 \item{decided_by}{Body that made the decision: \code{"Ofwat"}, \code{"CMA"} or
@@ -68,6 +69,12 @@ In this version, Ofwat's own figures appear only for companies that
 sought a redetermination, as the CMA or the Competition Commission
 reported them. Those rows have \code{decided_by = "Ofwat"} and a CMA or
 Competition Commission \code{source_id}.
+
+The CMA's PR24 enhancement and total totex include "potential further
+funding" for schemes it moved to Ofwat's gated processes, money that is
+released only if the schemes go ahead. That amount is given separately
+as \code{"totex_enhancement_gated"} (before frontier shift) and flagged in
+\code{notes}, so the confirmed allowance can be told apart.
 }
 \examples{
 # CMA and Ofwat allowed revenue for the five PR24 disputing companies

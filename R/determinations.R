@@ -16,13 +16,20 @@
 #' reported them. Those rows have `decided_by = "Ofwat"` and a CMA or
 #' Competition Commission `source_id`.
 #'
+#' The CMA's PR24 enhancement and total totex include "potential further
+#' funding" for schemes it moved to Ofwat's gated processes, money that is
+#' released only if the schemes go ahead. That amount is given separately
+#' as `"totex_enhancement_gated"` (before frontier shift) and flagged in
+#' `notes`, so the confirmed allowance can be told apart.
+#'
 #' @param review Price review, for example `"PR24"`. `NULL` (default) for
 #'   all.
 #' @param company Ofwat company code, for example `"ANH"`. See
 #'   [ofwat_companies()].
 #' @param metric Metric name. One or more of `"totex"`, `"totex_base"`,
 #'   `"totex_base_modelled"`, `"totex_base_unmodelled"`,
-#'   `"totex_enhancement"`, `"totex_other"`, `"allowed_revenue"`,
+#'   `"totex_enhancement"`, `"totex_enhancement_gated"`, `"totex_other"`,
+#'   `"allowed_revenue"`,
 #'   `"average_bill"`, `"capex_net"` and `"k_factor"`.
 #' @param decided_by Body that made the decision: `"Ofwat"`, `"CMA"` or
 #'   `"Competition Commission"`.

@@ -71,6 +71,28 @@ build_cma_pr24 <- function() {
   for (i in seq_len(nrow(pr24_companies))) {
     ch <- pr24_companies$chapter[i]
     code <- pr24_companies$code[i]
+    # Table c.2: the CMA's enhancement total includes "potential further
+    # funding" for schemes it moved to Ofwat's gated processes, which is
+    # released only if those schemes go ahead. Wessex had none.
+    te <- table_block(vol5, paste0("Table ", ch, ".2:"))
+    has_gated <- any(startsWith(trimws(te$text), "Potential further funding"))
+    gated <- if (has_gated) row_values(te, "Potential further funding (note 1)", n = 1) else
+      list(values = 0, page = te$page[1])
+    gated_loc <- paste0(page_ref(paste0("Table ", ch, ".2"), gated$page),
+                        if (has_gated) ", row 'Potential further funding', column 'I'" else
+                          ", no potential further funding row (no schemes moved to gated processes)")
+    gated_note <- if (gated$values > 0) {
+      sprintf(paste("Includes GBP %sm (before frontier shift) of potential further funding for schemes",
+                    "moved to gated processes, not a confirmed allowance; see metric",
+                    "'totex_enhancement_gated'."), format(gated$values))
+    } else NULL
+    out[[length(out) + 1]] <- det_row(
+      "PR24", "CMA", "redetermination", code, "appointee", "totex_enhancement_gated",
+      gated$values, "GBP m", pb_pr24, "2025-30", "cma_pr24_vol5", gated_loc,
+      paste("Potential further funding for enhancement schemes the CMA moved to the RAPID or",
+            "large scheme gated processes, before frontier shift. Included in the CMA's",
+            "enhancement and total totex; released only if the schemes go ahead."))
+
     tt <- table_block(vol5, paste0("Table ", ch, ".3:"))
     rows <- list(totex_base = "Total base costs", totex_enhancement = "Total enhancement costs")
     for (m in names(rows)) {
@@ -84,7 +106,7 @@ build_cma_pr24 <- function() {
         det_row("PR24", "CMA", "redetermination", code, "appointee", m,
                 r$values[2], "GBP m", pb_pr24, "2025-30", "cma_pr24_vol5",
                 paste0(loc, ", row '", rows[[m]], "', column 'CMA final determination'"),
-                sprintf(totex_note, ch))
+                paste(c(sprintf(totex_note, ch), if (m == "totex_enhancement") gated_note), collapse = " "))
       )
     }
     r <- row_values(tt, "^Total(?=\\s+-?[0-9])", n = 4, fixed_label = FALSE)
@@ -97,7 +119,7 @@ build_cma_pr24 <- function() {
       det_row("PR24", "CMA", "redetermination", code, "appointee", "totex",
               r$values[2], "GBP m", pb_pr24, "2025-30", "cma_pr24_vol5",
               paste0(loc, ", row 'Total', column 'CMA final determination'"),
-              sprintf(totex_note, ch))
+              paste(c(sprintf(totex_note, ch), gated_note), collapse = " "))
     )
 
     tr <- table_block(vol5, paste0("Table ", ch, ".6:"), end = "^\\s*(Source|Note):")
@@ -119,6 +141,8 @@ build_cma_pr24 <- function() {
   upd_rev <- det$value[det$stage == "final_determination_updated" &
                          det$metric == "allowed_revenue"]
   stopifnot(sum(cma_rev) - sum(upd_rev) == 463) # summary para 34: GBP 463m
+  gated <- det[det$metric == "totex_enhancement_gated", ]
+  stopifnot(identical(gated$value, c(184, 450, 40, 223, 0))) # Tables 10.2 to 14.2, row I
   det
 }
 

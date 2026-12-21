@@ -1,11 +1,16 @@
 # Shared helpers for the data-raw build scripts. Not part of the package.
 #
-# Source files live outside the repository, in a private folder that is
-# never committed. Set OFWAT_SOURCES to its path; the default assumes the
-# folder sits next to the package checkout as ofwat-private/sources.
+# Source documents are not committed (data-raw/sources/ is gitignored). Put
+# them in data-raw/sources/ or set OFWAT_SOURCES to another folder. GOV.UK
+# documents download on first use; any other file must be saved by hand,
+# under the path given in data-raw/source_register.csv.
 
 sources_dir <- function() {
-  path <- Sys.getenv("OFWAT_SOURCES", file.path("..", "ofwat-private", "sources"))
+  path <- Sys.getenv("OFWAT_SOURCES", "")
+  if (!nzchar(path)) {
+    path <- file.path("data-raw", "sources")
+    dir.create(path, showWarnings = FALSE)
+  }
   if (!dir.exists(path)) {
     stop("Source folder not found: ", path, ". Set OFWAT_SOURCES.")
   }
@@ -31,7 +36,8 @@ fetch_source <- function(source_id) {
   path <- source_path(row$file)
   if (!file.exists(path)) {
     if (is.na(row$download) || row$download != "yes") {
-      stop("Missing source file ", path, ". Download it by hand: see DOWNLOAD-LIST.md.")
+      stop("Missing source file ", path, ". Save it by hand from the page_url in ",
+           "data-raw/source_register.csv.")
     }
     if (grepl("ofwat\\.gov\\.uk", row$url)) stop("Refusing to fetch from ofwat.gov.uk.")
     dir.create(dirname(path), recursive = TRUE, showWarnings = FALSE)

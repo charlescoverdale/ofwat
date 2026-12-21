@@ -31,8 +31,8 @@ This version is built from the CMA and Competition Commission reports:
 PR09 (Bristol Water, 2010), PR14 (Bristol Water, 2015), PR19 (Anglian,
 Bristol, Northumbrian and Yorkshire, 2021) and PR24 (Anglian,
 Northumbrian, South East, Southern and Wessex, 2026). Ofwat’s own
-figures appear as those reports state them. Ofwat’s own tables for every
-company are planned for a later release.
+figures appear as those reports state them, so companies that accepted
+Ofwat’s determination are not covered.
 
 ## The companies
 

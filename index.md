@@ -70,9 +70,7 @@ time.
 
 ``` r
 
-install.packages("ofwat")
-
-# Or install the development version from GitHub
+# ofwat is not on CRAN yet: install it from GitHub
 # install.packages("devtools")
 devtools::install_github("charlescoverdale/ofwat")
 ```
@@ -203,9 +201,9 @@ company.
 
 For each review the tables hold the appeal body’s decision and Ofwat’s
 determination for the same companies, as the redetermination reports
-them, plus the sector-wide allowed return. Ofwat’s own determinations
-for every company, and its tables on performance, financial resilience
-and enforcement, will arrive in a later release.
+them, plus the sector-wide allowed return. Companies that accepted
+Ofwat’s determination are not covered, and Ofwat’s own publications are
+not used as sources in this version.
 
 ## Vignettes
 
@@ -254,8 +252,7 @@ The company register and its history record facts (names, company
 numbers, dates, owners) from Companies House, legislation.gov.uk, the
 Drinking Water Inspectorate, CMA reports and the companies’ own reports,
 with a URL for each. Ofwat’s own publications state the same licence,
-excluding third-party material, and each Ofwat document’s licence will
-be checked as it is added.
+excluding third-party material.
 
 This package is not affiliated with or endorsed by Ofwat, the CMA or any
 water company.

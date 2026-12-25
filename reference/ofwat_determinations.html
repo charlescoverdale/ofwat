@@ -111,9 +111,13 @@ CMA) or <code>"redetermination"</code>.</p></dd>
 <dd><p>Ofwat company code.</p></dd>
 
 <dt>price_control</dt>
-<dd><p><code>"appointee"</code>, <code>"wholesale"</code> or a wholesale
+<dd><p><code>"appointee"</code>, <code>"wholesale"</code>, a wholesale
 control (<code>"water_resources"</code>, <code>"water_network_plus"</code>,
-<code>"wastewater_network_plus"</code>, <code>"bioresources"</code>).</p></dd>
+<code>"wastewater_network_plus"</code>, <code>"bioresources"</code>,
+<code>"additional_control_1"</code>, <code>"additional_control_2"</code>), a retail
+control (<code>"residential_retail"</code>, <code>"business_retail"</code>) or, for PR24
+totex, <code>"wholesale_water"</code> (water resources and water network plus
+together).</p></dd>
 
 <dt>metric</dt>
 <dd><p>What the value measures.</p></dd>
@@ -148,10 +152,18 @@ percent).</p></dd>
     <p>Values are reproduced as published, in the price base stated in
 <code>price_base</code>; nothing is converted. Each row names the document and the
 table it comes from (<code>source_id</code>, <code>location</code>); see <code><a href="ofwat_sources.html">ofwat_sources()</a></code>.</p>
-<p>In this version, Ofwat's own figures appear only for companies that
-sought a redetermination, as the CMA or the Competition Commission
-reported them. Those rows have <code>decided_by = "Ofwat"</code> and a CMA or
-Competition Commission <code>source_id</code>.</p>
+<p>For PR24, Ofwat's final determination figures cover all 17 companies,
+taken from Ofwat's own publications: totex by price control after
+frontier shift and real price effects (Expenditure allowances summary
+tables), and allowed revenue by price control and the average bill,
+annual and the 2025-30 mean (Key Dataset 2). The CMA's reports of the
+same figures for the disputing companies agree to the CMA's rounding.
+For Southern Water and Thames Water the figures exclude the delivery
+mechanism (the note gives the appointee revenue including it); revenue
+and bills for South West Water include Bristol Water, which Key Dataset
+2 does not give separately. For earlier reviews, Ofwat's figures appear
+only for companies that sought a redetermination, as the CMA or the
+Competition Commission reported them.</p>
 <p>The CMA's PR24 enhancement and total totex include "potential further
 funding" for schemes it moved to Ofwat's gated processes, money that is
 released only if the schemes go ahead. That amount is given separately
@@ -174,46 +186,91 @@ with; the allowance after Bristol's menu choice (GBP 437.8m) is
     <h2 id="ref-examples">Examples<a class="anchor" aria-label="anchor" href="#ref-examples"></a></h2>
     <div class="sourceCode"><pre class="sourceCode r"><code><span class="r-in"><span><span class="co"># CMA and Ofwat allowed revenue for the five PR24 disputing companies</span></span></span>
 <span class="r-in"><span><span class="va">rev</span> <span class="op">&lt;-</span> <span class="fu">ofwat_determinations</span><span class="op">(</span><span class="st">"PR24"</span>, metric <span class="op">=</span> <span class="st">"allowed_revenue"</span><span class="op">)</span></span></span>
-<span class="r-in"><span><span class="va">rev</span><span class="op">[</span><span class="va">rev</span><span class="op">$</span><span class="va">price_control</span> <span class="op">==</span> <span class="st">"appointee"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"company"</span>, <span class="st">"decided_by"</span>, <span class="st">"stage"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    company decided_by                       stage value</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1      ANH        CMA             redetermination  9797</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2      ANH      Ofwat         final_determination  9634</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3      ANH      Ofwat final_determination_updated  9647</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 9      NES        CMA             redetermination  5190</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 10     NES      Ofwat         final_determination  5205</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 11     NES      Ofwat final_determination_updated  5199</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 17     SEW        CMA             redetermination  1740</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 18     SEW      Ofwat         final_determination  1679</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 19     SEW      Ofwat final_determination_updated  1679</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 23     SRN        CMA             redetermination  6646</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 24     SRN      Ofwat         final_determination  6466</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 25     SRN      Ofwat final_determination_updated  6491</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 31     WSX        CMA             redetermination  3734</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 32     WSX      Ofwat         final_determination  3632</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 33     WSX      Ofwat final_determination_updated  3628</span>
+<span class="r-in"><span><span class="va">rev</span> <span class="op">&lt;-</span> <span class="va">rev</span><span class="op">[</span><span class="va">rev</span><span class="op">$</span><span class="va">price_control</span> <span class="op">==</span> <span class="st">"appointee"</span> <span class="op">&amp;</span></span></span>
+<span class="r-in"><span>             <span class="va">rev</span><span class="op">$</span><span class="va">company</span> <span class="op"><a href="https://rdrr.io/r/base/match.html" class="external-link">%in%</a></span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ANH"</span>, <span class="st">"NES"</span>, <span class="st">"SEW"</span>, <span class="st">"SRN"</span>, <span class="st">"WSX"</span><span class="op">)</span>, <span class="op">]</span></span></span>
+<span class="r-in"><span><span class="va">rev</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"company"</span>, <span class="st">"decided_by"</span>, <span class="st">"stage"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>     company decided_by                       stage    value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6       ANH        CMA             redetermination 9797.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7       ANH      Ofwat         final_determination 9634.407</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 8       ANH      Ofwat final_determination_updated 9647.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 28      NES        CMA             redetermination 5190.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 29      NES      Ofwat         final_determination 5204.734</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30      NES      Ofwat final_determination_updated 5199.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 52      SEW        CMA             redetermination 1740.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53      SEW      Ofwat         final_determination 1678.533</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 54      SEW      Ofwat final_determination_updated 1679.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 62      SRN        CMA             redetermination 6646.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63      SRN      Ofwat         final_determination 6466.264</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 64      SRN      Ofwat final_determination_updated 6491.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 120     WSX        CMA             redetermination 3734.000</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 121     WSX      Ofwat         final_determination 3631.506</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 122     WSX      Ofwat final_determination_updated 3628.000</span>
+<span class="r-in"><span></span></span>
+<span class="r-in"><span><span class="co"># Ofwat's PR24 totex for every company</span></span></span>
+<span class="r-in"><span><span class="va">tx</span> <span class="op">&lt;-</span> <span class="fu">ofwat_determinations</span><span class="op">(</span><span class="st">"PR24"</span>, metric <span class="op">=</span> <span class="st">"totex"</span>, decided_by <span class="op">=</span> <span class="st">"Ofwat"</span><span class="op">)</span></span></span>
+<span class="r-in"><span><span class="va">tx</span><span class="op">[</span><span class="va">tx</span><span class="op">$</span><span class="va">price_control</span> <span class="op">==</span> <span class="st">"appointee"</span> <span class="op">&amp;</span> <span class="va">tx</span><span class="op">$</span><span class="va">stage</span> <span class="op">==</span> <span class="st">"final_determination"</span>,</span></span>
+<span class="r-in"><span>   <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"company"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span></span></span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>    company      value</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1      AFW  2341.2995</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4      ANH 10970.8566</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 10     BRL   708.8441</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 13     HDD   266.3347</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 18     NES  6153.3049</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 24     PRT   470.9082</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 27     SES   366.5245</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 30     SEW  1821.1680</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 34     SRN  8530.0432</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 40     SSC   925.8089</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 43     SVE 14916.8321</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 48     SWB  3846.6568</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 53     TMS 20464.2144</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 58     UUW 13311.7428</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 63     WSH  5996.5919</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 68     WSX  4231.3092</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 74     YKY  8344.5358</span>
 <span class="r-in"><span></span></span>
 <span class="r-in"><span><span class="co"># Bristol Water across three redeterminations</span></span></span>
 <span class="r-in"><span><span class="fu">ofwat_determinations</span><span class="op">(</span>company <span class="op">=</span> <span class="st">"BRL"</span>, metric <span class="op">=</span> <span class="st">"totex"</span><span class="op">)</span></span></span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>   review regulator decided_by               stage company price_control metric</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   PR14     Ofwat        CMA     redetermination     BRL     wholesale  totex</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2   PR14     Ofwat      Ofwat final_determination     BRL     wholesale  totex</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3   PR19     Ofwat        CMA     redetermination     BRL     wholesale  totex</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4   PR19     Ofwat      Ofwat final_determination     BRL     wholesale  totex</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>    period value  unit            price_base        source_id</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1 2015-20 428.6 GBP m  2012-13 prices (RPI) cma_pr14_bristol</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 2015-20 409.0 GBP m  2012-13 prices (RPI) cma_pr14_bristol</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 2020-25 432.0 GBP m 2017-18 CPIH-deflated   cma_pr19_final</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4 2020-25 405.0 GBP m 2017-18 CPIH-deflated   cma_pr19_final</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                     location</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1   Table 11.7 (PDF page 371), row 'Totex', column 'CMA final determination'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2  Table 7.4 (PDF page 273), row 'Totex', column 'Ofwat final determination'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3 Table 13-2 (PDF page 1189), row 'Total totex', column 'CMA final decision'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4           Table 13-2 (PDF page 1189), row 'Total totex', column 'Ofwat FD'</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                               notes</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                                              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 2 Ofwat's PR14 FD before Bristol's menu choice, as reported by the CMA. The allowance after the menu choice is metric 'totex_menu'.</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                              &lt;NA&gt;</span>
-<span class="r-out co"><span class="r-pr">#&gt;</span> 4                               Ofwat's PR19 FD as reported by the CMA (Table 3.2 of Ofwat's company final determination document).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   review regulator decided_by               stage company      price_control</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1   PR14     Ofwat        CMA     redetermination     BRL          wholesale</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2   PR14     Ofwat      Ofwat final_determination     BRL          wholesale</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3   PR19     Ofwat        CMA     redetermination     BRL          wholesale</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4   PR19     Ofwat      Ofwat final_determination     BRL          wholesale</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5   PR24     Ofwat      Ofwat final_determination     BRL          appointee</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6   PR24     Ofwat      Ofwat final_determination     BRL residential_retail</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7   PR24     Ofwat      Ofwat final_determination     BRL    wholesale_water</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>   metric  period     value  unit            price_base</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1  totex 2015-20 428.60000 GBP m  2012-13 prices (RPI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2  totex 2015-20 409.00000 GBP m  2012-13 prices (RPI)</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3  totex 2020-25 432.00000 GBP m 2017-18 CPIH-deflated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4  totex 2020-25 405.00000 GBP m 2017-18 CPIH-deflated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5  totex 2025-30 708.84409 GBP m 2022-23 CPIH-deflated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6  totex 2025-30  64.62125 GBP m 2022-23 CPIH-deflated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7  totex 2025-30 644.22284 GBP m 2022-23 CPIH-deflated</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                       source_id</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1              cma_pr14_bristol</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2              cma_pr14_bristol</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                cma_pr19_final</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                cma_pr19_final</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 ofwat_pr24_expenditure_tables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 ofwat_pr24_expenditure_tables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 ofwat_pr24_expenditure_tables</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                 location</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                               Table 11.7 (PDF page 371), row 'Totex', column 'CMA final determination'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                              Table 7.4 (PDF page 273), row 'Totex', column 'Ofwat final determination'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                             Table 13-2 (PDF page 1189), row 'Total totex', column 'CMA final decision'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                       Table 13-2 (PDF page 1189), row 'Total totex', column 'Ofwat FD'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5                                              Table 55 (sheet 'Table 55 Totex aFS_RPEs'), row 'Bristol Water', column 'Total: Our view'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Table 55 (sheet 'Table 55 Totex aFS_RPEs'), row 'Bristol Water', column 'Retail (residential retail + non-household retail): Our view'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7                                    Table 55 (sheet 'Table 55 Totex aFS_RPEs'), row 'Bristol Water', column 'Wholesale water: Our view'</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span>                                                                                                                                                                                          notes</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 1                                                                                                                                                                                         &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 2                                                            Ofwat's PR14 FD before Bristol's menu choice, as reported by the CMA. The allowance after the menu choice is metric 'totex_menu'.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 3                                                                                                                                                                                         &lt;NA&gt;</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 4                                                                                          Ofwat's PR19 FD as reported by the CMA (Table 3.2 of Ofwat's company final determination document).</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 5 Ofwat's view after frontier shift and real price effects (Expenditure allowances summary tables). Excludes the blind year and later adjustments the CMA reports for the disputing companies.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 6 Ofwat's view after frontier shift and real price effects (Expenditure allowances summary tables). Excludes the blind year and later adjustments the CMA reports for the disputing companies.</span>
+<span class="r-out co"><span class="r-pr">#&gt;</span> 7 Ofwat's view after frontier shift and real price effects (Expenditure allowances summary tables). Excludes the blind year and later adjustments the CMA reports for the disputing companies.</span>
 </code></pre></div>
     </div>
   </main><aside class="col-md-3"><nav id="toc" aria-label="Table of contents"><h2>On this page</h2>

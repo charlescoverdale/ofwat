@@ -18,6 +18,17 @@ Allowed revenue, totex, bills and the allowed return, by review
 - [`ofwat_wacc()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_wacc.md)
   : Allowed return on capital and its components
 
+## Cost assessment
+
+The PR24 base cost models: panel, coefficients and efficiency scores
+
+- [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md)
+  : PR24 base cost modelling panel
+- [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
+  : PR24 base cost model coefficients
+- [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md)
+  : PR24 efficiency scores and catch-up benchmarks
+
 ## Provenance
 
 The documents every value comes from

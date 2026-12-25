@@ -70,9 +70,12 @@ A data frame with one row per value and columns:
 
 - price_control:
 
-  `"appointee"`, `"wholesale"` or a wholesale control
+  `"appointee"`, `"wholesale"`, a wholesale control
   (`"water_resources"`, `"water_network_plus"`,
-  `"wastewater_network_plus"`, `"bioresources"`).
+  `"wastewater_network_plus"`, `"bioresources"`,
+  `"additional_control_1"`, `"additional_control_2"`), a retail control
+  (`"residential_retail"`, `"business_retail"`) or, for PR24 totex,
+  `"wholesale_water"` (water resources and water network plus together).
 
 - metric:
 
@@ -115,10 +118,18 @@ Values are reproduced as published, in the price base stated in
 table it comes from (`source_id`, `location`); see
 [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md).
 
-In this version, Ofwat's own figures appear only for companies that
-sought a redetermination, as the CMA or the Competition Commission
-reported them. Those rows have `decided_by = "Ofwat"` and a CMA or
-Competition Commission `source_id`.
+For PR24, Ofwat's final determination figures cover all 17 companies,
+taken from Ofwat's own publications: totex by price control after
+frontier shift and real price effects (Expenditure allowances summary
+tables), and allowed revenue by price control and the average bill,
+annual and the 2025-30 mean (Key Dataset 2). The CMA's reports of the
+same figures for the disputing companies agree to the CMA's rounding.
+For Southern Water and Thames Water the figures exclude the delivery
+mechanism (the note gives the appointee revenue including it); revenue
+and bills for South West Water include Bristol Water, which Key Dataset
+2 does not give separately. For earlier reviews, Ofwat's figures appear
+only for companies that sought a redetermination, as the CMA or the
+Competition Commission reported them.
 
 The CMA's PR24 enhancement and total totex include "potential further
 funding" for schemes it moved to Ofwat's gated processes, money that is
@@ -144,44 +155,89 @@ Other determinations:
 ``` r
 # CMA and Ofwat allowed revenue for the five PR24 disputing companies
 rev <- ofwat_determinations("PR24", metric = "allowed_revenue")
-rev[rev$price_control == "appointee", c("company", "decided_by", "stage", "value")]
-#>    company decided_by                       stage value
-#> 1      ANH        CMA             redetermination  9797
-#> 2      ANH      Ofwat         final_determination  9634
-#> 3      ANH      Ofwat final_determination_updated  9647
-#> 9      NES        CMA             redetermination  5190
-#> 10     NES      Ofwat         final_determination  5205
-#> 11     NES      Ofwat final_determination_updated  5199
-#> 17     SEW        CMA             redetermination  1740
-#> 18     SEW      Ofwat         final_determination  1679
-#> 19     SEW      Ofwat final_determination_updated  1679
-#> 23     SRN        CMA             redetermination  6646
-#> 24     SRN      Ofwat         final_determination  6466
-#> 25     SRN      Ofwat final_determination_updated  6491
-#> 31     WSX        CMA             redetermination  3734
-#> 32     WSX      Ofwat         final_determination  3632
-#> 33     WSX      Ofwat final_determination_updated  3628
+rev <- rev[rev$price_control == "appointee" &
+             rev$company %in% c("ANH", "NES", "SEW", "SRN", "WSX"), ]
+rev[, c("company", "decided_by", "stage", "value")]
+#>     company decided_by                       stage    value
+#> 6       ANH        CMA             redetermination 9797.000
+#> 7       ANH      Ofwat         final_determination 9634.407
+#> 8       ANH      Ofwat final_determination_updated 9647.000
+#> 28      NES        CMA             redetermination 5190.000
+#> 29      NES      Ofwat         final_determination 5204.734
+#> 30      NES      Ofwat final_determination_updated 5199.000
+#> 52      SEW        CMA             redetermination 1740.000
+#> 53      SEW      Ofwat         final_determination 1678.533
+#> 54      SEW      Ofwat final_determination_updated 1679.000
+#> 62      SRN        CMA             redetermination 6646.000
+#> 63      SRN      Ofwat         final_determination 6466.264
+#> 64      SRN      Ofwat final_determination_updated 6491.000
+#> 120     WSX        CMA             redetermination 3734.000
+#> 121     WSX      Ofwat         final_determination 3631.506
+#> 122     WSX      Ofwat final_determination_updated 3628.000
+
+# Ofwat's PR24 totex for every company
+tx <- ofwat_determinations("PR24", metric = "totex", decided_by = "Ofwat")
+tx[tx$price_control == "appointee" & tx$stage == "final_determination",
+   c("company", "value")]
+#>    company      value
+#> 1      AFW  2341.2995
+#> 4      ANH 10970.8566
+#> 10     BRL   708.8441
+#> 13     HDD   266.3347
+#> 18     NES  6153.3049
+#> 24     PRT   470.9082
+#> 27     SES   366.5245
+#> 30     SEW  1821.1680
+#> 34     SRN  8530.0432
+#> 40     SSC   925.8089
+#> 43     SVE 14916.8321
+#> 48     SWB  3846.6568
+#> 53     TMS 20464.2144
+#> 58     UUW 13311.7428
+#> 63     WSH  5996.5919
+#> 68     WSX  4231.3092
+#> 74     YKY  8344.5358
 
 # Bristol Water across three redeterminations
 ofwat_determinations(company = "BRL", metric = "totex")
-#>   review regulator decided_by               stage company price_control metric
-#> 1   PR14     Ofwat        CMA     redetermination     BRL     wholesale  totex
-#> 2   PR14     Ofwat      Ofwat final_determination     BRL     wholesale  totex
-#> 3   PR19     Ofwat        CMA     redetermination     BRL     wholesale  totex
-#> 4   PR19     Ofwat      Ofwat final_determination     BRL     wholesale  totex
-#>    period value  unit            price_base        source_id
-#> 1 2015-20 428.6 GBP m  2012-13 prices (RPI) cma_pr14_bristol
-#> 2 2015-20 409.0 GBP m  2012-13 prices (RPI) cma_pr14_bristol
-#> 3 2020-25 432.0 GBP m 2017-18 CPIH-deflated   cma_pr19_final
-#> 4 2020-25 405.0 GBP m 2017-18 CPIH-deflated   cma_pr19_final
-#>                                                                     location
-#> 1   Table 11.7 (PDF page 371), row 'Totex', column 'CMA final determination'
-#> 2  Table 7.4 (PDF page 273), row 'Totex', column 'Ofwat final determination'
-#> 3 Table 13-2 (PDF page 1189), row 'Total totex', column 'CMA final decision'
-#> 4           Table 13-2 (PDF page 1189), row 'Total totex', column 'Ofwat FD'
-#>                                                                                                                               notes
-#> 1                                                                                                                              <NA>
-#> 2 Ofwat's PR14 FD before Bristol's menu choice, as reported by the CMA. The allowance after the menu choice is metric 'totex_menu'.
-#> 3                                                                                                                              <NA>
-#> 4                               Ofwat's PR19 FD as reported by the CMA (Table 3.2 of Ofwat's company final determination document).
+#>   review regulator decided_by               stage company      price_control
+#> 1   PR14     Ofwat        CMA     redetermination     BRL          wholesale
+#> 2   PR14     Ofwat      Ofwat final_determination     BRL          wholesale
+#> 3   PR19     Ofwat        CMA     redetermination     BRL          wholesale
+#> 4   PR19     Ofwat      Ofwat final_determination     BRL          wholesale
+#> 5   PR24     Ofwat      Ofwat final_determination     BRL          appointee
+#> 6   PR24     Ofwat      Ofwat final_determination     BRL residential_retail
+#> 7   PR24     Ofwat      Ofwat final_determination     BRL    wholesale_water
+#>   metric  period     value  unit            price_base
+#> 1  totex 2015-20 428.60000 GBP m  2012-13 prices (RPI)
+#> 2  totex 2015-20 409.00000 GBP m  2012-13 prices (RPI)
+#> 3  totex 2020-25 432.00000 GBP m 2017-18 CPIH-deflated
+#> 4  totex 2020-25 405.00000 GBP m 2017-18 CPIH-deflated
+#> 5  totex 2025-30 708.84409 GBP m 2022-23 CPIH-deflated
+#> 6  totex 2025-30  64.62125 GBP m 2022-23 CPIH-deflated
+#> 7  totex 2025-30 644.22284 GBP m 2022-23 CPIH-deflated
+#>                       source_id
+#> 1              cma_pr14_bristol
+#> 2              cma_pr14_bristol
+#> 3                cma_pr19_final
+#> 4                cma_pr19_final
+#> 5 ofwat_pr24_expenditure_tables
+#> 6 ofwat_pr24_expenditure_tables
+#> 7 ofwat_pr24_expenditure_tables
+#>                                                                                                                                 location
+#> 1                                                               Table 11.7 (PDF page 371), row 'Totex', column 'CMA final determination'
+#> 2                                                              Table 7.4 (PDF page 273), row 'Totex', column 'Ofwat final determination'
+#> 3                                                             Table 13-2 (PDF page 1189), row 'Total totex', column 'CMA final decision'
+#> 4                                                                       Table 13-2 (PDF page 1189), row 'Total totex', column 'Ofwat FD'
+#> 5                                              Table 55 (sheet 'Table 55 Totex aFS_RPEs'), row 'Bristol Water', column 'Total: Our view'
+#> 6 Table 55 (sheet 'Table 55 Totex aFS_RPEs'), row 'Bristol Water', column 'Retail (residential retail + non-household retail): Our view'
+#> 7                                    Table 55 (sheet 'Table 55 Totex aFS_RPEs'), row 'Bristol Water', column 'Wholesale water: Our view'
+#>                                                                                                                                                                                          notes
+#> 1                                                                                                                                                                                         <NA>
+#> 2                                                            Ofwat's PR14 FD before Bristol's menu choice, as reported by the CMA. The allowance after the menu choice is metric 'totex_menu'.
+#> 3                                                                                                                                                                                         <NA>
+#> 4                                                                                          Ofwat's PR19 FD as reported by the CMA (Table 3.2 of Ofwat's company final determination document).
+#> 5 Ofwat's view after frontier shift and real price effects (Expenditure allowances summary tables). Excludes the blind year and later adjustments the CMA reports for the disputing companies.
+#> 6 Ofwat's view after frontier shift and real price effects (Expenditure allowances summary tables). Excludes the blind year and later adjustments the CMA reports for the disputing companies.
+#> 7 Ofwat's view after frontier shift and real price effects (Expenditure allowances summary tables). Excludes the blind year and later adjustments the CMA reports for the disputing companies.
 ```

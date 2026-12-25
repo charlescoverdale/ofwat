@@ -206,7 +206,9 @@ The CMA’s totex tables show its enhancement allowances including
 
 ``` r
 
-d24 <- det[det$review == "PR24", ]
+# Ofwat's figures as the CMA compared them: appointee level, as updated.
+d24 <- det[det$review == "PR24" & det$price_control == "appointee" &
+             det$stage != "final_determination", ]
 pick <- function(metric, who, codes) {
   x <- d24[d24$metric == metric & d24$decided_by == who, ]
   x$value[match(codes, x$company)]

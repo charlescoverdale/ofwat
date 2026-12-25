@@ -17,6 +17,13 @@ sewerage companies of England and Wales.
 - [`ofwat_wacc()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_wacc.md):
   the allowed return on capital and its components.
 
+- [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md),
+  [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
+  and
+  [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md):
+  the panel, coefficients and efficiency scores of Ofwat's PR24 base
+  cost models.
+
 - [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md):
   the documents behind every value.
 

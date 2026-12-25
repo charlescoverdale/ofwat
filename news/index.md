@@ -21,9 +21,23 @@
   in `notes`. For PR14, Ofwat’s `"totex"` is its baseline (the figure
   the CMA compared with) and the allowance after Bristol Water’s menu
   choice is `"totex_menu"`.
+- PR24 final determination figures from Ofwat’s own publications for all
+  17 companies: totex by price control after frontier shift and real
+  price effects, allowed revenue by price control and average bills
+  (annual and the 2025-30 mean). The CMA’s reports of the same figures
+  for the five appellants agree to its rounding.
 - [`ofwat_wacc()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_wacc.md):
   allowed return on capital and its components for PR09 to PR24, on the
   price basis in which each was set.
+- [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md),
+  [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
+  and
+  [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md):
+  the panel, coefficients and weights, and efficiency scores of Ofwat’s
+  43 PR24 base cost models, from the final determination workbooks. 37
+  models re-estimate exactly from the bundled panel; the six retail
+  models that use the average bill come within about 3.5 percent and are
+  flagged.
 - [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md):
   provenance of every bundled value.
 - A getting-started vignette, and a showcase article on the website

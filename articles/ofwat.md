@@ -25,14 +25,18 @@ from the source documents, and every value records where it came from.
 | [`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md) | Licence mergers, renames and acquisitions since 2000 |
 | [`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md) | Totex, allowed revenue, average bills and price limits |
 | [`ofwat_wacc()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_wacc.md) | The allowed return on capital and its components |
+| [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md) | The panel behind Ofwat’s PR24 base cost models |
+| [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md) | The coefficients and weights of those models |
+| [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md) | Efficiency scores and the catch-up benchmark |
 | [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md) | The documents behind every value |
 
-This version is built from the CMA and Competition Commission reports:
-PR09 (Bristol Water, 2010), PR14 (Bristol Water, 2015), PR19 (Anglian,
-Bristol, Northumbrian and Yorkshire, 2021) and PR24 (Anglian,
-Northumbrian, South East, Southern and Wessex, 2026). Ofwat’s own
-figures appear as those reports state them, so companies that accepted
-Ofwat’s determination are not covered.
+For PR24, Ofwat’s final determination covers all 17 companies and comes
+from Ofwat’s own tables, alongside the CMA’s redeterminations for the
+five companies that appealed (Anglian, Northumbrian, South East,
+Southern and Wessex, 2026). For earlier reviews the package is built
+from the redetermination reports: PR09 (Bristol Water, 2010), PR14
+(Bristol Water, 2015) and PR19 (Anglian, Bristol, Northumbrian and
+Yorkshire, 2021), with Ofwat’s figures as those reports state them.
 
 ## The companies
 
@@ -123,14 +127,16 @@ ev[, c("date", "code", "companies")]
 
 [`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md)
 returns one row per value. `decided_by` says who set it and `stage`
-which decision it belongs to. For PR24 there are three figures per
-company: Ofwat’s final determination of December 2024, Ofwat’s
-determination as updated afterwards, and the CMA’s redetermination of
-March 2026.
+which decision it belongs to. For the five companies that appealed PR24
+there are three figures each: Ofwat’s final determination of December
+2024, Ofwat’s determination as updated afterwards, and the CMA’s
+redetermination of March 2026.
 
 ``` r
 
-rev <- ofwat_determinations("PR24", metric = "allowed_revenue")
+appellants <- c("ANH", "NES", "SEW", "SRN", "WSX")
+rev <- ofwat_determinations("PR24", company = appellants,
+                            metric = "allowed_revenue")
 rev <- rev[rev$price_control == "appointee", ]
 wide <- reshape(rev[, c("company", "stage", "value")], idvar = "company",
                 timevar = "stage", direction = "wide")
@@ -139,17 +145,17 @@ wide$change <- wide$redetermination - wide$final_determination_updated
 wide$change_pct <- round(100 * wide$change / wide$final_determination_updated, 1)
 wide
 #>    company redetermination final_determination final_determination_updated change
-#> 1      ANH            9797                9634                        9647    150
-#> 9      NES            5190                5205                        5199     -9
-#> 17     SEW            1740                1679                        1679     61
-#> 23     SRN            6646                6466                        6491    155
-#> 31     WSX            3734                3632                        3628    106
+#> 1      ANH            9797            9634.407                        9647    150
+#> 15     NES            5190            5204.734                        5199     -9
+#> 29     SEW            1740            1678.533                        1679     61
+#> 39     SRN            6646            6466.264                        6491    155
+#> 53     WSX            3734            3631.506                        3628    106
 #>    change_pct
 #> 1         1.6
-#> 9        -0.2
-#> 17        3.6
-#> 23        2.4
-#> 31        2.9
+#> 15       -0.2
+#> 29        3.6
+#> 39        2.4
+#> 53        2.9
 sum(wide$change)
 #> [1] 463
 ```
@@ -170,31 +176,70 @@ be told apart:
 
 tx <- ofwat_determinations("PR24", metric = c("totex_base", "totex_enhancement",
                                               "totex_enhancement_gated"))
+# The CMA compared its figures with Ofwat's updated determination.
+tx <- tx[tx$price_control == "appointee" & tx$stage != "final_determination", ]
 tx <- reshape(tx[, c("company", "metric", "decided_by", "value")],
               idvar = c("company", "metric"), timevar = "decided_by",
               direction = "wide")
 tx[order(tx$metric, tx$company), ]
-#>    company                  metric value.CMA value.Ofwat
-#> 1      ANH              totex_base      5992        5985
-#> 6      NES              totex_base      3443        3533
-#> 11     SEW              totex_base      1265        1250
-#> 16     SRN              totex_base      4068        3986
-#> 21     WSX              totex_base      2175        2181
-#> 3      ANH       totex_enhancement      5195        4942
-#> 8      NES       totex_enhancement      3110        2642
-#> 13     SEW       totex_enhancement       690         566
-#> 18     SRN       totex_enhancement      4796        4574
-#> 23     WSX       totex_enhancement      2370        2093
-#> 5      ANH totex_enhancement_gated       184          NA
-#> 10     NES totex_enhancement_gated       450          NA
-#> 15     SEW totex_enhancement_gated        40          NA
-#> 20     SRN totex_enhancement_gated       223          NA
-#> 25     WSX totex_enhancement_gated         0          NA
+#>     company                  metric value.CMA value.Ofwat
+#> 6       ANH              totex_base      5992        5985
+#> 34      NES              totex_base      3443        3533
+#> 58      SEW              totex_base      1265        1250
+#> 68      SRN              totex_base      4068        3986
+#> 132     WSX              totex_base      2175        2181
+#> 13      ANH       totex_enhancement      5195        4942
+#> 41      NES       totex_enhancement      3110        2642
+#> 63      SEW       totex_enhancement       690         566
+#> 75      SRN       totex_enhancement      4796        4574
+#> 139     WSX       totex_enhancement      2370        2093
+#> 19      ANH totex_enhancement_gated       184          NA
+#> 47      NES totex_enhancement_gated       450          NA
+#> 67      SEW totex_enhancement_gated        40          NA
+#> 81      SRN totex_enhancement_gated       223          NA
+#> 145     WSX totex_enhancement_gated         0          NA
 ```
 
 Northumbrian’s CMA enhancement total of GBP 3,110m includes GBP 450m of
 gated funding, which is why its totex rises while its confirmed revenue
 falls.
+
+Ofwat’s own PR24 figures cover every company, by price control. Totex is
+after frontier shift and real price effects, in 2022-23 prices:
+
+``` r
+
+d <- ofwat_determinations("PR24", decided_by = "Ofwat",
+                          metric = c("totex", "allowed_revenue"))
+d <- d[d$stage == "final_determination" & d$price_control == "appointee", ]
+wide <- reshape(d[, c("company", "metric", "value")], idvar = "company",
+                timevar = "metric", direction = "wide")
+wide[, -1] <- round(wide[, -1])
+wide[order(-wide$value.totex), ]
+#>     company value.allowed_revenue value.totex
+#> 128     TMS                 16404       20464
+#> 101     SVE                 12980       14917
+#> 140     UUW                 12669       13312
+#> 9       ANH                  9634       10971
+#> 79      SRN                  6466        8530
+#> 179     YKY                  8189        8345
+#> 39      NES                  5205        6153
+#> 152     WSH                  5546        5997
+#> 165     WSX                  3632        4231
+#> 115     SWB                  4412        3847
+#> 1       AFW                  2123        2341
+#> 69      SEW                  1679        1821
+#> 93      SSC                   900         926
+#> 23      BRL                    NA         709
+#> 53      PRT                   294         471
+#> 61      SES                   392         367
+#> 26      HDD                   217         266
+```
+
+Bristol Water has totex but no revenue row: Ofwat’s Key Dataset 2 gives
+revenue and bills for South West Water including Bristol, under `SWB`.
+For Southern and Thames the figures exclude the delivery mechanism for
+large schemes; `notes` gives the revenue including it.
 
 Values are kept in the price base in which they were published (the
 `price_base` column). PR24 figures are in 2022-23 prices deflated by
@@ -261,8 +306,114 @@ round(100 * to_cpih(pr14$value), 2)
 #> [1] 4.66
 ```
 
-On that basis Ofwat’s PR14 return of 3.74% (RPI-real) is about 4.65% in
+On that basis Ofwat’s PR14 return of 3.74% (RPI-real) is about 4.66% in
 CPIH-real terms, well above the 2.96% it set at PR19.
+
+## The PR24 base cost models
+
+Ofwat sets most of each company’s base cost allowance from econometric
+models: costs are explained by drivers such as network length, property
+density and treatment complexity, on a panel of all companies from
+2011-12.
+[`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md)
+returns that panel,
+[`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
+the coefficients of the 43 models, and
+[`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md)
+the efficiency scores they produce.
+
+``` r
+
+b <- ofwat_benchmark(model = "WRP1")
+b[, c("variable", "description", "coefficient")]
+#>                      variable                                                 description
+#> 1                lnproperties                                   ln (number of properties)
+#> 2           pctwatertreated36              % of water treated at complexity levels 3 to 6
+#> 3  lnWAD_MSOAtoLAD_population    ln (weighted average density - LAD from MSOA population)
+#> 4 lnWAD_MSOAtoLAD_population2 (ln(weighted average density - LAD from MSOA population))^2
+#> 5                 (Intercept)                                                    constant
+#>   coefficient
+#> 1   1.1028270
+#> 2   0.0052550
+#> 3  -1.8275080
+#> 4   0.1168952
+#> 5  -4.5734880
+```
+
+Each model is one of several in a cost group, and Ofwat averages their
+predictions using `weight`:
+
+``` r
+
+m <- ofwat_benchmark("water")
+m <- m[!duplicated(m$model), c("cost_group_name", "model", "weight", "dependent")]
+head(m, 8)
+#>               cost_group_name model weight         dependent
+#> 1        Water resources plus  WRP1  0.125 realbotexwrp_plus
+#> 6        Water resources plus  WRP2  0.125 realbotexwrp_plus
+#> 11       Water resources plus  WRP3  0.125 realbotexwrp_plus
+#> 16       Water resources plus  WRP4  0.125 realbotexwrp_plus
+#> 21       Water resources plus  WRP5  0.250 realbotexwrp_plus
+#> 26       Water resources plus  WRP6  0.250 realbotexwrp_plus
+#> 31 Treated water distribution  TWD1  0.125 realbotextwd_plus
+#> 36 Treated water distribution  TWD2  0.125 realbotextwd_plus
+```
+
+The panel has the dependent variables and the drivers, so the models can
+be re-estimated. Costs are in GBP m at 2022-23 prices; drivers after
+2023-24 are Ofwat’s forecasts:
+
+``` r
+
+p <- ofwat_cost_panel("water", company = "ANH", period = "actual",
+                      variable = c("realbotexwrp_plus", "properties"))
+reshape(p[, c("year", "variable", "value")], idvar = "year",
+        timevar = "variable", direction = "wide")
+#>       year value.realbotexwrp_plus value.properties
+#> 1  2011-12                127.8033          2089648
+#> 2  2012-13                134.2615          2104622
+#> 3  2013-14                120.1620          2120225
+#> 4  2014-15                113.0747          2137917
+#> 5  2015-16                118.1450          2154581
+#> 6  2016-17                131.2738          2160277
+#> 7  2017-18                130.1833          2195719
+#> 8  2018-19                120.3942          2218665
+#> 9  2019-20                131.1077          2244409
+#> 10 2020-21                105.1606          2245408
+#> 11 2021-22                111.0977          2273641
+#> 12 2022-23                103.1825          2296607
+#> 13 2023-24                125.1702          2313356
+```
+
+An efficiency score is actual over modelled costs for 2019-20 to
+2023-24. Ofwat set the catch-up benchmark at the upper quartile of the
+triangulated scores, and challenged companies above it to close the gap:
+
+``` r
+
+e <- ofwat_efficiency("water", catch_up = TRUE)
+e <- e[order(e$efficiency_score), c("company", "efficiency_score", "benchmark")]
+e$above_benchmark <- e$efficiency_score > e$benchmark
+e
+#>    company efficiency_score benchmark above_benchmark
+#> 17     SSC        0.7559939 0.9866563           FALSE
+#> 14     PRT        0.8086872 0.9866563           FALSE
+#> 1      ANH        0.9658464 0.9866563           FALSE
+#> 12     AFW        0.9728136 0.9866563           FALSE
+#> 8      TMS        0.9866563 0.9866563           FALSE
+#> 4      UUW        1.0135253 0.9866563            TRUE
+#> 2      HDD        1.0307457 0.9866563            TRUE
+#> 16     SEW        1.0399539 0.9866563            TRUE
+#> 6      SVE        1.0435832 0.9866563            TRUE
+#> 7      SWB        1.0867332 0.9866563            TRUE
+#> 9      WSH        1.0999441 0.9866563            TRUE
+#> 13     BRL        1.1026514 0.9866563            TRUE
+#> 3      NES        1.1117965 0.9866563            TRUE
+#> 11     YKY        1.1162670 0.9866563            TRUE
+#> 10     WSX        1.2988097 0.9866563            TRUE
+#> 15     SES        1.3320307 0.9866563            TRUE
+#> 5      SRN        1.5608368 0.9866563            TRUE
+```
 
 ## Where a number came from
 
@@ -289,22 +440,36 @@ were read from:
 
 src <- ofwat_sources()
 src[, c("source_id", "publisher", "published", "licence")]
-#>          source_id                         publisher  published
-#> 1 cma_pr24_summary Competition and Markets Authority 2026-03-10
-#> 2    cma_pr24_vol4 Competition and Markets Authority 2026-03-26
-#> 3    cma_pr24_vol5 Competition and Markets Authority 2026-03-26
-#> 4    cma_pr24_vol6 Competition and Markets Authority 2026-03-26
-#> 5   cma_pr19_final Competition and Markets Authority 2021-03-17
-#> 6 cma_pr14_bristol Competition and Markets Authority 2015-10-06
-#> 7  cc_pr09_bristol            Competition Commission 2010-08-04
-#>                                                  licence
-#> 1                           Open Government Licence v3.0
-#> 2                           Open Government Licence v3.0
-#> 3                           Open Government Licence v3.0
-#> 4                           Open Government Licence v3.0
-#> 5                           Open Government Licence v3.0
-#> 6                           Open Government Licence v3.0
-#> 7 Crown copyright; Open Government Licence v3.0 (GOV.UK)
+#>                        source_id                         publisher  published
+#> 1               cma_pr24_summary Competition and Markets Authority 2026-03-10
+#> 2                  cma_pr24_vol4 Competition and Markets Authority 2026-03-26
+#> 3                  cma_pr24_vol5 Competition and Markets Authority 2026-03-26
+#> 4                  cma_pr24_vol6 Competition and Markets Authority 2026-03-26
+#> 5                 cma_pr19_final Competition and Markets Authority 2021-03-17
+#> 6               cma_pr14_bristol Competition and Markets Authority 2015-10-06
+#> 7                cc_pr09_bristol            Competition Commission 2010-08-04
+#> 8                ofwat_pr24_ca05                             Ofwat 2024-12-19
+#> 9                ofwat_pr24_ca08                             Ofwat 2024-12-19
+#> 10               ofwat_pr24_ca93                             Ofwat 2024-12-19
+#> 11               ofwat_pr24_ca12                             Ofwat 2024-12-19
+#> 12      ofwat_pr24_cost_appendix                             Ofwat 2024-12-19
+#> 13 ofwat_pr24_expenditure_tables                             Ofwat 2024-12-19
+#> 14      ofwat_pr24_key_dataset_2                             Ofwat    2025-01
+#>                                                   licence
+#> 1                            Open Government Licence v3.0
+#> 2                            Open Government Licence v3.0
+#> 3                            Open Government Licence v3.0
+#> 4                            Open Government Licence v3.0
+#> 5                            Open Government Licence v3.0
+#> 6                            Open Government Licence v3.0
+#> 7  Crown copyright; Open Government Licence v3.0 (GOV.UK)
+#> 8                            Open Government Licence v3.0
+#> 9                            Open Government Licence v3.0
+#> 10                           Open Government Licence v3.0
+#> 11                           Open Government Licence v3.0
+#> 12                           Open Government Licence v3.0
+#> 13                           Open Government Licence v3.0
+#> 14                           Open Government Licence v3.0
 ```
 
 Company facts carry their own source URLs (`company_url`, `owner_url`

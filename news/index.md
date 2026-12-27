@@ -11,6 +11,10 @@ have not changed; some of what the package said about them was wrong.
 
 ### Corrections
 
+- `rlang` is now installed with the package. On a computer without it,
+  every error message was replaced by “there is no package called
+  ‘rlang’”.
+
 - All 43 of Ofwat’s PR24 base cost models re-estimate from the bundled
   panel. Version 0.1.0 said that six retail models did not, and that
   Ofwat’s bill series appeared to differ from the one it had estimated
@@ -20,25 +24,30 @@ have not changed; some of what the package said about them was wrong.
   [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
   loses its `reproduced` column, and its help page describes the
   estimator.
+
 - [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md)
   gains a `period` column. The help said that every score covers the
   five years to 2023-24, but the bioresources scores are ratios of unit
   costs over the thirteen years from 2011-12.
+
 - The article on appeals had the CMA’s confirmed increase in enhancement
   money the wrong way round. More of it comes from the CMA’s changes to
   modelling and scheme assessments (GBP 284m) than from a lower frontier
   shift (GBP 163m). It also gave one reason for Northumbrian Water’s
   lower revenue where the CMA gives several changes.
+
 - The CMA’s PR19 and PR24 returns in
   [`ofwat_wacc()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_wacc.md)
   apply to the companies that appealed. The help called them industry
   values.
+
 - Retail totex in
   [`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md)
   covers residential and non-household retail together, so its
   `price_control` is now `"retail"`, not `"residential_retail"`. Notes
   on South West Water’s totex say that it leaves out Bristol Water,
   while its revenue and bills do not.
+
 - In
   [`ofwat_companies()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_companies.md),
   Southern Water’s owner is up to date (Sandstone Bidco Limited, since

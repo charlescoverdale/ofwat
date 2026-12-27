@@ -38,6 +38,10 @@ A data frame with one row per model and variable, and columns:
 
   The cost group in words.
 
+- group_weight:
+
+  Weight of the cost group in the modelled cost of its area.
+
 - model:
 
   Model name, for example `"WRP1"`.
@@ -48,8 +52,9 @@ A data frame with one row per model and variable, and columns:
 
 - dependent:
 
-  Dependent variable (its log is modelled); a variable in
-  [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md).
+  Dependent variable (its log is modelled): a variable in
+  [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md)
+  or, for retail, how to make it from two.
 
 - variable:
 
@@ -67,11 +72,6 @@ A data frame with one row per model and variable, and columns:
 
   Estimation sample years.
 
-- reproduced:
-
-  `TRUE` if re-estimating the model from the panel reproduces Ofwat's
-  coefficients to within 1e-4.
-
 - source_id:
 
   Workbook identifier; see
@@ -83,30 +83,59 @@ A data frame with one row per model and variable, and columns:
 
 ## Details
 
-Each model explains the log of a modelled base cost (for retail, the log
-of cost per household in pounds) with cost drivers, estimated by random
-effects on the panel in
+Each model explains the log of a modelled base cost with cost drivers,
+estimated by random effects on the panel in
 [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md).
-Ofwat averages the predictions of the models in a cost group using
-`weight`, then triangulates the bottom-up and top-down groups of each
-area; see
-[`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md)
-for the resulting efficiency scores.
+For retail the cost is per household, in pounds; for bioresources it is
+per tonne of dry solids.
 
-The coefficients are those in the final determination workbooks. When
-the package was built, every model was re-estimated from the panel and
-compared with them, and every coefficient was checked against the
-rounded values in Ofwat's base cost modelling decision appendix. 37 of
-the 43 models reproduce to within 1e-4 (relative to the size of each
-coefficient). The six retail models that include the average bill
-(`lnrev_hh`) come out within about 3.5 percent: the bill series in the
-workbooks appears to differ slightly from the one Ofwat estimated on.
-`reproduced` flags which is which.
+## From coefficients to modelled costs
+
+Ofwat's modelled cost for a company and year is built in three steps:
+
+1.  The prediction of each model is turned from a log into a cost with
+    [`exp()`](https://rdrr.io/r/base/Log.html). There is no correction
+    for the bias this introduces. In retail the result is multiplied by
+    the number of households.
+
+2.  The models of a cost group are averaged with `weight`.
+
+3.  The groups of an area are added up with `group_weight`. The
+    bottom-up groups (water resources plus and treated water
+    distribution, for example) together make one estimate of the area's
+    cost and the top-down group makes another. Each counts for half in
+    water and wastewater; in retail it is a quarter for bottom-up and
+    three quarters for top-down.
+
+[`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md)
+gives the scores that follow. The package's tests rebuild all of them
+this way.
+
+## Re-estimating the models
+
+The coefficients are those in the final determination workbooks. All 43
+models can be re-estimated from the bundled panel to within 1e-4 of them
+(relative to the size of each coefficient), and the package's tests do
+so. The coefficients also match the rounded values in Ofwat's base cost
+modelling decision appendix.
+
+The estimator is the random effects one of Swamy and Arora, as in
+`xtreg, re` in Stata, which Ofwat used. Two details matter:
+
+- Companies have series of different lengths, and the harmonic mean
+  length enters the variance between companies.
+
+- Six retail models include a dummy for each of the two Covid-19 years.
+  A company's averages of the two are equal, so they are collinear in
+  the regression between companies, whose degrees of freedom must be
+  counted from its rank. Counting its columns moves the coefficients by
+  up to 3.4 percent, and `plm::plm()` (version 2.6-7) stops with a
+  singular matrix.
 
 ## References
 
-Ofwat (2024). PR24 final determinations: Expenditure allowances: Base
-cost modelling decision appendix.
+Ofwat (2024). *PR24 final determinations: Expenditure allowances - Base
+cost modelling decision appendix*.
 
 ## See also
 
@@ -148,6 +177,20 @@ unique(b[, c("model", "cost_group_name", "weight")])
 #> 115  WW10            Wholesale water 0.0625
 #> 121  WW11            Wholesale water 0.1250
 #> 127  WW12            Wholesale water 0.1250
+
+# The weight of each cost group in its area
+unique(ofwat_benchmark()[, c("area", "cost_group", "group_weight")])
+#>             area cost_group group_weight
+#> 1          water        WRP         0.50
+#> 31         water        TWD         0.50
+#> 61         water         WW         0.50
+#> 133   wastewater        SWC         0.50
+#> 148   wastewater        SWT         0.50
+#> 156   wastewater       WWNP         0.50
+#> 168 bioresources         BR         1.00
+#> 176       retail        RDC         0.25
+#> 186       retail        ROC         0.25
+#> 191       retail        RTC         0.75
 
 # One model
 ofwat_benchmark(model = "WRP1")[, c("variable", "coefficient")]

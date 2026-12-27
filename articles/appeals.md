@@ -8,7 +8,8 @@ Competition and Markets Authority (CMA) since. Bristol Water appealed in
 2010 and 2015, four companies in 2020, and five in 2025.
 
 `ofwat` bundles the numbers from those decisions, each traced to a table
-and page. Everything below comes from three function calls.
+and page. Everything below comes from three of its functions, except one
+small table in section 5 copied from the CMA’s report.
 
 ``` r
 
@@ -33,7 +34,7 @@ to_cpih <- function(rate, basis, cpih = 0.02, wedge = 0.009) {
 }
 
 ret <- wacc[wacc$component == "wacc_appointee", ]
-# Sector-wide returns, and Bristol Water's where only Bristol appealed.
+# The return without a company code, and Bristol Water's where only Bristol appealed.
 ret <- ret[is.na(ret$company) | ret$review %in% c("PR09", "PR14") & ret$company == "BRL", ]
 ret <- ret[!(ret$review == "PR14" & ret$decided_by == "Ofwat" & !is.na(ret$company)), ]
 ret$cpih_real <- to_cpih(ret$value, ret$basis)
@@ -57,11 +58,11 @@ return is below Ofwat's at PR09 and above it at PR14, PR19 and PR24,
 where the CMA set 4.20%.](figures/appeals-hero-1.png)
 
 Ofwat’s return fell from 4.66% at PR14 to 2.96% at PR19, then rose to
-4.03% at PR24. Only once has an appeal body set a lower return than
-Ofwat: in 2010 the Competition Commission set Bristol Water’s return at
-5.93%, below Ofwat’s 6.43%. Since then the CMA has come out above Ofwat
-each time, by 0.04 points for Bristol in 2015, 0.24 points in 2021 and
-0.17 points in 2026.
+4.03% at PR24. Only once in these four reviews has an appeal body set a
+lower return than Ofwat: in 2010 the Competition Commission set Bristol
+Water’s return at 5.93%, below Ofwat’s 6.43%. Since then the CMA has
+come out above Ofwat each time, by 0.04 points for Bristol in 2015, 0.24
+points in 2021 and 0.17 points in 2026.
 
 The conversion matters at the margin. The CMA’s own comparison table
 (Table 9-39 of its 2021 report) shows Ofwat’s PR19 return of 2.96%
@@ -104,8 +105,8 @@ follows it, from 4.66% to 2.96% and back to
 The total market return stayed between 6.5% and 7.7% from PR14 to PR24.
 With the market return held steady, a lower risk-free rate is offset by
 a higher equity risk premium, so the cost of equity moves less than the
-risk-free rate does. The cost of debt has no such offset: it moved with
-bond yields, down to 2.14% at PR19 and back up to 3.15% at PR24.
+risk-free rate does. The cost of debt has no such offset: it went down
+to 2.14% at PR19 and back up to 3.15% at PR24.
 
 The risk-free rate has not always followed the market. In 2010 the
 Competition Commission noted that index-linked gilts yielded about 1%
@@ -177,11 +178,11 @@ uplift
 #> 39    PR19     BRL       547         502  8.9641434
 #> 57    PR19     NES      3230        3115  3.6918138
 #> 75    PR19     YKY      4971        4823  3.0686295
-#> 89    PR24     ANH      9797        9647  1.5548875
-#> 107   PR24     NES      5190        5199 -0.1731102
-#> 125   PR24     SEW      1740        1679  3.6331149
-#> 141   PR24     SRN      6646        6491  2.3879217
-#> 159   PR24     WSX      3734        3628  2.9217200
+#> 108   PR24     ANH      9797        9647  1.5548875
+#> 187   PR24     NES      5190        5199 -0.1731102
+#> 268   PR24     SEW      1740        1679  3.6331149
+#> 301   PR24     SRN      6646        6491  2.3879217
+#> 502   PR24     WSX      3734        3628  2.9217200
 ```
 
 ![Dot plot of the change in allowed revenue won on appeal, by company.
@@ -194,9 +195,10 @@ wholesale revenue, GBP 516m between them in 2017-18 prices; Bristol
 Water gained the most. In 2026 the five appellants gained GBP 463m
 between them, which the CMA put at 17% of what they had sought. Anglian
 and Northumbrian appealed both times. Northumbrian’s second appeal left
-it with 0.2% less revenue than Ofwat had allowed, because the CMA moved
-three of its schemes into Ofwat’s gated processes, where funding is
-released only once costs are firmer.
+it with 0.2% less revenue than Ofwat had allowed. The CMA allowed it GBP
+90m less for base costs, and moved its Suffolk network scheme (GBP 129m)
+out of the allowance and into a gated process, where Northumbrian can
+apply to Ofwat for the funding later.
 
 ## 5. Two thirds of the extra enhancement money is conditional
 
@@ -232,16 +234,36 @@ over Ofwat, by company, next to the part that is potential further
 funding for gated schemes. In total the increase is GBP 1,344m, of which
 GBP 897m is gated.](figures/appeals-gated-1.png)
 
-Most of the rest comes from the CMA’s lower frontier shift (an
-efficiency challenge of 0.7% a year against Ofwat’s 1.0%), with the
-CMA’s own changes to enhancement modelling and individual assessments
-making up the remainder. The CMA’s summary puts the confirmed increase
-in enhancement allowances at GBP 289m.
+The other GBP 447m is confirmed, and the CMA’s tables show where it
+comes from:
 
-Southern’s gated amount, GBP 223m, is about the size of its whole
-increase: without the gated scheme its enhancement allowance would be
-roughly what Ofwat set. Wessex is the exception the other way: none of
-its GBP 277m increase depends on a gated scheme.
+``` r
+
+# CMA (2026), Volume 5, Tables 10.2 to 14.2, GBP m. Changes to modelling and
+# individual assessments, less schemes taken out ("Total CMA determination
+# changes"), and the deductions for frontier shift, net of real price effects.
+rest <- data.frame(
+  company     = c("ANH", "NES", "SEW", "SRN", "WSX"),
+  assessment  = c(8, -9, 78, -45, 252),
+  shift_ofwat = c(5058 - 4942, 2691 - 2642, 580 - 566, 4654 - 4574, 2146 - 2093),
+  shift_cma   = c(55, 22, 8, 36, 28)
+)
+rest$shift_change <- rest$shift_ofwat - rest$shift_cma
+colSums(rest[, -1])
+#>   assessment  shift_ofwat    shift_cma shift_change 
+#>          284          312          149          163
+```
+
+The larger part, GBP 284m, is the CMA’s changes to Ofwat’s modelling and
+assessment of schemes, of which Wessex accounts for GBP 252m. (The CMA’s
+summary gives GBP 289m in all.) The remaining GBP 163m is a smaller
+deduction for frontier shift, the yearly efficiency improvement asked of
+every company, which the CMA set at 0.7% against Ofwat’s 1.0%.
+
+Southern’s gated amount, GBP 223m, is the size of its whole increase:
+without its gated schemes its enhancement allowance would be what Ofwat
+set. Wessex is the exception the other way: none of its GBP 277m
+increase depends on a gated scheme.
 
 ## Sources
 
@@ -269,7 +291,8 @@ paragraphs 34 and 35; and National Audit Office (2025), paragraph 3.11.
   <https://www.gov.uk/cma-cases/water-pr24-price-redeterminations>
 - Economic Consulting Associates (2017). *Recommendations for the
   weighted average cost of capital 2020-2025*, for the Consumer Council
-  for Water. Allowed returns from 2004 to 2015 on one basis.
+  for Water. Allowed returns in energy and water, 2004 to 2017, as
+  vanilla WACCs.
   <https://www.ccw.org.uk/app/uploads/2017/12/Recommendations-for-the-Weighted-Average-Cost-of-Capital-2020-2025.pdf>
 - Helm, D. (2020). Thirty years after water privatization: is the
   English model the envy of the world? *Oxford Review of Economic
@@ -280,7 +303,8 @@ paragraphs 34 and 35; and National Audit Office (2025), paragraph 3.11.
   in the water sector*. HC 853.
   <https://www.nao.org.uk/wp-content/uploads/2025/04/regulating-for-investment-and-outcomes-in-the-water-sector.pdf>
 - UK Regulators Network (2025). *Cost of capital: annual update report*.
-  Allowed returns across UK regulators on a common basis.
+  Allowed returns across UK regulators, in separate tables for CPIH-real
+  and RPI-real decisions.
   <https://ukrn.org.uk/app/uploads/2025/12/UKRN-Annual-Cost-of-Capital-Report-2025-edition-final-Dec-2025.pdf>
 
 The full source of this article, including the chart code, is in the

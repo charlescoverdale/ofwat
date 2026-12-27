@@ -75,7 +75,8 @@ A data frame with one row per value and columns:
   `"wastewater_network_plus"`, `"bioresources"`,
   `"additional_control_1"`, `"additional_control_2"`), a retail control
   (`"residential_retail"`, `"business_retail"`) or, for PR24 totex,
-  `"wholesale_water"` (water resources and water network plus together).
+  `"wholesale_water"` (water resources and water network plus together)
+  and `"retail"` (residential and non-household together).
 
 - metric:
 
@@ -118,18 +119,22 @@ Values are reproduced as published, in the price base stated in
 table it comes from (`source_id`, `location`); see
 [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md).
 
-For PR24, Ofwat's final determination figures cover all 17 companies,
-taken from Ofwat's own publications: totex by price control after
-frontier shift and real price effects (Expenditure allowances summary
-tables), and allowed revenue by price control and the average bill,
-annual and the 2025-30 mean (Key Dataset 2). The CMA's reports of the
-same figures for the disputing companies agree to the CMA's rounding.
-For Southern Water and Thames Water the figures exclude the delivery
-mechanism (the note gives the appointee revenue including it); revenue
-and bills for South West Water include Bristol Water, which Key Dataset
-2 does not give separately. For earlier reviews, Ofwat's figures appear
-only for companies that sought a redetermination, as the CMA or the
-Competition Commission reported them.
+For PR24, Ofwat's final determination figures cover the 16 appointed
+companies, with totex for Bristol Water separately from South West Water
+(17 in all). They come from Ofwat's own publications: totex by price
+control after frontier shift and real price effects (Expenditure
+allowances summary tables), and allowed revenue by price control and the
+average bill, annual and the 2025-30 mean (Key Dataset 2). The CMA's
+reports of the same figures for the disputing companies agree to the
+CMA's rounding. For Southern Water and Thames Water the figures exclude
+the delivery mechanism (the note gives the appointee revenue including
+it). Revenue and bills for South West Water include Bristol Water, which
+Key Dataset 2 does not give separately, while its totex does not: add
+the `"BRL"` rows before comparing totex with revenue. Retail totex
+covers residential and non-household retail together (`"retail"`), which
+the revenue figures separate. For earlier reviews, Ofwat's figures
+appear only for companies that sought a redetermination, as the CMA or
+the Competition Commission reported them.
 
 The CMA's PR24 enhancement and total totex include "potential further
 funding" for schemes it moved to Ofwat's gated processes, money that is
@@ -200,14 +205,14 @@ tx[tx$price_control == "appointee" & tx$stage == "final_determination",
 
 # Bristol Water across three redeterminations
 ofwat_determinations(company = "BRL", metric = "totex")
-#>   review regulator decided_by               stage company      price_control
-#> 1   PR14     Ofwat        CMA     redetermination     BRL          wholesale
-#> 2   PR14     Ofwat      Ofwat final_determination     BRL          wholesale
-#> 3   PR19     Ofwat        CMA     redetermination     BRL          wholesale
-#> 4   PR19     Ofwat      Ofwat final_determination     BRL          wholesale
-#> 5   PR24     Ofwat      Ofwat final_determination     BRL          appointee
-#> 6   PR24     Ofwat      Ofwat final_determination     BRL residential_retail
-#> 7   PR24     Ofwat      Ofwat final_determination     BRL    wholesale_water
+#>   review regulator decided_by               stage company   price_control
+#> 1   PR14     Ofwat        CMA     redetermination     BRL       wholesale
+#> 2   PR14     Ofwat      Ofwat final_determination     BRL       wholesale
+#> 3   PR19     Ofwat        CMA     redetermination     BRL       wholesale
+#> 4   PR19     Ofwat      Ofwat final_determination     BRL       wholesale
+#> 5   PR24     Ofwat      Ofwat final_determination     BRL       appointee
+#> 6   PR24     Ofwat      Ofwat final_determination     BRL          retail
+#> 7   PR24     Ofwat      Ofwat final_determination     BRL wholesale_water
 #>   metric  period     value  unit            price_base
 #> 1  totex 2015-20 428.60000 GBP m  2012-13 prices (RPI)
 #> 2  totex 2015-20 409.00000 GBP m  2012-13 prices (RPI)

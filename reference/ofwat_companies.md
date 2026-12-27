@@ -1,13 +1,11 @@
 # Regulated water companies of England and Wales
 
-Returns the register of companies holding an appointment (licence) from
-Ofwat as water and sewerage companies (WaSCs) or water only companies
-(WoCs), with the three-letter codes Ofwat uses in its data. Former
-companies that merged into another appointee are kept with
-`active = FALSE` and the code of their `successor`, so that historical
-rows in
-[`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md)
-can be matched.
+Returns the 16 regional water and sewerage companies (WaSCs) and water
+only companies (WoCs) appointed (licensed) under the Water Industry Act
+1991, with the three-letter codes Ofwat uses in its data. Bristol Water,
+which merged into South West Water in 2023 but appears in the
+determinations as a company of its own, is kept as a former company with
+the code of its `successor`.
 
 ## Usage
 
@@ -27,8 +25,9 @@ ofwat_companies(code = NULL, type = NULL, active = TRUE)
 
 - active:
 
-  If `TRUE` (default), only companies holding an appointment today.
-  `FALSE` returns former companies too.
+  If `TRUE` (default), only companies that held an appointment when the
+  register was last checked (December 2026). `FALSE` returns Bristol
+  Water too.
 
 ## Value
 
@@ -52,7 +51,8 @@ A data frame with one row per company and columns:
 
 - active:
 
-  Whether the company holds an appointment today.
+  Whether the company held an appointment when the register was last
+  checked.
 
 - successor:
 
@@ -98,6 +98,14 @@ A data frame with one row per company and columns:
 
 ## Details
 
+The register covers the companies that have price reviews of the kind in
+[`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md).
+It leaves out the smaller providers appointed through "new appointments
+and variations" (NAVs), and the companies that had merged into another
+before the PR24 cost models or the redeterminations covered here:
+[`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md)
+has those.
+
 Codes and legal names follow the company acronyms in Ofwat's PR24
 glossary, as listed by the CMA (`source_id`), and each company's type is
 checked against the CMA's PR19 cost models (water and sewerage companies
@@ -136,11 +144,8 @@ ofwat_companies()[, c("code", "name", "type")]
 #> 15  WSX       Wessex Water WaSC
 #> 16  YKY    Yorkshire Water WaSC
 
-# Former companies and where their areas went
-co <- ofwat_companies(active = FALSE)
-co[!co$active, c("code", "name", "successor", "notes")]
+# Bristol Water and the company its area moved to
+ofwat_companies("BRL", active = FALSE)[, c("code", "name", "successor")]
 #>   code          name successor
-#> 3  BRL Bristol Water       SWB
-#>                                                                                                                                                                                                                                                                                                                                                              notes
-#> 3 Bristol Water plc (02662226) held the appointment until the business transferred to South West Water on 2023-02-01. Bristol is still a separate wholesale water price control within South West Water, so later determinations can report BRL. Pennon acquired Bristol Water's parent on 2021-06-03 (Companies House). The company number is South West Water's.
+#> 1  BRL Bristol Water       SWB
 ```

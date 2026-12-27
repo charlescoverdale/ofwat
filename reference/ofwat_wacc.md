@@ -29,7 +29,8 @@ ofwat_wacc(review = NULL, component = NULL, decided_by = NULL, company = NULL)
 
 - company:
 
-  Ofwat company code for company-specific rows.
+  Ofwat company code. Keeps only the rows set for that company alone, so
+  `NULL` (default) is the usual choice.
 
 ## Value
 
@@ -45,17 +46,22 @@ RPI-real for PR09 and PR14, CPIH-real for PR19 and PR24 (column
 conversion. Rates are fractions (0.042 is 4.2 percent); betas are plain
 numbers.
 
-Rows with `company = NA` are the industry (notional) values of a
-decision. Company-specific rows exist where a company was given its own
-allowance, for example Bristol Water's cost of debt at PR19. The
+Rows with `company = NA` are the values of a decision that names no
+single company. Ofwat's (PR14 to PR24) are for a notional company and
+apply across the sector; the CMA's apply only to the companies that
+sought the redetermination (four at PR19 and five at PR24, listed in
+`notes`). Rows with a company code are values set for Bristol Water: its
+own cost of debt and the return that follows in the CMA's PR19
+redetermination, and every value at PR09 and in the CMA's PR14
+redetermination. Asking for another company returns no rows, because the
+values that apply to it are in the rows without one. The
 `retail_margin_adjustment` is signed so that `wacc_wholesale` equals
 `wacc_appointee` plus the adjustment.
 
 Betas follow the reports: `unlevered_beta` excludes the debt beta term,
 and `asset_beta` adds it (`unlevered_beta` plus `debt_beta` times
 notional gearing, up to rounding). Some reviews give only one of the
-two. Other summaries, such as the UK Regulators Network's, may quote the
-asset beta, so compare like with like.
+two, so compare like with like.
 
 In this version, Ofwat's own values appear as reported in CMA and
 Competition Commission documents.

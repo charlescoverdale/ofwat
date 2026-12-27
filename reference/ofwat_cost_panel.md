@@ -51,7 +51,8 @@ A data frame with one row per company, year and variable, and columns:
 
 - variable:
 
-  Variable name, following Ofwat's model labels.
+  Variable name, following Ofwat's model labels. The prefix `ln` marks a
+  log and the suffix `2` a squared log.
 
 - role:
 
@@ -84,8 +85,8 @@ A data frame with one row per company, year and variable, and columns:
 
 The values come from the "model 3" workbooks Ofwat published with its
 final determinations in December 2024 (PR24-FD-CA05, CA08, CA93 and
-CA12), which hold the final determination data. Costs are in GBP m at
-2022-23 prices (CPIH-deflated) and cover the estimation sample: 2011-12
+CA12). Costs are in GBP m at 2022-23 prices (CPIH-deflated), with a unit
+cost as well for bioresources, and cover the estimation sample: 2011-12
 to 2023-24 for the wholesale areas and 2013-14 to 2023-24 for retail.
 Cost drivers run on to 2029-30; values after 2023-24 are Ofwat's
 forecasts (`period = "forecast"`), used to set allowances.
@@ -170,7 +171,7 @@ unique(r[, c("variable", "role", "description")])
 #> 51                                   Share of households with a payment default (Equifax)
 #> 68  Share of households that are income deprived (income deprivation score, interpolated)
 #> 85                                    Share of households that are dual service customers
-#> 102                                                Households connected (thousands) (log)
+#> 102                                                  Number of households connected (log)
 #> 119                                                            Covid-19 dummy for 2019-20
 #> 136                                                            Covid-19 dummy for 2020-21
 #> 153                                                                     Average bill size

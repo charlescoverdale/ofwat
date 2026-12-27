@@ -23,8 +23,8 @@ ofwat_efficiency(area = NULL, company = NULL, catch_up = FALSE)
 
 - catch_up:
 
-  If `TRUE`, only the triangulated scores that the catch-up challenge
-  applies to. Default `FALSE`.
+  If `TRUE`, only the triangulated scores that the catch-up challenge is
+  set from. Default `FALSE`.
 
 ## Value
 
@@ -47,13 +47,17 @@ A data frame with one row per area, level and company, and columns:
 
   Company code.
 
+- period:
+
+  Years the score covers.
+
 - efficiency_score:
 
-  Actual over modelled base costs, 2019-20 to 2023-24.
+  Actual over modelled base costs in those years.
 
 - catch_up:
 
-  `TRUE` for the level the catch-up challenge applies to.
+  `TRUE` for the level the catch-up challenge is set at.
 
 - location:
 
@@ -72,13 +76,22 @@ A data frame with one row per area, level and company, and columns:
 ## Details
 
 An efficiency score is a company's actual base costs over its modelled
-costs for the five years 2019-20 to 2023-24: below 1, the company spent
-less than the models predict. Scores are given for each cost group
-(bottom-up and top-down) and for the triangulated level at which Ofwat
-applies its catch-up challenge (`catch_up = TRUE`). The catch-up
-benchmark is the upper quartile of the triangulated scores (the score a
-quarter of the way up from the most efficient company), and is given on
-those rows.
+costs: below 1, the company spent less than the models predict. Both are
+added up over the years in `period`: the five years 2019-20 to 2023-24
+for water, wastewater and retail, but all thirteen years from 2011-12
+for bioresources, where what is added up is the cost per tonne of dry
+solids of each year. Bioresources scores are therefore not comparable
+with the others.
+
+Scores are given for each cost group (bottom-up and top-down) and for
+the triangulated level at which Ofwat sets its catch-up challenge
+(`catch_up = TRUE`);
+[`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
+has the weights. The catch-up benchmark is the upper quartile of the
+triangulated scores (the score a quarter of the way up from the most
+efficient company), and is given on those rows. In the workbooks Ofwat
+multiplies the modelled costs of every company by it, including those of
+the companies that score below it.
 
 The wastewater and bioresources scores treat Severn Trent and Hafren
 Dyfrdwy together, as `"SVH"`; see

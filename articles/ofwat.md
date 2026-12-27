@@ -30,7 +30,7 @@ from the source documents, and every value records where it came from.
 | [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md) | Efficiency scores and the catch-up benchmark |
 | [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md) | The documents behind every value |
 
-For PR24, Ofwat’s final determination covers all 17 companies and comes
+For PR24, Ofwat’s final determination covers every company and comes
 from Ofwat’s own tables, alongside the CMA’s redeterminations for the
 five companies that appealed (Anglian, Northumbrian, South East,
 Southern and Wessex, 2026). For earlier reviews the package is built
@@ -40,7 +40,7 @@ Yorkshire, 2021), with Ofwat’s figures as those reports state them.
 
 ## The companies
 
-Sixteen companies hold an appointment today: eleven water and sewerage
+The register holds the 16 regional companies: eleven water and sewerage
 companies (WaSCs) and five water only companies (WoCs). Ofwat’s data use
 a three-letter code for each.
 
@@ -73,7 +73,7 @@ co[, c("code", "name", "type", "owner")]
 #> 5                                        Ancala Fornia Topco Pte Limited (Singapore), controlled by Ancala Partners LLP
 #> 6                                                                                             Pennon Group plc (listed)
 #> 7                 Owned jointly by Utilities Trust of Australia, the NatWest Group Pension Fund and Desjardins entities
-#> 8                   Greensands Holdings Limited (Jersey), about 87% held by funds managed by Macquarie Asset Management
+#> 8                      Sandstone Bidco Limited, controlled by Macquarie Infrastructure and Real Assets (Europe) Limited
 #> 9                                                              Hydriades IV Limited, controlled by AIP Holdings Limited
 #> 10                                                                                            Severn Trent Plc (listed)
 #> 11                                                                                            Pennon Group plc (listed)
@@ -84,9 +84,9 @@ co[, c("code", "name", "type", "owner")]
 #> 16                                                  Kelda Holdings Limited (Jersey), with no ultimate controlling party
 ```
 
-Bristol Water (`BRL`) appears in the older determinations. It merged
-into South West Water in 2023 but is still reported as a separate price
-control, so it is kept as a former company:
+Bristol Water (`BRL`) merged into South West Water in 2023, but it
+appears in the older determinations and has its own rows for totex at
+PR24, so it is kept as a former company:
 
 ``` r
 
@@ -111,16 +111,18 @@ ev[, c("date", "code", "companies")]
 #> 5 2007-12-14      SEW
 #> 6 2012-07-27      AFW
 #> 7 2013-04-01      SSC
-#> 8 2023-02-01 BRL; SWB
+#> 8 2016-04-01      SWB
+#> 9 2023-02-01 BRL; SWB
 #>                                                                                 companies
 #> 1                                    Hartlepool Water plc; Anglian Water Services Limited
 #> 2                                 Essex and Suffolk Water plc; Northumbrian Water Limited
-#> 3                                   York Waterworks plc; Yorkshire Water Services Limited
+#> 3                           The York Waterworks Limited; Yorkshire Water Services Limited
 #> 4                                     North Surrey Water Limited; Three Valleys Water PLC
 #> 5                                        Mid Kent Water Limited; South East Water Limited
 #> 6 Veolia Water East Limited; Veolia Water Southeast Limited; Veolia Water Central Limited
 #> 7                                      Cambridge Water PLC; South Staffordshire Water PLC
-#> 8                                             Bristol Water plc; South West Water Limited
+#> 8                                     Bournemouth Water Limited; South West Water Limited
+#> 9                                             Bristol Water plc; South West Water Limited
 ```
 
 ## Determinations: Ofwat and the CMA side by side
@@ -162,8 +164,7 @@ sum(wide$change)
 
 The CMA allowed the five companies GBP 463m more revenue over 2025-30
 than Ofwat’s updated determination, in 2022-23 prices. Northumbrian
-ended up with slightly less: the CMA moved one of its large schemes into
-a “gated” process, where funding is released once costs are clearer.
+ended up with slightly less.
 
 Totex splits into base costs (running and maintaining the existing
 system) and enhancement (new obligations and improvements). The CMA’s
@@ -200,9 +201,11 @@ tx[order(tx$metric, tx$company), ]
 #> 145     WSX totex_enhancement_gated         0          NA
 ```
 
-Northumbrian’s CMA enhancement total of GBP 3,110m includes GBP 450m of
-gated funding, which is why its totex rises while its confirmed revenue
-falls.
+Northumbrian shows why the split matters. The CMA’s totals are GBP 378m
+higher than Ofwat’s for base and enhancement together, but GBP 450m of
+that is gated funding for three schemes. Without it, Northumbrian was
+allowed less than Ofwat had given it. On base costs alone the CMA
+allowed GBP 90m less.
 
 Ofwat’s own PR24 figures cover every company, by price control. Totex is
 after frontier shift and real price effects, in 2022-23 prices:
@@ -236,10 +239,11 @@ wide[order(-wide$value.totex), ]
 #> 26      HDD                   217         266
 ```
 
-Bristol Water has totex but no revenue row: Ofwat’s Key Dataset 2 gives
-revenue and bills for South West Water including Bristol, under `SWB`.
-For Southern and Thames the figures exclude the delivery mechanism for
-large schemes; `notes` gives the revenue including it.
+Bristol Water (`BRL`) has totex but no revenue row: Ofwat’s Key Dataset
+2 gives revenue and bills for South West Water including Bristol, under
+`SWB`. Add the two companies’ totex before setting it against that
+revenue. For Southern and Thames the figures exclude the delivery
+mechanism for large schemes; `notes` gives the revenue including it.
 
 Values are kept in the price base in which they were published (the
 `price_base` column). PR24 figures are in 2022-23 prices deflated by
@@ -269,9 +273,10 @@ w[, c("review", "decided_by", "company", "value", "basis")]
 #> 9   PR09                  Ofwat     BRL 0.0550  RPI-real
 ```
 
-A missing `company` is the return set for the whole sector; a code is a
-return specific to that company. Compare the components of the PR24
-return:
+A missing `company` means the return was not set for one company alone.
+Ofwat’s then applies across the sector, and the CMA’s to the companies
+that appealed. A code is a return set for that company. Compare the
+components of the PR24 return:
 
 ``` r
 
@@ -314,7 +319,7 @@ CPIH-real terms, well above the 2.96% it set at PR19.
 Ofwat sets most of each company’s base cost allowance from econometric
 models: costs are explained by drivers such as network length, property
 density and treatment complexity, on a panel of all companies from
-2011-12.
+2011-12 (2013-14 for retail).
 [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md)
 returns that panel,
 [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
@@ -340,28 +345,32 @@ b[, c("variable", "description", "coefficient")]
 #> 5  -4.5734880
 ```
 
-Each model is one of several in a cost group, and Ofwat averages their
-predictions using `weight`:
+Each model is one of several in a cost group. Ofwat averages their
+predictions with `weight`, and then adds up the groups of an area with
+`group_weight`:
 
 ``` r
 
 m <- ofwat_benchmark("water")
-m <- m[!duplicated(m$model), c("cost_group_name", "model", "weight", "dependent")]
+m <- m[!duplicated(m$model), c("cost_group", "group_weight", "model", "weight", "dependent")]
 head(m, 8)
-#>               cost_group_name model weight         dependent
-#> 1        Water resources plus  WRP1  0.125 realbotexwrp_plus
-#> 6        Water resources plus  WRP2  0.125 realbotexwrp_plus
-#> 11       Water resources plus  WRP3  0.125 realbotexwrp_plus
-#> 16       Water resources plus  WRP4  0.125 realbotexwrp_plus
-#> 21       Water resources plus  WRP5  0.250 realbotexwrp_plus
-#> 26       Water resources plus  WRP6  0.250 realbotexwrp_plus
-#> 31 Treated water distribution  TWD1  0.125 realbotextwd_plus
-#> 36 Treated water distribution  TWD2  0.125 realbotextwd_plus
+#>    cost_group group_weight model weight         dependent
+#> 1         WRP          0.5  WRP1  0.125 realbotexwrp_plus
+#> 6         WRP          0.5  WRP2  0.125 realbotexwrp_plus
+#> 11        WRP          0.5  WRP3  0.125 realbotexwrp_plus
+#> 16        WRP          0.5  WRP4  0.125 realbotexwrp_plus
+#> 21        WRP          0.5  WRP5  0.250 realbotexwrp_plus
+#> 26        WRP          0.5  WRP6  0.250 realbotexwrp_plus
+#> 31        TWD          0.5  TWD1  0.125 realbotextwd_plus
+#> 36        TWD          0.5  TWD2  0.125 realbotextwd_plus
 ```
 
 The panel has the dependent variables and the drivers, so the models can
-be re-estimated. Costs are in GBP m at 2022-23 prices; drivers after
-2023-24 are Ofwat’s forecasts:
+be re-estimated: all 43 come out within 1e-4 of Ofwat’s coefficients.
+The help page of
+[`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
+describes the estimator. Costs are in GBP m at 2022-23 prices; drivers
+after 2023-24 are Ofwat’s forecasts:
 
 ``` r
 
@@ -385,34 +394,35 @@ reshape(p[, c("year", "variable", "value")], idvar = "year",
 #> 13 2023-24                125.1702          2313356
 ```
 
-An efficiency score is actual over modelled costs for 2019-20 to
-2023-24. Ofwat set the catch-up benchmark at the upper quartile of the
-triangulated scores, and challenged companies above it to close the gap:
+An efficiency score is actual over modelled costs, for the years in
+`period`. Ofwat set the catch-up benchmark at the upper quartile of the
+triangulated scores, and multiplied every company’s modelled costs by
+it:
 
 ``` r
 
 e <- ofwat_efficiency("water", catch_up = TRUE)
-e <- e[order(e$efficiency_score), c("company", "efficiency_score", "benchmark")]
+e <- e[order(e$efficiency_score), c("company", "period", "efficiency_score", "benchmark")]
 e$above_benchmark <- e$efficiency_score > e$benchmark
 e
-#>    company efficiency_score benchmark above_benchmark
-#> 17     SSC        0.7559939 0.9866563           FALSE
-#> 14     PRT        0.8086872 0.9866563           FALSE
-#> 1      ANH        0.9658464 0.9866563           FALSE
-#> 12     AFW        0.9728136 0.9866563           FALSE
-#> 8      TMS        0.9866563 0.9866563           FALSE
-#> 4      UUW        1.0135253 0.9866563            TRUE
-#> 2      HDD        1.0307457 0.9866563            TRUE
-#> 16     SEW        1.0399539 0.9866563            TRUE
-#> 6      SVE        1.0435832 0.9866563            TRUE
-#> 7      SWB        1.0867332 0.9866563            TRUE
-#> 9      WSH        1.0999441 0.9866563            TRUE
-#> 13     BRL        1.1026514 0.9866563            TRUE
-#> 3      NES        1.1117965 0.9866563            TRUE
-#> 11     YKY        1.1162670 0.9866563            TRUE
-#> 10     WSX        1.2988097 0.9866563            TRUE
-#> 15     SES        1.3320307 0.9866563            TRUE
-#> 5      SRN        1.5608368 0.9866563            TRUE
+#>    company             period efficiency_score benchmark above_benchmark
+#> 17     SSC 2019-20 to 2023-24        0.7559939 0.9866563           FALSE
+#> 14     PRT 2019-20 to 2023-24        0.8086872 0.9866563           FALSE
+#> 1      ANH 2019-20 to 2023-24        0.9658464 0.9866563           FALSE
+#> 12     AFW 2019-20 to 2023-24        0.9728136 0.9866563           FALSE
+#> 8      TMS 2019-20 to 2023-24        0.9866563 0.9866563           FALSE
+#> 4      UUW 2019-20 to 2023-24        1.0135253 0.9866563            TRUE
+#> 2      HDD 2019-20 to 2023-24        1.0307457 0.9866563            TRUE
+#> 16     SEW 2019-20 to 2023-24        1.0399539 0.9866563            TRUE
+#> 6      SVE 2019-20 to 2023-24        1.0435832 0.9866563            TRUE
+#> 7      SWB 2019-20 to 2023-24        1.0867332 0.9866563            TRUE
+#> 9      WSH 2019-20 to 2023-24        1.0999441 0.9866563            TRUE
+#> 13     BRL 2019-20 to 2023-24        1.1026514 0.9866563            TRUE
+#> 3      NES 2019-20 to 2023-24        1.1117965 0.9866563            TRUE
+#> 11     YKY 2019-20 to 2023-24        1.1162670 0.9866563            TRUE
+#> 10     WSX 2019-20 to 2023-24        1.2988097 0.9866563            TRUE
+#> 15     SES 2019-20 to 2023-24        1.3320307 0.9866563            TRUE
+#> 5      SRN 2019-20 to 2023-24        1.5608368 0.9866563            TRUE
 ```
 
 ## Where a number came from
@@ -480,10 +490,11 @@ confirmed (`owner_as_of`).
 
 The tables are snapshots. When a source is reissued, or a new
 determination is published, the tables are rebuilt and the change is
-listed in the package news. Ofwat is expected to be replaced by a new
-water regulator, following the Independent Water Commission’s 2025
-report; every table has a `regulator` column so that a successor’s
-decisions can sit alongside Ofwat’s.
+listed in the package news. The government plans to abolish Ofwat and
+create a single water regulator, following the Independent Water
+Commission’s 2025 report. The determinations and allowed returns have a
+`regulator` column, so that a successor’s decisions can sit alongside
+Ofwat’s.
 
 ## Further reading
 
@@ -497,6 +508,9 @@ decisions can sit alongside Ofwat’s.
 - Competition Commission (2010). *Bristol Water plc: a reference under
   section 12(3)(a) of the Water Industry Act 1991*.
   <https://www.gov.uk/cma-cases/bristol-water-plc-price-determination-cc>
+- Department for Environment, Food and Rural Affairs (2026). *A new
+  vision for water* (white paper).
+  <https://www.gov.uk/government/publications/a-new-vision-for-water-white-paper/a-new-vision-for-water>
 - Independent Water Commission (2025). *Final report*. The case for
   replacing Ofwat and how the next price controls might be set.
   <https://assets.publishing.service.gov.uk/media/687dfcc4312ee8a5f0806be6/Independent_Water_Commission_-_Final_Report_-_21_July.pdf>

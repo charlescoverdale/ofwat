@@ -34,20 +34,19 @@ A company that rejects Ofwat’s final determination can ask for a
 redetermination: by the Competition Commission until 2014, and by the
 Competition and Markets Authority (CMA) since. Bristol Water did so in
 2010 and 2015, four companies in 2020 and five in 2025. Each
-redetermination reports Ofwat’s figures next to the appeal body’s, so
-the reports are the most complete public record of what the reviews
-decided.
+redetermination reports Ofwat’s figures next to the appeal body’s.
 
-Ofwat is due to be replaced by a single water regulator once legislation
-passes.
+The government plans to abolish Ofwat and create a single water
+regulator ([A new vision for
+water](https://www.gov.uk/government/publications/a-new-vision-for-water-white-paper/a-new-vision-for-water),
+2026).
 
 ## Why does this package exist?
 
-Ofwat publishes no API, and its website does not allow scripted
-downloads. The numbers sit in PDF tables spread over several volumes per
-review and in large modelling workbooks, in different price bases
-(RPI-real up to PR14, CPIH-real since), and for earlier reviews some
-appear only in the CMA’s restatements.
+The numbers sit in PDF tables spread over several volumes per review and
+in large modelling workbooks, in different price bases (RPI-real up to
+PR14, CPIH-real since), and for earlier reviews some appear only in the
+CMA’s restatements.
 
 ``` r
 
@@ -65,9 +64,10 @@ ofwat_determinations("PR24", company = "SRN", metric = "totex")
 
 The tables are built by scripts that parse the published PDFs and
 workbooks, record a SHA-256 checksum for each document, and check the
-parsed values against the totals the documents themselves report.
-Ofwat’s PR24 base cost models are re-estimated from the bundled panel as
-part of that check. Nothing is fetched at run time.
+parsed values against the totals the documents themselves report. As
+part of that check, Ofwat’s 43 PR24 base cost models are re-estimated
+from the bundled panel, and its efficiency scores are rebuilt from the
+panel, coefficients and weights. Nothing is fetched at run time.
 
 ## Installation
 
@@ -84,7 +84,7 @@ devtools::install_github("charlescoverdale/ofwat")
 
 library(ofwat)
 
-# The companies Ofwat regulates today
+# The regional water companies
 co <- ofwat_companies()
 head(co[, c("code", "name", "type", "company_number")])
 #>   code               name type company_number
@@ -96,7 +96,8 @@ head(co[, c("code", "name", "type", "company_number")])
 #> 6  SES          SES Water  WoC       02447875
 
 table(co$type)
-#> WaSC  WoC
+#> 
+#> WaSC  WoC 
 #>   11    5
 ```
 
@@ -121,31 +122,33 @@ reshape(rev[, c("company", "decided_by", "value")], idvar = "company",
 ```
 
 The five companies gained GBP 463m between them, which the CMA put at
-17% of what they had sought. Northumbrian came out slightly below Ofwat,
-because the CMA moved three of its schemes into gated processes where
-funding is released later.
+17% of what they had sought. Northumbrian came out slightly below Ofwat:
+the CMA allowed it less for base costs, and moved its Suffolk network
+scheme into a gated process, where it can apply for the funding later.
 
-### Which companies did Ofwat’s cost models find inefficient?
+### Which companies did Ofwat’s cost models find most efficient?
 
 ``` r
 
-# Wastewater network plus: actual over modelled base costs, 2019-20 to
-# 2023-24, against the upper-quartile catch-up benchmark
+# Wastewater network plus: actual over modelled base costs, against the
+# upper-quartile catch-up benchmark
 e <- ofwat_efficiency("wastewater", catch_up = TRUE)
-e <- e[order(e$efficiency_score), c("company", "efficiency_score", "benchmark")]
+e <- e[order(e$efficiency_score), c("company", "period", "efficiency_score", "benchmark")]
 head(e, 4)
-#>    company efficiency_score benchmark
-#> 9      WSX        0.9423244 0.9940676
-#> 8      WSH        0.9490798 0.9940676
-#> 10     YKY        0.9927270 0.9940676
-#> 5      SVH        0.9980893 0.9940676
+#>    company             period efficiency_score benchmark
+#> 9      WSX 2019-20 to 2023-24        0.9423244 0.9940676
+#> 8      WSH 2019-20 to 2023-24        0.9490798 0.9940676
+#> 10     YKY 2019-20 to 2023-24        0.9927270 0.9940676
+#> 5      SVH 2019-20 to 2023-24        0.9980893 0.9940676
 ```
 
 A score below 1 means the company spent less than the models predict.
 [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
-holds the coefficients of the 43 models behind these scores and
+holds the coefficients and weights of the 43 models behind these scores
+and
 [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md)
-the panel they were estimated on, so the models can be re-run.
+the panel they were estimated on, so the models can be re-run and the
+scores rebuilt.
 
 ### How has the allowed return moved?
 
@@ -165,10 +168,13 @@ w[, c("review", "decided_by", "company", "value", "basis")]
 #> 9   PR09                  Ofwat     BRL 0.0550  RPI-real
 ```
 
-`company` is missing for a sector-wide value and set where a value
-applies to one company. Values are kept on the basis they were set:
+`company` is set where a value applies to one company. Where it is
+missing, Ofwat’s value applies across the sector and the CMA’s to the
+companies that appealed. Values are kept on the basis they were set:
 convert RPI-real to CPIH-real before comparing PR14 with PR19 (the
-getting-started vignette shows how).
+[getting-started
+vignette](https://charlescoverdale.github.io/ofwat/articles/ofwat.html)
+shows how).
 
 ### Where did a number come from?
 
@@ -209,11 +215,11 @@ company.
 
 | Function | Returns |
 |----|----|
-| [`ofwat_companies()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_companies.md) | Regulated companies: Ofwat code, legal name, water and sewerage (WaSC) or water only (WoC), Companies House number, region, owner, successor |
+| [`ofwat_companies()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_companies.md) | The 16 regional companies, and Bristol Water: Ofwat code, legal name, water and sewerage (WaSC) or water only (WoC), Companies House number, region, owner, successor |
 | [`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md) | Licence mergers, renames and acquisitions among the companies since 2000, each with a source URL |
 | [`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md) | Totex (base, enhancement and the CMA’s gated funding), allowed revenue, average bills, net capex and K factors by review, company, price control and decision |
 | [`ofwat_wacc()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_wacc.md) | The allowed return and its components: risk-free rate, total market return, equity risk premium, betas, gearing, cost of equity and cost of debt |
-| [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md) | The company-year panel behind Ofwat’s PR24 base cost models: modelled base costs and cost drivers, 2011-12 to 2023-24, with Ofwat’s driver forecasts to 2029-30 |
+| [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md) | The company-year panel behind Ofwat’s PR24 base cost models: modelled base costs and cost drivers, 2011-12 to 2023-24 (retail from 2013-14), with Ofwat’s driver forecasts to 2029-30 |
 | [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md) | Coefficients and weights of the 43 PR24 base cost models |
 | [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md) | Efficiency scores from those models and the catch-up benchmark |
 | [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md) | The document behind every value: URL, publication and retrieval dates, licence and SHA-256 checksum |
@@ -225,17 +231,20 @@ company.
 | PR09 | 2010-15 | Bristol, as the Competition Commission reports it | Competition Commission (2010): Bristol | 2007-08 prices (RPI) |
 | PR14 | 2015-20 | Bristol, as the CMA reports it | CMA (2015): Bristol | 2012-13 prices (RPI) |
 | PR19 | 2020-25 | The four appellants, as the CMA reports them | CMA (2021): Anglian, Bristol, Northumbrian, Yorkshire | 2017-18 prices (CPIH) |
-| PR24 | 2025-30 | All 17 companies, from Ofwat’s own tables | CMA (2026): Anglian, Northumbrian, South East, Southern, Wessex | 2022-23 prices (CPIH) |
+| PR24 | 2025-30 | Every company, from Ofwat’s own tables | CMA (2026): Anglian, Northumbrian, South East, Southern, Wessex | 2022-23 prices (CPIH) |
 
-Each review also has the sector-wide allowed return. For PR24, Ofwat’s
-totex (by price control, after frontier shift and real price effects),
-allowed revenue (by price control) and average bills (annual and the
-2025-30 mean) cover every company; the CMA’s reports of the same figures
-for the appellants agree to the CMA’s rounding. The PR24 cost assessment
-tables cover Ofwat’s final determination base cost models for wholesale
-water, wastewater network plus, bioresources and residential retail. For
-PR19 and earlier, companies that accepted Ofwat’s determination are not
-yet covered.
+Each review also has the allowed return: Ofwat’s for the whole sector at
+PR14, PR19 and PR24, and for Bristol Water at PR09, with the appeal
+body’s next to it. For PR24, Ofwat’s totex (by price control, after
+frontier shift and real price effects), allowed revenue (by price
+control) and average bills (annual and the 2025-30 mean) cover every
+company, with Bristol Water’s totex apart from South West Water’s but
+its revenue and bills included in them; the CMA’s reports of the same
+figures for the appellants agree to the CMA’s rounding. The PR24 cost
+assessment tables cover Ofwat’s final determination base cost models for
+wholesale water, wastewater network plus, bioresources and residential
+retail. For PR19 and earlier, companies that accepted Ofwat’s
+determination are not yet covered.
 
 ## Vignettes
 
@@ -272,16 +281,18 @@ separately as `metric = "totex_enhancement_gated"` and flagged in
 **Cost model codes.** The cost assessment tables keep Ofwat’s modelling
 codes, which differ from the company register in places: Severn Trent
 and Dee Valley appear as `SVT` and `DVW` up to 2017-18, the wastewater
-models treat Severn Trent and Hafren Dyfrdwy together as `SVH`, and
-United Utilities is `UUW` throughout. Cost drivers after 2023-24 are
-Ofwat’s forecasts. Six of the 43 models (the retail models that use the
-average bill) re-estimate to within about 3.5 percent of Ofwat’s
-coefficients rather than exactly;
-[`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
-flags them.
+and bioresources models treat Severn Trent and Hafren Dyfrdwy together
+as `SVH`, and United Utilities is `UUW` throughout. Cost drivers after
+2023-24 are Ofwat’s forecasts.
 
-**A successor regulator.** Every table has a `regulator` column, so that
-determinations by Ofwat’s successor can sit alongside Ofwat’s.
+**Efficiency scores.** The scores for water, wastewater and retail cover
+the five years to 2023-24. Those for bioresources are ratios of unit
+costs over the thirteen years from 2011-12, so they are not comparable
+with the others. The `period` column says which.
+
+**A successor regulator.** The determinations and allowed returns have a
+`regulator` column, so that decisions by Ofwat’s successor can sit
+alongside Ofwat’s.
 
 ## Data source and licence
 

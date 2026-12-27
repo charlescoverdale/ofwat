@@ -15,7 +15,7 @@
 # Key Dataset 2 gives revenue and bills for South West Water including
 # Bristol Water (acronym 'SBB'), one appointee, and none for the two
 # separately; those rows are kept under SWB with a note. The expenditure
-# tables keep SWB and BRL apart.
+# tables keep SWB and BRL apart, and the note on SWB's rows says so.
 #
 # Needs readxl (not a package dependency). Uses read_sheet() and
 # cost_company() from ofwat_pr24_cost.R.
@@ -32,7 +32,7 @@ pr24_exp_controls <- c(
   "Wholesale water" = "wholesale_water",
   "Wastewater network plus" = "wastewater_network_plus",
   "Bioresources" = "bioresources",
-  "Retail" = "residential_retail",
+  "Retail" = "retail", # residential and non-household retail together
   "Total" = "appointee"
 )
 
@@ -178,12 +178,15 @@ build_ofwat_pr24 <- function() {
   exp_note <- paste("Ofwat's view after frontier shift and real price effects (Expenditure",
                     "allowances summary tables). Excludes the blind year and later adjustments",
                     "the CMA reports for the disputing companies.")
+  ex_notes <- ifelse(ex$company == "SWB",
+                     paste(exp_note, "Excludes Bristol Water, which has its own rows (BRL)."),
+                     exp_note)
   bill_base <- paste("Average household bill (wholesale and residential retail) before",
                      "inflation, from Ofwat's financial model.")
   det <- rbind(
     det_row("PR24", "Ofwat", "final_determination", ex$company, ex$price_control, ex$metric,
             ex$value, "GBP m", pb_pr24, "2025-30", "ofwat_pr24_expenditure_tables",
-            ex$location, exp_note),
+            ex$location, ex_notes),
     det_row("PR24", "Ofwat", "final_determination", kd$revenue$company,
             kd$revenue$price_control, "allowed_revenue", kd$revenue$value, "GBP m", pb_pr24,
             "2025-30", "ofwat_pr24_key_dataset_2", kd$revenue$location, kd$revenue$notes),

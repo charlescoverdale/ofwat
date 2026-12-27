@@ -1,0 +1,4 @@
+# The bundled tables are compared byte for byte with a rebuild, so their line
+# endings must not change on Windows.
+inst/extdata/* -text
+data-raw/*.csv -text

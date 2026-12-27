@@ -24,7 +24,8 @@ columns:
 \item{area}{Model area.}
 \item{company}{Company code (see Details).}
 \item{year}{Financial year, for example \code{"2023-24"}.}
-\item{variable}{Variable name, following Ofwat's model labels.}
+\item{variable}{Variable name, following Ofwat's model labels. The
+prefix \code{ln} marks a log and the suffix \code{2} a squared log.}
 \item{role}{\code{"cost"} (a modelled base cost), \code{"driver"} (as it enters
 the models) or \code{"level"} (a logged driver in levels).}
 \item{description}{What the variable measures.}
@@ -45,8 +46,8 @@ Ofwat's econometric models.
 \details{
 The values come from the "model 3" workbooks Ofwat published with its
 final determinations in December 2024 (PR24-FD-CA05, CA08, CA93 and
-CA12), which hold the final determination data. Costs are in GBP m at
-2022-23 prices (CPIH-deflated) and cover the estimation sample:
+CA12). Costs are in GBP m at 2022-23 prices (CPIH-deflated), with a unit
+cost as well for bioresources, and cover the estimation sample:
 2011-12 to 2023-24 for the wholesale areas and 2013-14 to 2023-24 for
 retail. Cost drivers run on to 2029-30; values after 2023-24 are
 Ofwat's forecasts (\code{period = "forecast"}), used to set allowances.

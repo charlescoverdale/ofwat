@@ -2,7 +2,7 @@ cff-version: 1.2.0
 message: "If you use this package, please cite it as below."
 type: software
 title: "ofwat: Curated Price Control Data for Water Companies in England and Wales"
-version: 0.1.0
+version: 0.1.0.9000
 url: "https://github.com/charlescoverdale/ofwat"
 license: MIT
 authors:

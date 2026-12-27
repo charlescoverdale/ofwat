@@ -8,8 +8,8 @@
 #'
 #' The values come from the "model 3" workbooks Ofwat published with its
 #' final determinations in December 2024 (PR24-FD-CA05, CA08, CA93 and
-#' CA12), which hold the final determination data. Costs are in GBP m at
-#' 2022-23 prices (CPIH-deflated) and cover the estimation sample:
+#' CA12). Costs are in GBP m at 2022-23 prices (CPIH-deflated), with a unit
+#' cost as well for bioresources, and cover the estimation sample:
 #' 2011-12 to 2023-24 for the wholesale areas and 2013-14 to 2023-24 for
 #' retail. Cost drivers run on to 2029-30; values after 2023-24 are
 #' Ofwat's forecasts (`period = "forecast"`), used to set allowances.
@@ -46,7 +46,8 @@
 #'   \item{area}{Model area.}
 #'   \item{company}{Company code (see Details).}
 #'   \item{year}{Financial year, for example `"2023-24"`.}
-#'   \item{variable}{Variable name, following Ofwat's model labels.}
+#'   \item{variable}{Variable name, following Ofwat's model labels. The
+#'     prefix `ln` marks a log and the suffix `2` a squared log.}
 #'   \item{role}{`"cost"` (a modelled base cost), `"driver"` (as it enters
 #'     the models) or `"level"` (a logged driver in levels).}
 #'   \item{description}{What the variable measures.}
@@ -70,11 +71,11 @@
 #' unique(r[, c("variable", "role", "description")])
 ofwat_cost_panel <- function(area = NULL, company = NULL, variable = NULL,
                              period = NULL) {
-  x <- .ofwat_read("cost_panel", ext = ".csv.gz")
-  x <- .ofwat_filter(x, "area", area)
-  x <- .ofwat_filter(x, "company", company)
-  x <- .ofwat_filter(x, "variable", variable)
-  x <- .ofwat_filter(x, "period", period)
+  x <- .ofwat_filter(
+    .ofwat_read("cost_panel", ext = ".csv.gz"),
+    list(area = area, company = company, variable = variable, period = period),
+    hint = .ofwat_model_hint
+  )
   v <- .ofwat_read("cost_variables")
   i <- match(paste(x$area, x$variable), paste(v$area, v$variable))
   x$role <- v$role[i]
@@ -85,3 +86,13 @@ ofwat_cost_panel <- function(area = NULL, company = NULL, variable = NULL,
              "value", "unit", "period", "source_id")]
   .ofwat_tidy(x)
 }
+
+# Codes in the cost model tables, which differ from the company register.
+.ofwat_model_companies <- function() {
+  sort(unique(.ofwat_read("cost_panel", ext = ".csv.gz")$company))
+}
+
+.ofwat_model_hint <- paste(
+  "The cost models use their own company codes in places, for example SVH for",
+  "Severn Trent with Hafren Dyfrdwy; see {.code ?ofwat_cost_panel}."
+)

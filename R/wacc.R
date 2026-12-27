@@ -11,17 +11,20 @@
 #' conversion. Rates are fractions (0.042 is 4.2 percent); betas are plain
 #' numbers.
 #'
-#' Rows with `company = NA` are the industry (notional) values of a
-#' decision. Company-specific rows exist where a company was given its own
-#' allowance, for example Bristol Water's cost of debt at PR19. The
-#' `retail_margin_adjustment` is signed so that `wacc_wholesale` equals
+#' Rows with `company = NA` are the values of a decision that names no
+#' single company. Ofwat's (PR14 to PR24) are for a notional company and
+#' apply across the sector; the CMA's apply only to the companies that sought
+#' the redetermination (four at PR19 and five at PR24, listed in `notes`).
+#' Rows with a company code are values set for Bristol Water: its own cost of
+#' debt and the return that follows in the CMA's PR19 redetermination, and
+#' every value at PR09 and in the CMA's PR14 redetermination. Asking for another company returns no rows, because the values that apply
+#' to it are in the rows without one. The `retail_margin_adjustment` is signed so that `wacc_wholesale` equals
 #' `wacc_appointee` plus the adjustment.
 #'
 #' Betas follow the reports: `unlevered_beta` excludes the debt beta term,
 #' and `asset_beta` adds it (`unlevered_beta` plus `debt_beta` times
-#' notional gearing, up to rounding). Some reviews give only one of the two. Other
-#' summaries, such as the UK Regulators Network's, may quote the asset
-#' beta, so compare like with like.
+#' notional gearing, up to rounding). Some reviews give only one of the two,
+#' so compare like with like.
 #'
 #' In this version, Ofwat's own values appear as reported in CMA and
 #' Competition Commission documents.
@@ -32,7 +35,8 @@
 #'   `"cost_of_equity"`, `"cost_of_debt"`, `"rfr"`, `"tmr"`, `"erp"`,
 #'   `"asset_beta"`, `"equity_beta"` or `"notional_gearing"`.
 #' @param decided_by `"Ofwat"`, `"CMA"` or `"Competition Commission"`.
-#' @param company Ofwat company code for company-specific rows.
+#' @param company Ofwat company code. Keeps only the rows set for that
+#'   company alone, so `NULL` (default) is the usual choice.
 #'
 #' @return A data frame with columns `review`, `regulator`, `decided_by`,
 #'   `company`, `component`, `value`, `basis`, `source_id`, `location`
@@ -50,10 +54,13 @@
 #' ofwat_wacc("PR24", decided_by = "CMA")[, c("component", "value")]
 ofwat_wacc <- function(review = NULL, component = NULL, decided_by = NULL,
                        company = NULL) {
-  x <- .ofwat_read("wacc")
-  x <- .ofwat_filter(x, "review", review)
-  x <- .ofwat_filter(x, "component", component)
-  x <- .ofwat_filter(x, "decided_by", decided_by)
-  x <- .ofwat_filter(x, "company", company)
+  hint <- if (!is.null(company)) {
+    "Returns that apply to more than one company have {.code company = NA}."
+  }
+  x <- .ofwat_filter(
+    .ofwat_read("wacc"),
+    list(review = review, component = component, decided_by = decided_by, company = company),
+    valid = list(company = .ofwat_read("companies")$code), hint = hint
+  )
   .ofwat_tidy(x)
 }

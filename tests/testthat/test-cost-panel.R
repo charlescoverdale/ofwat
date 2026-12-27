@@ -26,6 +26,52 @@ test_that("filters work and reject unknown values", {
   expect_equal(nrow(p), 13)
   expect_true(all(p$unit == "GBP m"))
   expect_error(ofwat_cost_panel("gas"), "Unknown")
+  expect_error(ofwat_cost_panel(variable = "cost"), "Unknown")
+})
+
+test_that("a known value is not called unknown because of another filter", {
+  # Costs have no forecasts; SBB appears only in the retail forecasts.
+  expect_message(p <- ofwat_cost_panel("water", variable = "realbotexww_plus",
+                                       period = "forecast"), "No rows")
+  expect_equal(nrow(p), 0)
+  expect_named(p, names(ofwat_cost_panel("retail", company = "ANH")))
+  expect_message(ofwat_cost_panel("water", company = "SBB"), "SBB")
+  # Some of the values have rows: they come back, and the rest are named.
+  expect_message(p <- ofwat_cost_panel("wastewater", company = c("ANH", "SVE")), "SVE")
+  expect_equal(unique(p$company), "ANH")
+})
+
+test_that("pinned values match the workbooks", {
+  # Read from the 'Costs' and 'Cost drivers' sheets with another tool.
+  v <- function(area, company, year, variable) {
+    p <- ofwat_cost_panel(area, company = company, variable = variable)
+    p$value[p$year == year]
+  }
+  expect_equal(v("water", "ANH", "2023-24", "realbotexww_plus"), 345.1901277105757)
+  expect_equal(v("water", "TMS", "2011-12", "realbotextwd_plus"), 443.123215033949)
+  expect_equal(v("water", "TMS", "2011-12", "lnproperties"), 15.11199891348238)
+  expect_equal(v("water", "ANH", "2023-24", "properties"), 2313356)
+  expect_equal(v("retail", "ANH", "2023-24", "TC_tr"), 96.43769603439424)
+  expect_equal(v("retail", "ANH", "2023-24", "rev_hh"), 378.2903847283439)
+  expect_equal(v("retail", "ANH", "2023-24", "hh_t"), 2977.333)
+  expect_equal(v("bioresources", "ANH", "2023-24", "realbotexbr_unit"), 0.7536813554157666)
+  expect_equal(v("bioresources", "TMS", "2011-12", "sludge"), 380.708724493417)
+})
+
+test_that("logs and squared logs agree with the levels", {
+  for (area in c("water", "wastewater", "bioresources", "retail")) {
+    p <- ofwat_cost_panel(area)
+    d <- unique(p[, c("variable", "role", "unit")])
+    expect_true(all(d$unit[grepl("^ln.*[^0-9]$", d$variable)] == "log"))
+    id <- paste(p$company, p$year)
+    for (v in d$variable[d$unit == "log"]) {
+      level <- p[p$variable == sub("^ln", "", v), ]
+      lg <- p[p$variable == v, ]
+      scale <- if (v == "lnhh_t") 1000 else 1
+      x <- level$value[match(paste(lg$company, lg$year), paste(level$company, level$year))]
+      expect_equal(log(x * scale), lg$value, tolerance = 1e-6, info = v)
+    }
+  }
 })
 
 test_that("bioresources unit cost is total cost over sludge", {

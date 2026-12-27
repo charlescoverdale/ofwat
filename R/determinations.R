@@ -11,16 +11,21 @@
 #' `price_base`; nothing is converted. Each row names the document and the
 #' table it comes from (`source_id`, `location`); see [ofwat_sources()].
 #'
-#' For PR24, Ofwat's final determination figures cover all 17 companies,
-#' taken from Ofwat's own publications: totex by price control after
+#' For PR24, Ofwat's final determination figures cover the 16 appointed
+#' companies, with totex for Bristol Water separately from South West Water
+#' (17 in all). They come from Ofwat's own publications: totex by price
+#' control after
 #' frontier shift and real price effects (Expenditure allowances summary
 #' tables), and allowed revenue by price control and the average bill,
 #' annual and the 2025-30 mean (Key Dataset 2). The CMA's reports of the
 #' same figures for the disputing companies agree to the CMA's rounding.
 #' For Southern Water and Thames Water the figures exclude the delivery
-#' mechanism (the note gives the appointee revenue including it); revenue
+#' mechanism (the note gives the appointee revenue including it). Revenue
 #' and bills for South West Water include Bristol Water, which Key Dataset
-#' 2 does not give separately. For earlier reviews, Ofwat's figures appear
+#' 2 does not give separately, while its totex does not: add the `"BRL"`
+#' rows before comparing totex with revenue. Retail totex covers
+#' residential and non-household retail together (`"retail"`), which the
+#' revenue figures separate. For earlier reviews, Ofwat's figures appear
 #' only for companies that sought a redetermination, as the CMA or the
 #' Competition Commission reported them.
 #'
@@ -63,7 +68,7 @@
 #'     `"additional_control_1"`, `"additional_control_2"`), a retail
 #'     control (`"residential_retail"`, `"business_retail"`) or, for PR24
 #'     totex, `"wholesale_water"` (water resources and water network plus
-#'     together).}
+#'     together) and `"retail"` (residential and non-household together).}
 #'   \item{metric}{What the value measures.}
 #'   \item{period}{Price control period (for example `"2025-30"`) or, for
 #'     annual values, the charging year (for example `"2011-12"`).}
@@ -95,10 +100,10 @@
 #' ofwat_determinations(company = "BRL", metric = "totex")
 ofwat_determinations <- function(review = NULL, company = NULL, metric = NULL,
                                  decided_by = NULL) {
-  x <- .ofwat_read("determinations")
-  x <- .ofwat_filter(x, "review", review)
-  x <- .ofwat_filter(x, "company", company)
-  x <- .ofwat_filter(x, "metric", metric)
-  x <- .ofwat_filter(x, "decided_by", decided_by)
+  x <- .ofwat_filter(
+    .ofwat_read("determinations"),
+    list(review = review, company = company, metric = metric, decided_by = decided_by),
+    hint = "Before PR24 the table covers only companies that sought a redetermination."
+  )
   .ofwat_tidy(x)
 }

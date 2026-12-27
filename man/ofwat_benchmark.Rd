@@ -19,16 +19,16 @@ A data frame with one row per model and variable, and columns:
 \item{cost_group}{Group of models with the same dependent variable,
 for example \code{"WRP"} (water resources plus).}
 \item{cost_group_name}{The cost group in words.}
+\item{group_weight}{Weight of the cost group in the modelled cost of
+its area.}
 \item{model}{Model name, for example \code{"WRP1"}.}
 \item{weight}{Weight of the model within its cost group.}
-\item{dependent}{Dependent variable (its log is modelled); a variable
-in \code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}}.}
+\item{dependent}{Dependent variable (its log is modelled): a variable
+in \code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}} or, for retail, how to make it from two.}
 \item{variable}{Explanatory variable, or \code{"(Intercept)"}.}
 \item{description}{The variable as Ofwat describes it.}
 \item{coefficient}{Estimated coefficient.}
 \item{sample}{Estimation sample years.}
-\item{reproduced}{\code{TRUE} if re-estimating the model from the panel
-reproduces Ofwat's coefficients to within 1e-4.}
 \item{source_id}{Workbook identifier; see \code{\link[=ofwat_sources]{ofwat_sources()}}.}
 \item{location}{Sheet and column in the workbook.}
 }
@@ -39,34 +39,66 @@ base cost allowances in its PR24 final determinations, with the weight
 each model carries within its cost group.
 }
 \details{
-Each model explains the log of a modelled base cost (for retail, the log
-of cost per household in pounds) with cost drivers, estimated by random
-effects on the panel in \code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}}. Ofwat averages the
-predictions of the models in a cost group using \code{weight}, then
-triangulates the bottom-up and top-down groups of each area; see
-\code{\link[=ofwat_efficiency]{ofwat_efficiency()}} for the resulting efficiency scores.
-
-The coefficients are those in the final determination workbooks. When
-the package was built, every model was re-estimated from the panel and
-compared with them, and every coefficient was checked against the
-rounded values in Ofwat's base cost modelling decision appendix. 37 of
-the 43 models reproduce to within 1e-4 (relative to the size of each
-coefficient). The six retail models that include the average bill
-(\code{lnrev_hh}) come out within about 3.5 percent: the bill series in the
-workbooks appears to differ slightly from the one Ofwat estimated on.
-\code{reproduced} flags which is which.
+Each model explains the log of a modelled base cost with cost drivers,
+estimated by random effects on the panel in \code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}}. For
+retail the cost is per household, in pounds; for bioresources it is per
+tonne of dry solids.
 }
+\section{From coefficients to modelled costs}{
+
+Ofwat's modelled cost for a company and year is built in three steps:
+\enumerate{
+\item The prediction of each model is turned from a log into a cost with
+\code{exp()}. There is no correction for the bias this introduces. In
+retail the result is multiplied by the number of households.
+\item The models of a cost group are averaged with \code{weight}.
+\item The groups of an area are added up with \code{group_weight}. The
+bottom-up groups (water resources plus and treated water
+distribution, for example) together make one estimate of the area's
+cost and the top-down group makes another. Each counts for half in
+water and wastewater; in retail it is a quarter for bottom-up and
+three quarters for top-down.
+}
+\code{\link[=ofwat_efficiency]{ofwat_efficiency()}} gives the scores that follow. The package's tests
+rebuild all of them this way.
+}
+
+\section{Re-estimating the models}{
+
+The coefficients are those in the final determination workbooks. All 43
+models can be re-estimated from the bundled panel to within 1e-4 of them
+(relative to the size of each coefficient), and the package's tests do
+so. The coefficients also match the rounded values in Ofwat's base cost
+modelling decision appendix.
+
+The estimator is the random effects one of Swamy and Arora, as in
+\verb{xtreg, re} in Stata, which Ofwat used. Two details matter:
+\itemize{
+\item Companies have series of different lengths, and the harmonic mean
+length enters the variance between companies.
+\item Six retail models include a dummy for each of the two Covid-19
+years. A company's averages of the two are equal, so they are
+collinear in the regression between companies, whose degrees of
+freedom must be counted from its rank. Counting its columns moves the
+coefficients by up to 3.4 percent, and \code{plm::plm()} (version 2.6-7)
+stops with a singular matrix.
+}
+}
+
 \examples{
 # The wholesale water models and their weights
 b <- ofwat_benchmark("water")
 unique(b[, c("model", "cost_group_name", "weight")])
 
+# The weight of each cost group in its area
+unique(ofwat_benchmark()[, c("area", "cost_group", "group_weight")])
+
 # One model
 ofwat_benchmark(model = "WRP1")[, c("variable", "coefficient")]
 }
 \references{
-Ofwat (2024). PR24 final determinations: Expenditure allowances: Base
-cost modelling decision appendix.
+Ofwat (2024). \emph{PR24 final determinations: Expenditure allowances - Base
+cost modelling decision appendix}.
 }
 \seealso{
 \code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}}, \code{\link[=ofwat_efficiency]{ofwat_efficiency()}}.

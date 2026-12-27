@@ -82,7 +82,7 @@ build_company_events <- function(companies) {
     all(ev$event %in% c("licence merger", "licence variation", "rename", "acquisition")),
     all(codes %in% companies$code),
     all(grepl("^https://", ev$source_url)),
-    !anyDuplicated(ev[, c("date", "code", "event")])
+    !anyDuplicated(ev[, c("date", "event", "companies")])
   )
   ev[order(ev$date, ev$code), ]
 }

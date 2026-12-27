@@ -63,7 +63,7 @@
 "retail","eq_lpcf62","driver","Share of households with a payment default (Equifax)","%","ofwat_pr24_ca12","Sheet 'Cost drivers'"
 "retail","incomescore_interpolated","driver","Share of households that are income deprived (income deprivation score, interpolated)","%","ofwat_pr24_ca12","Sheet 'Cost drivers'"
 "retail","hhdu_hh","driver","Share of households that are dual service customers","%","ofwat_pr24_ca12","Sheet 'Cost drivers'"
-"retail","lnhh_t","driver","Households connected (thousands) (log)","log","ofwat_pr24_ca12","Sheet 'Cost drivers'"
+"retail","lnhh_t","driver","Number of households connected (log)","log","ofwat_pr24_ca12","Sheet 'Cost drivers'"
 "retail","Covid20","driver","Covid-19 dummy for 2019-20","nr","ofwat_pr24_ca12","Sheet 'Cost drivers'"
 "retail","Covid21","driver","Covid-19 dummy for 2020-21","nr","ofwat_pr24_ca12","Sheet 'Cost drivers'"
 "retail","rev_hh","level","Average bill size","GBP per household","ofwat_pr24_ca12","Sheet 'Cost drivers'"

@@ -12,8 +12,9 @@ ofwat_companies(code = NULL, type = NULL, active = TRUE)
 
 \item{type}{Optional. \code{"WaSC"} or \code{"WoC"}.}
 
-\item{active}{If \code{TRUE} (default), only companies holding an appointment
-today. \code{FALSE} returns former companies too.}
+\item{active}{If \code{TRUE} (default), only companies that held an
+appointment when the register was last checked (December 2026). \code{FALSE}
+returns Bristol Water too.}
 }
 \value{
 A data frame with one row per company and columns:
@@ -22,7 +23,8 @@ A data frame with one row per company and columns:
 \item{name}{Short name.}
 \item{legal_name}{Name of the appointed company.}
 \item{type}{\code{"WaSC"} or \code{"WoC"}.}
-\item{active}{Whether the company holds an appointment today.}
+\item{active}{Whether the company held an appointment when the
+register was last checked.}
 \item{successor}{For a former company, the code of the appointee its
 area moved to.}
 \item{company_number}{Companies House number of the appointed company.}
@@ -39,14 +41,20 @@ Water within Northumbrian Water.}
 }
 }
 \description{
-Returns the register of companies holding an appointment (licence) from
-Ofwat as water and sewerage companies (WaSCs) or water only companies
-(WoCs), with the three-letter codes Ofwat uses in its data. Former
-companies that merged into another appointee are kept with
-\code{active = FALSE} and the code of their \code{successor}, so that historical
-rows in \code{\link[=ofwat_determinations]{ofwat_determinations()}} can be matched.
+Returns the 16 regional water and sewerage companies (WaSCs) and water
+only companies (WoCs) appointed (licensed) under the Water Industry Act
+1991, with the three-letter codes Ofwat uses in its data. Bristol Water,
+which merged into South West Water in 2023 but appears in the
+determinations as a company of its own, is kept as a former company with
+the code of its \code{successor}.
 }
 \details{
+The register covers the companies that have price reviews of the kind in
+\code{\link[=ofwat_determinations]{ofwat_determinations()}}. It leaves out the smaller providers appointed
+through "new appointments and variations" (NAVs), and the companies that
+had merged into another before the PR24 cost models or the
+redeterminations covered here: \code{\link[=ofwat_company_events]{ofwat_company_events()}} has those.
+
 Codes and legal names follow the company acronyms in Ofwat's PR24
 glossary, as listed by the CMA (\code{source_id}), and each company's type
 is checked against the CMA's PR19 cost models (water and sewerage
@@ -59,9 +67,8 @@ check \code{owner_as_of} before relying on it.
 \examples{
 ofwat_companies()[, c("code", "name", "type")]
 
-# Former companies and where their areas went
-co <- ofwat_companies(active = FALSE)
-co[!co$active, c("code", "name", "successor", "notes")]
+# Bristol Water and the company its area moved to
+ofwat_companies("BRL", active = FALSE)[, c("code", "name", "successor")]
 }
 \seealso{
 \code{\link[=ofwat_company_events]{ofwat_company_events()}} for mergers and renames,

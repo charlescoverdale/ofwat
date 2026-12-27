@@ -1,3 +1,51 @@
+# ofwat (development version)
+
+Every bundled table was checked again against its source. The figures in
+`ofwat_determinations()`, `ofwat_wacc()` and `ofwat_cost_panel()` have not
+changed; some of what the package said about them was wrong.
+
+## Corrections
+
+* All 43 of Ofwat's PR24 base cost models re-estimate from the bundled panel.
+  Version 0.1.0 said that six retail models did not, and that Ofwat's bill
+  series appeared to differ from the one it had estimated on. That was wrong:
+  the fault was in this package's own check, which miscounted the degrees of
+  freedom when the two Covid-19 dummies are collinear between companies.
+  `ofwat_benchmark()` loses its `reproduced` column, and its help page
+  describes the estimator.
+* `ofwat_efficiency()` gains a `period` column. The help said that every score
+  covers the five years to 2023-24, but the bioresources scores are ratios of
+  unit costs over the thirteen years from 2011-12.
+* The article on appeals had the CMA's confirmed increase in enhancement money
+  the wrong way round. More of it comes from the CMA's changes to modelling and
+  scheme assessments (GBP 284m) than from a lower frontier shift (GBP 163m).
+  It also gave one reason for Northumbrian Water's lower revenue where the CMA
+  gives several changes.
+* The CMA's PR19 and PR24 returns in `ofwat_wacc()` apply to the companies that
+  appealed. The help called them industry values.
+* Retail totex in `ofwat_determinations()` covers residential and non-household
+  retail together, so its `price_control` is now `"retail"`, not
+  `"residential_retail"`. Notes on South West Water's totex say that it leaves
+  out Bristol Water, while its revenue and bills do not.
+* In `ofwat_companies()`, Southern Water's owner is up to date (Sandstone Bidco
+  Limited, since July 2025) and so is Affinity Water's population. In
+  `ofwat_company_events()`, the company that merged into Yorkshire Water in
+  2000 was The York Waterworks Limited.
+
+## New
+
+* `ofwat_benchmark()` gains `group_weight`, the weight of each cost group in
+  the modelled cost of its area. With it, the efficiency scores can be rebuilt
+  from the bundled tables; the tests do so for all of them.
+* `ofwat_company_events()` gains eleven events, among them the acquisitions of
+  South East Water by the owners of Mid Kent Water (2006) and of Cambridge
+  Water by South Staffordshire Plc (2011), and the transfer of Bournemouth
+  Water to South West Water (2016).
+* Filters accept factors, and are checked against the whole table. A value that
+  exists but has no rows with the other filters now gives an empty table and a
+  message, where some gave an error saying the value was unknown:
+  `ofwat_companies("BRL")` was one.
+
 # ofwat 0.1.0
 
 * Initial release.

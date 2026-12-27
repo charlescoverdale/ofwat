@@ -21,5 +21,7 @@ test_that("sources carry a URL, retrieval date, licence and checksum", {
 test_that("dataset filter works", {
   expect_true(all(grepl("wacc", ofwat_sources("wacc")$datasets)))
   expect_equal(nrow(ofwat_sources("cost_panel")), 4)
+  expect_equal(ofwat_sources("WACC"), ofwat_sources("wacc"))
   expect_error(ofwat_sources("nope"), "dataset")
+  expect_error(ofwat_sources(NA), "dataset")
 })

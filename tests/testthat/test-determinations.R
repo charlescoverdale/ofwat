@@ -79,6 +79,31 @@ test_that("filters are case-insensitive and reject unknown values", {
                nrow(ofwat_determinations(review = "PR24")))
   expect_error(ofwat_determinations(review = "PR99"), "Unknown")
   expect_error(ofwat_determinations(company = 1), "character")
+  # Thames did not appeal at PR19, so the table has nothing for it.
+  expect_message(d <- ofwat_determinations("PR19", company = "TMS"), "redetermination")
+  expect_equal(nrow(d), 0)
+})
+
+test_that("retail totex covers all retail and Bristol is apart from South West", {
+  d <- ofwat_determinations("PR24", decided_by = "Ofwat")
+  tx <- d[d$metric == "totex" & d$stage == "final_determination", ]
+  expect_setequal(unique(tx$price_control),
+                  c("wholesale_water", "wastewater_network_plus", "bioresources",
+                    "retail", "appointee"))
+  expect_true(all(grepl("Excludes Bristol Water", tx$notes[tx$company == "SWB"])))
+  expect_equal(sum(grepl("Excludes Bristol Water", d$notes)), sum(tx$company == "SWB") +
+                 sum(d$company == "SWB" & d$metric %in% c("totex_base", "totex_enhancement")))
+  # The controls add up to the appointee total.
+  parts <- tx[tx$price_control != "appointee", ]
+  all <- tx[tx$price_control == "appointee", ]
+  expect_equal(as.vector(tapply(parts$value, parts$company, sum)[all$company]), all$value)
+})
+
+test_that("the CMA's PR24 increase splits as its report says", {
+  # CMA PR24 final determinations, Volume 5, Tables 10.2 to 14.2: GBP 897m of
+  # the higher enhancement is potential further funding.
+  g <- ofwat_determinations("PR24", metric = "totex_enhancement_gated")
+  expect_equal(sum(g$value), 897)
 })
 
 test_that("Ofwat's PR24 figures cover all 17 companies and add up", {

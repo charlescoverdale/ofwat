@@ -40,6 +40,16 @@ test_that("wholesale WACC equals appointee WACC plus the retail adjustment", {
   }
 })
 
+test_that("another company's name leads to the rows without one", {
+  expect_message(w <- ofwat_wacc("PR24", company = "ANH"), "company = NA")
+  expect_equal(nrow(w), 0)
+  expect_equal(unique(ofwat_wacc(company = "brl")$company), "BRL")
+  expect_error(ofwat_wacc(company = "XXX"), "Unknown")
+  expect_error(ofwat_wacc(component = "wacc"), "wacc_appointee")
+  # PR09 has no value that applies beyond Bristol Water.
+  expect_true(all(ofwat_wacc("PR09")$company == "BRL"))
+})
+
 test_that("components are unique within a decision", {
   w <- ofwat_wacc()
   key <- paste(w$review, w$decided_by, w$company, w$component, w$basis)

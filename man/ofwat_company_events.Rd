@@ -20,7 +20,8 @@ A data frame with one row per event and columns:
 \item{event}{Type of event.}
 \item{code}{Codes in \code{\link[=ofwat_companies]{ofwat_companies()}} of the companies concerned,
 separated by \code{"; "}.}
-\item{companies}{Companies involved, by their names at the time.}
+\item{companies}{Companies involved, by their names at the time; for
+a rename, the old name and then the new one.}
 \item{description}{What happened.}
 \item{source_url}{Document the date is taken from.}
 \item{retrieved}{Date the source was checked.}
@@ -29,13 +30,16 @@ separated by \code{"; "}.}
 \description{
 Returns the dated history behind the current set of appointees: licence
 mergers (one appointee taking over another's area), licence variations,
-renames of an appointed company, and acquisitions of an appointee's
-group by the owner of another water company. It explains why older data
-use codes or names that no longer appear in \code{\link[=ofwat_companies]{ofwat_companies()}}.
+renames of an appointed company (including a change between PLC and
+Limited), and acquisitions of an appointee's group by the owner of
+another water company. It explains why older data use codes or names that
+no longer appear in \code{\link[=ofwat_companies]{ofwat_companies()}}.
 }
 \details{
-Coverage starts in 2000. Changes of financial ownership are not listed
-here; the current owner of each company is in \code{\link[=ofwat_companies]{ofwat_companies()}}.
+Coverage starts in 2000. Sales of a company to an owner with no other
+water company here are not listed; the owner of each company is in
+\code{\link[=ofwat_companies]{ofwat_companies()}}. An event is filed under today's code: Cambridge
+Water's are under South Staffordshire Water (\code{"SSC"}), for example.
 Each row gives the URL of the document the date comes from (legislation,
 Companies House, the CMA or the company), and \code{description} says when
 the date is a stand-in, for example the date an order came into force.

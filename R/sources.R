@@ -35,9 +35,7 @@ ofwat_sources <- function(dataset = NULL) {
   if (!is.null(dataset)) {
     valid <- c("determinations", "wacc", "companies", "cost_panel", "benchmark",
                "efficiency")
-    if (!is.character(dataset) || !all(dataset %in% valid)) {
-      cli::cli_abort("{.arg dataset} must be one or more of {.val {valid}}.")
-    }
+    dataset <- tolower(.ofwat_check(dataset, valid, "dataset"))
     used <- strsplit(x$datasets, ";\\s*")
     x <- x[vapply(used, function(u) any(dataset %in% u), logical(1)), , drop = FALSE]
   }

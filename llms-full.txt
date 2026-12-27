@@ -1,0 +1,376 @@
+# ofwat: full API reference
+
+> Curated, sourced data on the economic regulation of the water and sewerage companies of England and Wales by the Water Services Regulation Authority ('Ofwat').
+
+- Version: 0.1.0.9000
+- Install: `remotes::install_github("charlescoverdale/ofwat")`
+- GitHub: https://github.com/charlescoverdale/ofwat
+- Reference site: https://charlescoverdale.github.io/ofwat/
+
+This file is a self-contained reference for LLM agents: every exported
+function with its signature, arguments, return value, and example.
+
+---
+
+## `ofwat_benchmark()`
+
+**PR24 base cost model coefficients**
+
+Returns the coefficients of the 43 econometric models Ofwat used to set base cost allowances in its PR24 final determinations, with the weight each model carries within its cost group.
+
+**Usage**
+
+```r
+ofwat_benchmark(area = NULL, model = NULL)
+```
+
+**Arguments**
+
+- `area`: Model area: one or more of `"water"`, `"wastewater"`, `"bioresources"` and `"retail"`. `NULL` (default) for all.
+- `model`: Model name, for example `"WRP1"`.
+
+**Returns**
+
+A data frame with one row per model and variable, and columns:
+
+- `area`: Model area.
+- `cost_group`: Group of models with the same dependent variable, for example `"WRP"` (water resources plus).
+- `cost_group_name`: The cost group in words.
+- `group_weight`: Weight of the cost group in the modelled cost of its area.
+- `model`: Model name, for example `"WRP1"`.
+- `weight`: Weight of the model within its cost group.
+- `dependent`: Dependent variable (its log is modelled): a variable in `ofwat_cost_panel()` or, for retail, how to make it from two.
+- `variable`: Explanatory variable, or `"(Intercept)"`.
+- `description`: The variable as Ofwat describes it.
+- `coefficient`: Estimated coefficient.
+- `sample`: Estimation sample years.
+- `source_id`: Workbook identifier; see `ofwat_sources()`.
+- `location`: Sheet and column in the workbook.
+
+**Example**
+
+```r
+# The wholesale water models and their weights
+b <- ofwat_benchmark("water")
+unique(b[, c("model", "cost_group_name", "weight")])
+
+# The weight of each cost group in its area
+unique(ofwat_benchmark()[, c("area", "cost_group", "group_weight")])
+
+# One model
+ofwat_benchmark(model = "WRP1")[, c("variable", "coefficient")]
+```
+
+---
+
+## `ofwat_companies()`
+
+**Regulated water companies of England and Wales**
+
+Returns the 16 regional water and sewerage companies (WaSCs) and water only companies (WoCs) appointed (licensed) under the Water Industry Act 1991, with the three-letter codes Ofwat uses in its data. Bristol Water, which merged into South West Water in 2023 but appears in the determinations as a company of its own, is kept as a former company with the code of its `successor`.
+
+**Usage**
+
+```r
+ofwat_companies(code = NULL, type = NULL, active = TRUE)
+```
+
+**Arguments**
+
+- `code`: Optional. Ofwat company codes to keep, for example `c("ANH", "TMS")`.
+- `type`: Optional. `"WaSC"` or `"WoC"`.
+- `active`: If `TRUE` (default), only companies that held an appointment when the register was last checked (December 2026). `FALSE` returns Bristol Water too.
+
+**Returns**
+
+A data frame with one row per company and columns:
+
+- `code`: Ofwat company code.
+- `name`: Short name.
+- `legal_name`: Name of the appointed company.
+- `type`: `"WaSC"` or `"WoC"`.
+- `active`: Whether the company held an appointment when the register was last checked.
+- `successor`: For a former company, the code of the appointee its area moved to.
+- `company_number`: Companies House number of the appointed company.
+- `trading_names`: Other names used, for example Essex and Suffolk Water within Northumbrian Water.
+- `region`: Area served.
+- `owner`: Ultimate owner, from the document in `owner_url`.
+- `owner_as_of`: Date of the document the owner is taken from.
+- `source_id`: Source of the code and legal name; see `ofwat_sources()`.
+- `company_url`: Companies House record.
+- `owner_url`: Source of the owner.
+- `notes`: Sources of the area and owner, former names and caveats.
+
+**Example**
+
+```r
+ofwat_companies()[, c("code", "name", "type")]
+
+# Bristol Water and the company its area moved to
+ofwat_companies("BRL", active = FALSE)[, c("code", "name", "successor")]
+```
+
+---
+
+## `ofwat_company_events()`
+
+**Mergers, renames and acquisitions among the water companies**
+
+Returns the dated history behind the current set of appointees: licence mergers (one appointee taking over another's area), licence variations, renames of an appointed company (including a change between PLC and Limited), and acquisitions of an appointee's group by the owner of another water company. It explains why older data use codes or names that no longer appear in `ofwat_companies()`.
+
+**Usage**
+
+```r
+ofwat_company_events(code = NULL, event = NULL)
+```
+
+**Arguments**
+
+- `code`: Optional. Ofwat company codes. Keeps every event that concerns any of them.
+- `event`: Optional. One or more of `"licence merger"`, `"licence variation"`, `"rename"` and `"acquisition"`.
+
+**Returns**
+
+A data frame with one row per event and columns:
+
+- `date`: Date of the event, `"YYYY-MM-DD"`.
+- `event`: Type of event.
+- `code`: Codes in `ofwat_companies()` of the companies concerned, separated by `"; "`.
+- `companies`: Companies involved, by their names at the time; for a rename, the old name and then the new one.
+- `description`: What happened.
+- `source_url`: Document the date is taken from.
+- `retrieved`: Date the source was checked.
+
+**Example**
+
+```r
+ev <- ofwat_company_events()
+ev[, c("date", "event", "code", "companies")]
+
+# How Affinity Water was put together
+ofwat_company_events("AFW")[, c("date", "event", "description")]
+```
+
+---
+
+## `ofwat_cost_panel()`
+
+**PR24 base cost modelling panel**
+
+Returns the company-year panel behind Ofwat's PR24 final determination base cost models: modelled base costs and the cost drivers, for wholesale water, wastewater network plus, bioresources and residential retail. Together with `ofwat_benchmark()` it is enough to re-estimate Ofwat's econometric models.
+
+**Usage**
+
+```r
+ofwat_cost_panel(area = NULL, company = NULL, variable = NULL, period = NULL)
+```
+
+**Arguments**
+
+- `area`: Model area: one or more of `"water"`, `"wastewater"`, `"bioresources"` and `"retail"`. `NULL` (default) for all.
+- `company`: Company code, for example `"ANH"`.
+- `variable`: Variable name, for example `"realbotexww_plus"`. See the `variable` column for names.
+- `period`: `"actual"` or `"forecast"`.
+
+**Returns**
+
+A data frame with one row per company, year and variable, and columns:
+
+- `area`: Model area.
+- `company`: Company code (see Details).
+- `year`: Financial year, for example `"2023-24"`.
+- `variable`: Variable name, following Ofwat's model labels. The prefix `ln` marks a log and the suffix `2` a squared log.
+- `role`: `"cost"` (a modelled base cost), `"driver"` (as it enters the models) or `"level"` (a logged driver in levels).
+- `description`: What the variable measures.
+- `value`: The value.
+- `unit`: Unit as the workbook gives it; `"log"` for logged drivers; `"nr"` covers counts and ratios.
+- `period`: `"actual"` or `"forecast"` (Ofwat's forecast).
+- `source_id`: Workbook identifier; see `ofwat_sources()`.
+
+**Example**
+
+```r
+# Wholesale water base costs, 2023-24
+p <- ofwat_cost_panel("water", variable = "realbotexww_plus")
+p[p$year == "2023-24", c("company", "value", "unit")]
+
+# The variables in the retail models
+r <- ofwat_cost_panel("retail", company = "ANH")
+unique(r[, c("variable", "role", "description")])
+```
+
+---
+
+## `ofwat_determinations()`
+
+**Headline values from price determinations**
+
+Returns headline values from water price reviews in England and Wales: totex allowances, allowed revenue, average bills, capital expenditure and price limits (K), by company and decision. Rows cover Ofwat's final determinations and the redeterminations made on appeal by the Competition and Markets Authority (CMA) and, before 2014, the Competition Commission.
+
+**Usage**
+
+```r
+ofwat_determinations(
+  review = NULL,
+  company = NULL,
+  metric = NULL,
+  decided_by = NULL
+)
+```
+
+**Arguments**
+
+- `review`: Price review, for example `"PR24"`. `NULL` (default) for all.
+- `company`: Ofwat company code, for example `"ANH"`. See `ofwat_companies()`.
+- `metric`: Metric name. One or more of `"totex"`, `"totex_base"`, `"totex_base_modelled"`, `"totex_base_unmodelled"`, `"totex_enhancement"`, `"totex_enhancement_gated"`, `"totex_menu"`, `"totex_other"`, `"allowed_revenue"`, `"average_bill"`, `"capex_net"` and `"k_factor"`.
+- `decided_by`: Body that made the decision: `"Ofwat"`, `"CMA"` or `"Competition Commission"`.
+
+**Returns**
+
+A data frame with one row per value and columns:
+
+- `review`: Price review (`"PR09"` to `"PR24"`).
+- `regulator`: Regulator whose price control it is (`"Ofwat"`).
+- `decided_by`: Body that made the decision.
+- `stage`: `"final_determination"`, `"final_determination_updated"` (Ofwat's determination after later adjustments, as reported by the CMA) or `"redetermination"`.
+- `company`: Ofwat company code.
+- `price_control`: `"appointee"`, `"wholesale"`, a wholesale control (`"water_resources"`, `"water_network_plus"`, `"wastewater_network_plus"`, `"bioresources"`, `"additional_control_1"`, `"additional_control_2"`), a retail control (`"residential_retail"`, `"business_retail"`) or, for PR24 totex, `"wholesale_water"` (water resources and water network plus together) and `"retail"` (residential and non-household together).
+- `metric`: What the value measures.
+- `period`: Price control period (for example `"2025-30"`) or, for annual values, the charging year (for example `"2011-12"`).
+- `value`: The value.
+- `unit`: `"GBP m"`, `"GBP"` or `"rate"` (a fraction: 0.039 is 3.9 percent).
+- `price_base`: Price base as published.
+- `source_id`: Document identifier; see `ofwat_sources()`.
+- `location`: Table, row, column and PDF page in the document.
+- `notes`: Coverage and caveats.
+
+**Example**
+
+```r
+# CMA and Ofwat allowed revenue for the five PR24 disputing companies
+rev <- ofwat_determinations("PR24", metric = "allowed_revenue")
+rev <- rev[rev$price_control == "appointee" &
+             rev$company %in% c("ANH", "NES", "SEW", "SRN", "WSX"), ]
+rev[, c("company", "decided_by", "stage", "value")]
+
+# Ofwat's PR24 totex for every company
+tx <- ofwat_determinations("PR24", metric = "totex", decided_by = "Ofwat")
+tx[tx$price_control == "appointee" & tx$stage == "final_determination",
+   c("company", "value")]
+
+# Bristol Water across three redeterminations
+ofwat_determinations(company = "BRL", metric = "totex")
+```
+
+---
+
+## `ofwat_efficiency()`
+
+**PR24 efficiency scores and catch-up benchmarks**
+
+Returns each company's efficiency score from Ofwat's PR24 final determination base cost models, and the catch-up efficiency benchmark Ofwat set from them.
+
+**Usage**
+
+```r
+ofwat_efficiency(area = NULL, company = NULL, catch_up = FALSE)
+```
+
+**Arguments**
+
+- `area`: Model area: one or more of `"water"`, `"wastewater"`, `"bioresources"` and `"retail"`. `NULL` (default) for all.
+- `company`: Company code, for example `"ANH"`.
+- `catch_up`: If `TRUE`, only the triangulated scores that the catch-up challenge is set from. Default `FALSE`.
+
+**Returns**
+
+A data frame with one row per area, level and company, and columns:
+
+- `area`: Model area.
+- `level`: Cost group or triangulated level, for example `"WRP"` or `"wholesale_water"`.
+- `level_name`: The level in words.
+- `company`: Company code.
+- `period`: Years the score covers.
+- `efficiency_score`: Actual over modelled base costs in those years.
+- `catch_up`: `TRUE` for the level the catch-up challenge is set at.
+- `location`: Sheet, rows and column in the workbook.
+- `benchmark`: Catch-up efficiency benchmark (upper quartile), on `catch_up` rows; `NA` otherwise.
+- `source_id`: Workbook identifier; see `ofwat_sources()`.
+
+**Example**
+
+```r
+# Triangulated wholesale water scores against the benchmark
+e <- ofwat_efficiency("water", catch_up = TRUE)
+e[order(e$efficiency_score), c("company", "efficiency_score", "benchmark")]
+```
+
+---
+
+## `ofwat_sources()`
+
+**Provenance of the bundled data**
+
+Returns one row per source document used by the package: publisher, title, publication date, download URL, file name, retrieval date, licence and SHA-256 checksum of the file the values were taken from. Each data row in `ofwat_determinations()`, `ofwat_wacc()`, `ofwat_companies()`, `ofwat_cost_panel()`, `ofwat_benchmark()` and `ofwat_efficiency()` carries a `source_id` that matches this table; determinations, allowed returns, coefficients and efficiency scores also carry a `location` naming the table, row, column and page, or the sheet and column of a workbook. Company facts and events carry their own source URLs.
+
+**Usage**
+
+```r
+ofwat_sources(dataset = NULL)
+```
+
+**Arguments**
+
+- `dataset`: Optional. Limit to the documents used by one or more datasets: `"determinations"`, `"wacc"`, `"companies"`, `"cost_panel"`, `"benchmark"` or `"efficiency"`.
+
+**Returns**
+
+A data frame with columns `source_id`, `publisher`, `title`, `published`, `url`, `page_url`, `file`, `retrieved`, `licence`, `sha256`, `datasets` and `notes`.
+
+**Example**
+
+```r
+src <- ofwat_sources()
+src[, c("source_id", "publisher", "published", "licence")]
+
+ofwat_sources("wacc")$title
+```
+
+---
+
+## `ofwat_wacc()`
+
+**Allowed return on capital and its components**
+
+Returns the allowed return on capital (the weighted average cost of capital, WACC) set at each price review, with its components: risk-free rate, total market return, equity risk premium, betas, costs of debt and equity, notional gearing, and the appointee and wholesale WACC.
+
+**Usage**
+
+```r
+ofwat_wacc(review = NULL, component = NULL, decided_by = NULL, company = NULL)
+```
+
+**Arguments**
+
+- `review`: Price review, for example `"PR19"`. `NULL` (default) for all.
+- `component`: Component name, for example `"wacc_appointee"`, `"cost_of_equity"`, `"cost_of_debt"`, `"rfr"`, `"tmr"`, `"erp"`, `"asset_beta"`, `"equity_beta"` or `"notional_gearing"`.
+- `decided_by`: `"Ofwat"`, `"CMA"` or `"Competition Commission"`.
+- `company`: Ofwat company code. Keeps only the rows set for that company alone, so `NULL` (default) is the usual choice.
+
+**Returns**
+
+A data frame with columns `review`, `regulator`, `decided_by`, `company`, `component`, `value`, `basis`, `source_id`, `location` and `notes`.
+
+**Example**
+
+```r
+# Appointee WACC by review and decision-maker
+w <- ofwat_wacc(component = "wacc_appointee")
+w[, c("review", "decided_by", "company", "value", "basis")]
+
+# The CMA's PR24 allowed return, component by component
+ofwat_wacc("PR24", decided_by = "CMA")[, c("component", "value")]
+```
+
+---
+

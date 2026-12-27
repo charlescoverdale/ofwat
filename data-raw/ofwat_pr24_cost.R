@@ -9,14 +9,15 @@
 #   PR24-FD-CA12  residential retail
 # Each holds the modelled base costs ('Costs'), the cost drivers as they
 # enter the models and in levels ('Cost drivers'), the coefficients of every
-# model ('Model coeffs'), the model weights ('Controls') and the efficiency
-# scores ('Efficiency').
+# model ('Model coeffs'), the model and triangulation weights and the years
+# the scores cover ('Controls') and the efficiency scores ('Efficiency').
 #
 # Checks: every model is re-estimated from the parsed panel by random
 # effects (the Swamy-Arora estimator Ofwat uses) and must reproduce the
 # published coefficients; the coefficients must match the rounded values in
-# the base cost modelling appendix; the catch-up benchmark must be the upper
-# quartile of the triangulated efficiency scores.
+# the base cost modelling appendix; the efficiency scores must follow from
+# the panel, the coefficients, the weights and the years; the catch-up
+# benchmark must be the upper quartile of the triangulated scores.
 #
 # Needs readxl (not a package dependency).
 
@@ -295,20 +296,56 @@ parse_cost_weights <- function(path, models) {
   w
 }
 
+# Weight of each cost group in the triangulated cost of its area, from the
+# 'Controls' sheet: the bottom-up groups add up to one estimate of the area's
+# cost and the top-down group is another. Bioresources has a single group.
+pr24_top_down <- c("WW", "WWNP", "RTC")
+parse_group_weights <- function(path, groups) {
+  if (identical(groups, "BR")) return(c(BR = 1))
+  ct <- read_sheet(path, "Controls")
+  one <- function(label) {
+    hit <- which(ct == label, arr.ind = TRUE)
+    stopifnot(nrow(hit) == 1)
+    as.numeric(ct[hit[1], hit[2] + 1])
+  }
+  bottom <- one("Bottom up"); top <- one("Top down")
+  stopifnot(abs(bottom + top - 1) < 1e-9, sum(groups %in% pr24_top_down) == 1)
+  stats::setNames(ifelse(groups %in% pr24_top_down, top, bottom), groups)
+}
+
+# Years the efficiency scores cover, from the 'Controls' sheet: five years
+# for three of the areas, but the whole panel for bioresources.
+parse_eff_years <- function(path) {
+  ct <- read_sheet(path, "Controls")
+  one <- function(pattern) {
+    i <- which(apply(ct, 1, function(r) any(grepl(pattern, r))))
+    stopifnot(length(i) == 1)
+    y <- grep("^20[0-9]{2}-[0-9]{2}$", ct[i, ], value = TRUE)
+    stopifnot(length(y) == 1)
+    unname(y)
+  }
+  c(one("^Efficiency challenge start period$"), one("^Efficiency challenge end period$"))
+}
+
 # Random effects (Swamy-Arora, harmonic mean group size for unbalanced
-# panels): the estimator of Stata's xtreg, re, which Ofwat uses.
+# panels): the estimator of Stata's xtreg, re, which Ofwat uses. As in Stata,
+# degrees of freedom come from the rank of each regression, not from its
+# number of columns. It matters for the retail models with two Covid-19
+# dummies: each marks one year, so a company's averages of the two are equal
+# and they are collinear in the between regression.
 re_swamy_arora <- function(y, X, g) {
   X <- cbind(`(Intercept)` = 1, X)
-  k <- ncol(X) - 1L; N <- length(y); n <- length(unique(g))
+  N <- length(y); n <- length(unique(g))
   gm <- function(v) stats::ave(v, g)
   yw <- y - gm(y)
   Xw <- apply(X[, -1, drop = FALSE], 2, function(v) v - gm(v))
-  se2 <- sum(stats::lm.fit(Xw, yw)$residuals^2) / (N - n - k)
+  within <- stats::lm.fit(Xw, yw)
+  se2 <- sum(within$residuals^2) / (N - n - within$rank)
   first <- !duplicated(g)
-  eb <- stats::lm.fit(apply(X, 2, gm)[first, , drop = FALSE], gm(y)[first])$residuals
+  between <- stats::lm.fit(apply(X, 2, gm)[first, , drop = FALSE], gm(y)[first])
   Ti <- as.vector(table(g)[as.character(g)])
   Tbar <- n / sum(1 / as.vector(table(g)))
-  su2 <- max(sum(eb^2) / (n - k - 1) - se2 / Tbar, 0)
+  su2 <- max(sum(between$residuals^2) / (n - between$rank) - se2 / Tbar, 0)
   theta <- 1 - sqrt(se2 / (Ti * su2 + se2))
   stats::lm.fit(X - theta * apply(X, 2, gm), y - theta * gm(y))$coefficients
 }
@@ -340,20 +377,13 @@ pr24_cost_wide <- function(costs, drivers) {
                  direction = "wide", sep = "__")
 }
 
-# Re-estimate every model from the parsed panel. Returns, per model, the
-# largest difference from the published coefficients, relative to the size
-# of each coefficient (Ofwat prints about seven significant figures, and
-# the models with squared density terms are sensitive to the last of them).
-#
-# The six retail models that include the average bill (lnrev_hh) come out
-# close to, but not exactly at, the published values: the bill series in
-# the workbook appears to differ slightly from the one the coefficients
-# were estimated on. The two other-cost models, which do not use the bill,
-# reproduce exactly. Every other model must reproduce to 1e-4.
+# Re-estimate every model from the parsed panel. Every coefficient must come
+# out within 1e-4 of the published one, relative to its size (Ofwat prints
+# about seven significant figures, and the models with squared density terms
+# are sensitive to the last of them).
 check_cost_models <- function(area, models, costs, drivers) {
   w <- pr24_cost_wide(costs, drivers)
   names(w) <- sub("^value__", "", names(w))
-  out <- c()
   for (m in unique(models$model)) {
     cf <- models[models$model == m, ]
     group <- sub("[0-9]+$", "", m)
@@ -366,14 +396,12 @@ check_cost_models <- function(area, models, costs, drivers) {
     pub <- stats::setNames(cf$coefficient, cf$variable)[names(est)]
     rel <- max(abs(est - pub) / pmax(1, abs(pub)))
     if (Sys.getenv("OFWAT_VERBOSE") == "1") message(area, " ", m, ": ", signif(rel, 3))
-    tol <- if (area == "retail" && "lnrev_hh" %in% vars) 0.05 else 1e-4
-    if (rel > tol) {
+    if (rel > 1e-4) {
       stop(area, " model ", m, " does not reproduce: max relative difference ",
            signif(rel, 3))
     }
-    out[m] <- rel
   }
-  out
+  invisible(TRUE)
 }
 
 # Coefficients must match the base cost modelling appendix to the three
@@ -397,7 +425,7 @@ check_cost_appendix <- function(models) {
 }
 
 # Efficiency scores: the unsorted block under "Table 1" of the 'Efficiency'
-# sheet (5-year actual over modelled costs, 2019-20 to 2023-24), and the
+# sheet (actual over modelled costs, over the years in 'Controls'), and the
 # catch-up benchmark from the summary at the top of the sheet.
 pr24_eff_levels <- list(
   water = data.frame(
@@ -423,7 +451,7 @@ pr24_eff_levels <- list(
   ),
   bioresources = data.frame(
     code = "^BR$", occurrence = 1, level = "bioresources",
-    level_name = "Bioresources unit cost models, triangulated",
+    level_name = "Bioresources (unit cost models)",
     catch_up = TRUE
   ),
   retail = data.frame(
@@ -442,7 +470,7 @@ pr24_eff_levels <- list(
 parse_efficiency <- function(area, path, source_id) {
   ef <- read_sheet(path, "Efficiency")
   # Company rows of the unsorted score block: the second run of company
-  # codes (the first is the 5-year cost block).
+  # codes (the first is the block of costs over the period).
   is_co <- grepl("^[A-Z]{3}$", ef[, 1]) | grepl("^[A-Z]{3}$", ef[, 2])
   co_col <- if (sum(grepl("^[A-Z]{3}$", ef[, 1])) > sum(grepl("^[A-Z]{3}$", ef[, 2]))) 1 else 2
   runs <- rle(is_co)
@@ -460,13 +488,15 @@ parse_efficiency <- function(area, path, source_id) {
   while (j <= ncol(ef) && nzchar(ef[code_row, j])) { cols <- c(cols, j); j <- j + 1 }
   if (area == "bioresources") cols <- which(ef[code_row, ] == "BR")[1]
   lv <- pr24_eff_levels[[area]]
+  period <- paste(parse_eff_years(path), collapse = " to ")
   out <- lapply(seq_len(nrow(lv)), function(i) {
     hits <- cols[grepl(lv$code[i], ef[code_row, cols])]
     j <- hits[lv$occurrence[i]]
     if (is.na(j)) stop(area, ": efficiency column ", lv$code[i], " not found")
     data.frame(
       area = area, level = lv$level[i], level_name = lv$level_name[i],
-      company = ef[rows, co_col], efficiency_score = as.numeric(ef[rows, j]),
+      company = ef[rows, co_col], period = period,
+      efficiency_score = as.numeric(ef[rows, j]),
       catch_up = lv$catch_up[i],
       location = sprintf("Sheet 'Efficiency', unsorted efficiency table (rows %d to %d), column %s ('%s')",
                          min(rows), max(rows), LETTERS[j], ef[code_row, j])
@@ -488,24 +518,66 @@ parse_efficiency <- function(area, path, source_id) {
   out
 }
 
+# The scores must follow from the tables in the package: predicted costs are
+# exp(prediction), averaged over a group's models with `weight`, multiplied by
+# households in the retail models, added up over groups with `group_weight`,
+# and set against actual costs summed over the years in `period`.
+# Bioresources compares unit costs, so it adds up GBP 000 per tonne.
+check_efficiency <- function(area, costs, drivers, models, eff) {
+  w <- pr24_cost_wide(costs, drivers); names(w) <- sub("^value__", "", names(w))
+  w$company <- cost_company(w$company)
+  group_cost <- function(g) {
+    b <- models[models$cost_group == g, ]
+    one <- function(m) {
+      cf <- b[b$model == m, ]
+      x <- lapply(cf$variable, function(v) if (v == "(Intercept)") 1 else w[[v]])
+      cf$weight[1] * exp(Reduce(`+`, Map(`*`, cf$coefficient, x)))
+    }
+    pred <- Reduce(`+`, lapply(unique(b$model), one))
+    if (area == "retail") pred * w$hh_t / 1000 else pred
+  }
+  groups <- unique(models$cost_group)
+  gw <- models$group_weight[match(groups, models$cost_group)]
+  pred <- stats::setNames(lapply(groups, group_cost), groups)
+  act <- stats::setNames(lapply(groups, function(g) w[[pr24_cost_dependent(g)]]), groups)
+  top <- intersect(groups, c(pr24_top_down, "BR"))
+  bottom <- setdiff(groups, top)
+  years <- strsplit(eff$period[1], " to ", fixed = TRUE)[[1]]
+  keep <- w$year >= years[1] & w$year <= years[2]
+  for (l in unique(eff$level)) {
+    e <- eff[eff$level == l, ]
+    if (l %in% groups) {
+      a <- act[[l]]; p <- pred[[l]]
+    } else {
+      a <- act[[top]]
+      p <- if (e$catch_up[1]) Reduce(`+`, Map(`*`, gw, pred)) else Reduce(`+`, pred[bottom])
+    }
+    s <- tapply(a[keep], w$company[keep], sum) / tapply(p[keep], w$company[keep], sum)
+    d <- max(abs(s[e$company] - e$efficiency_score))
+    if (Sys.getenv("OFWAT_VERBOSE") == "1") message(area, " ", l, " scores: ", signif(d, 3))
+    if (is.na(d) || d > 1e-5) stop(area, ": the ", l, " scores do not follow from the tables")
+  }
+  invisible(TRUE)
+}
+
 build_ofwat_pr24_cost <- function() {
   panel <- list(); vars <- list(); models <- list(); eff <- list()
   for (area in names(pr24_cost_workbooks)) {
     sid <- pr24_cost_workbooks[[area]]
     p <- parse_cost_area(area)
     m <- parse_cost_models(area, p$path)
-    fit <- check_cost_models(area, m, p$costs, p$drivers)
-    m$reproduced <- unname(fit[m$model] <= 1e-4)
+    check_cost_models(area, m, p$costs, p$drivers)
     w <- parse_cost_weights(p$path, unique(m$model))
     group <- sub("[0-9]+$", "", m$model)
     m$cost_group <- group
     m$cost_group_name <- unname(pr24_cost_group_name[group])
     m$weight <- unname(w[m$model])
+    m$group_weight <- unname(parse_group_weights(p$path, unique(group))[group])
     m$dependent <- vapply(group, pr24_cost_dependent, character(1))
     if (area == "retail") m$dependent <- paste0(m$dependent, " per household (", m$dependent, " x 1000 / hh_t)")
     m$sample <- if (area == "retail") "2013-14 to 2023-24" else "2011-12 to 2023-24"
     m$source_id <- sid
-    m$location <- sprintf("Sheet 'Model coeffs', column '%s'; weight from sheet 'Controls'", m$model)
+    m$location <- sprintf("Sheet 'Model coeffs', column '%s'; weights from sheet 'Controls'", m$model)
     models[[area]] <- m
 
     cst <- p$costs; drv <- p$drivers
@@ -535,6 +607,8 @@ build_ofwat_pr24_cost <- function() {
     unit <- ifelse(is_sq, "log, squared", ifelse(is_log, "log", sheet_unit(su)))
     desc <- ifelse(is_sq, paste0(desc, " (log, squared)"),
                    ifelse(is_log, paste0(desc, " (log)"), desc))
+    # The level is in thousands of households; the log is of the number.
+    desc[dv == "lnhh_t"] <- "Number of households connected (log)"
     vars[[area]] <- rbind(
       data.frame(area = area, variable = cs$variable, role = "cost",
                  description = cs$description, unit = cost_unit, source_id = sid,
@@ -545,6 +619,7 @@ build_ofwat_pr24_cost <- function() {
                  location = "Sheet 'Cost drivers'")
     )
     eff[[area]] <- parse_efficiency(area, p$path, sid)
+    check_efficiency(area, p$costs, p$drivers, m, eff[[area]])
   }
   panel <- do.call(rbind, panel)
   vars <- do.call(rbind, vars)
@@ -564,9 +639,9 @@ build_ofwat_pr24_cost <- function() {
   list(
     panel = panel[, c("area", "company", "year", "variable", "value", "period")],
     variables = vars,
-    models = models[, c("area", "cost_group", "cost_group_name", "model", "weight",
-                        "dependent", "variable", "description", "coefficient",
-                        "sample", "reproduced", "source_id", "location")],
+    models = models[, c("area", "cost_group", "cost_group_name", "group_weight", "model",
+                        "weight", "dependent", "variable", "description", "coefficient",
+                        "sample", "source_id", "location")],
     efficiency = eff
   )
 }

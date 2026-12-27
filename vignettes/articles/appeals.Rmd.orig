@@ -74,7 +74,8 @@ Competition and Markets Authority (CMA) since. Bristol Water appealed in
 2010 and 2015, four companies in 2020, and five in 2025.
 
 `ofwat` bundles the numbers from those decisions, each traced to a table
-and page. Everything below comes from three function calls.
+and page. Everything below comes from three of its functions, except one
+small table in section 5 copied from the CMA's report.
 
 ```{r data}
 library(ofwat)
@@ -97,7 +98,7 @@ to_cpih <- function(rate, basis, cpih = 0.02, wedge = 0.009) {
 }
 
 ret <- wacc[wacc$component == "wacc_appointee", ]
-# Sector-wide returns, and Bristol Water's where only Bristol appealed.
+# The return without a company code, and Bristol Water's where only Bristol appealed.
 ret <- ret[is.na(ret$company) | ret$review %in% c("PR09", "PR14") & ret$company == "BRL", ]
 ret <- ret[!(ret$review == "PR14" & ret$decided_by == "Ofwat" & !is.na(ret$company)), ]
 ret$cpih_real <- to_cpih(ret$value, ret$basis)
@@ -126,7 +127,7 @@ ggplot(ret, aes(x, cpih_real, group = body, colour = colour)) +
            colour = accent, hjust = 0, family = "Lato", fontface = "bold", size = 3.6) +
   annotate("text", x = 4.12, y = v("PR24", "Appeal body") + 0.0012, label = "CMA",
            colour = warm, hjust = 0, family = "Lato", fontface = "bold", size = 3.6) +
-  annotate("text", x = 1, y = v("PR09", "Appeal body") - 0.0062,
+  annotate("text", x = 1, y = v("PR09", "Appeal body") - 0.0070,
            label = "Competition\nCommission", colour = warm, hjust = 0.5, family = "Lato",
            size = 3.1, lineheight = 0.9) +
   scale_colour_identity() +
@@ -139,8 +140,9 @@ ggplot(ret, aes(x, cpih_real, group = body, colour = colour)) +
     subtitle = wrap(paste0(
       "Appointee allowed return on capital (vanilla WACC), CPIH-real. PR09 and PR14 ",
       "figures were set in RPI-real terms and are converted with the CMA's PR19 ",
-      "assumptions (CPIH 2.0%, RPI-CPI wedge 0.9 points). At PR09 and PR14 only Bristol ",
-      "Water appealed, so those points are Bristol's; PR19 and PR24 are sector-wide.")),
+      "assumptions (CPIH 2.0%, RPI-CPI wedge 0.9 points). The PR09 points and the CMA's ",
+      "at PR14 are for Bristol Water, the only company to appeal; the CMA's at PR19 and ",
+      "PR24 apply to the companies that appealed.")),
     x = NULL, y = NULL,
     caption = paste0("Source: Competition Commission (2010); CMA (2015, 2021, 2026). ",
                      "Data: ofwat::ofwat_wacc().")
@@ -150,8 +152,8 @@ ggplot(ret, aes(x, cpih_real, group = body, colour = colour)) +
 
 Ofwat's return fell from `r pct(v("PR14", "Ofwat"))` at PR14 to
 `r pct(v("PR19", "Ofwat"))` at PR19, then rose to
-`r pct(v("PR24", "Ofwat"))` at PR24. Only once has an appeal body
-set a lower return than Ofwat: in 2010 the Competition Commission set
+`r pct(v("PR24", "Ofwat"))` at PR24. Only once in these four reviews has
+an appeal body set a lower return than Ofwat: in 2010 the Competition Commission set
 Bristol Water's return at `r pct(v("PR09", "Appeal body"))`, below Ofwat's
 `r pct(v("PR09", "Ofwat"))`. Since then the CMA has come out above Ofwat
 each time, by `r sprintf("%.2f", 100 * gap("PR14"))` points for Bristol in 2015,
@@ -225,8 +227,8 @@ The total market return stayed between
 PR24. With the market return held steady, a lower risk-free rate is
 offset by a higher equity risk premium, so the cost of equity moves less
 than the risk-free rate does. The cost of debt has no such offset: it
-moved with bond yields, down to `r pct(p("PR19", "cost_of_debt"))` at PR19
-and back up to `r pct(p("PR24", "cost_of_debt"))` at PR24.
+went down to `r pct(p("PR19", "cost_of_debt"))` at PR19 and back up to
+`r pct(p("PR24", "cost_of_debt"))` at PR24.
 
 The risk-free rate has not always followed the market. In 2010 the
 Competition Commission noted that index-linked gilts yielded about 1%
@@ -369,9 +371,10 @@ Water gained the most. In 2026 the five
 appellants gained GBP `r tot24`m between them, which the CMA put at 17%
 of what they had sought. Anglian and Northumbrian appealed both times.
 Northumbrian's second appeal left it with
-`r sprintf("%.1f", -u("PR24", "NES"))`% less revenue than Ofwat had allowed,
-because the CMA moved three of its schemes into Ofwat's gated processes,
-where funding is released only once costs are firmer.
+`r sprintf("%.1f", -u("PR24", "NES"))`% less revenue than Ofwat had allowed.
+The CMA allowed it GBP 90m less for base costs, and moved its Suffolk
+network scheme (GBP 129m) out of the allowance and into a gated process,
+where Northumbrian can apply to Ofwat for the funding later.
 
 ## 5. Two thirds of the extra enhancement money is conditional
 
@@ -441,18 +444,43 @@ ggplot(long, aes(value, name, fill = what)) +
   theme(panel.grid.major.y = element_blank())
 ```
 
-Most of the rest comes from the CMA's lower frontier shift (an
-efficiency challenge of 0.7% a year against Ofwat's 1.0%), with the CMA's
-own changes to enhancement modelling and individual assessments making
-up the remainder. The CMA's summary puts the confirmed increase in
-enhancement allowances at GBP 289m.
+The other GBP `r sum(enh$increase) - sum(enh$gated)`m is confirmed, and the
+CMA's tables show where it comes from:
+
+```{r confirmed-data}
+# CMA (2026), Volume 5, Tables 10.2 to 14.2, GBP m. Changes to modelling and
+# individual assessments, less schemes taken out ("Total CMA determination
+# changes"), and the deductions for frontier shift, net of real price effects.
+rest <- data.frame(
+  company     = c("ANH", "NES", "SEW", "SRN", "WSX"),
+  assessment  = c(8, -9, 78, -45, 252),
+  shift_ofwat = c(5058 - 4942, 2691 - 2642, 580 - 566, 4654 - 4574, 2146 - 2093),
+  shift_cma   = c(55, 22, 8, 36, 28)
+)
+rest$shift_change <- rest$shift_ofwat - rest$shift_cma
+colSums(rest[, -1])
+```
+
+```{r confirmed-checks, include = FALSE}
+confirmed <- enh$increase - enh$gated
+stopifnot(identical(enh$company, rest$company),
+          all(abs(confirmed - rest$assessment - rest$shift_change) <= 1),
+          sum(confirmed) == sum(rest$assessment) + sum(rest$shift_change))
+```
+
+The larger part, GBP `r sum(rest$assessment)`m, is the CMA's changes to
+Ofwat's modelling and assessment of schemes, of which Wessex accounts for
+GBP `r rest$assessment[rest$company == "WSX"]`m. (The CMA's summary gives
+GBP 289m in all.) The remaining GBP
+`r sum(rest$shift_change)`m is a smaller deduction for frontier shift, the
+yearly efficiency improvement asked of every company, which the CMA set at
+0.7% against Ofwat's 1.0%.
 
 Southern's gated amount, GBP `r enh$gated[enh$company == "SRN"]`m, is
-about the size of its whole increase: without the gated scheme its
-enhancement allowance would be roughly what Ofwat set. Wessex is the
-exception the other way: none of its GBP
-`r enh$increase[enh$company == "WSX"]`m increase depends on a gated
-scheme.
+the size of its whole increase: without its gated schemes its enhancement
+allowance would be what Ofwat set. Wessex is the exception the other way:
+none of its GBP `r enh$increase[enh$company == "WSX"]`m increase depends
+on a gated scheme.
 
 ## Sources
 
@@ -476,7 +504,8 @@ paragraphs 34 and 35; and National Audit Office (2025), paragraph 3.11.
   <https://www.gov.uk/cma-cases/water-pr24-price-redeterminations>
 - Economic Consulting Associates (2017). *Recommendations for the
   weighted average cost of capital 2020-2025*, for the Consumer Council
-  for Water. Allowed returns from 2004 to 2015 on one basis.
+  for Water. Allowed returns in energy and water, 2004 to 2017, as vanilla
+  WACCs.
   <https://www.ccw.org.uk/app/uploads/2017/12/Recommendations-for-the-Weighted-Average-Cost-of-Capital-2020-2025.pdf>
 - Helm, D. (2020). Thirty years after water privatization: is the English
   model the envy of the world? *Oxford Review of Economic Policy* 36(1),
@@ -487,7 +516,8 @@ paragraphs 34 and 35; and National Audit Office (2025), paragraph 3.11.
   the water sector*. HC 853.
   <https://www.nao.org.uk/wp-content/uploads/2025/04/regulating-for-investment-and-outcomes-in-the-water-sector.pdf>
 - UK Regulators Network (2025). *Cost of capital: annual update report*.
-  Allowed returns across UK regulators on a common basis.
+  Allowed returns across UK regulators, in separate tables for CPIH-real
+  and RPI-real decisions.
   <https://ukrn.org.uk/app/uploads/2025/12/UKRN-Annual-Cost-of-Capital-Report-2025-edition-final-Dec-2025.pdf>
 
 The full source of this article, including the chart code, is in the

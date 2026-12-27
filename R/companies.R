@@ -1,11 +1,17 @@
 #' Regulated water companies of England and Wales
 #'
-#' Returns the register of companies holding an appointment (licence) from
-#' Ofwat as water and sewerage companies (WaSCs) or water only companies
-#' (WoCs), with the three-letter codes Ofwat uses in its data. Former
-#' companies that merged into another appointee are kept with
-#' `active = FALSE` and the code of their `successor`, so that historical
-#' rows in [ofwat_determinations()] can be matched.
+#' Returns the 16 regional water and sewerage companies (WaSCs) and water
+#' only companies (WoCs) appointed (licensed) under the Water Industry Act
+#' 1991, with the three-letter codes Ofwat uses in its data. Bristol Water,
+#' which merged into South West Water in 2023 but appears in the
+#' determinations as a company of its own, is kept as a former company with
+#' the code of its `successor`.
+#'
+#' The register covers the companies that have price reviews of the kind in
+#' [ofwat_determinations()]. It leaves out the smaller providers appointed
+#' through "new appointments and variations" (NAVs), and the companies that
+#' had merged into another before the PR24 cost models or the
+#' redeterminations covered here: [ofwat_company_events()] has those.
 #'
 #' Codes and legal names follow the company acronyms in Ofwat's PR24
 #' glossary, as listed by the CMA (`source_id`), and each company's type
@@ -19,8 +25,9 @@
 #' @param code Optional. Ofwat company codes to keep, for example
 #'   `c("ANH", "TMS")`.
 #' @param type Optional. `"WaSC"` or `"WoC"`.
-#' @param active If `TRUE` (default), only companies holding an appointment
-#'   today. `FALSE` returns former companies too.
+#' @param active If `TRUE` (default), only companies that held an
+#'   appointment when the register was last checked (December 2026). `FALSE`
+#'   returns Bristol Water too.
 #'
 #' @return A data frame with one row per company and columns:
 #' \describe{
@@ -28,7 +35,8 @@
 #'   \item{name}{Short name.}
 #'   \item{legal_name}{Name of the appointed company.}
 #'   \item{type}{`"WaSC"` or `"WoC"`.}
-#'   \item{active}{Whether the company holds an appointment today.}
+#'   \item{active}{Whether the company held an appointment when the
+#'     register was last checked.}
 #'   \item{successor}{For a former company, the code of the appointee its
 #'     area moved to.}
 #'   \item{company_number}{Companies House number of the appointed company.}
@@ -50,16 +58,16 @@
 #' @examples
 #' ofwat_companies()[, c("code", "name", "type")]
 #'
-#' # Former companies and where their areas went
-#' co <- ofwat_companies(active = FALSE)
-#' co[!co$active, c("code", "name", "successor", "notes")]
+#' # Bristol Water and the company its area moved to
+#' ofwat_companies("BRL", active = FALSE)[, c("code", "name", "successor")]
 ofwat_companies <- function(code = NULL, type = NULL, active = TRUE) {
-  if (!is.logical(active) || length(active) != 1L || is.na(active)) {
-    cli::cli_abort("{.arg active} must be {.code TRUE} or {.code FALSE}.")
-  }
+  .ofwat_flag(active, "active")
   x <- .ofwat_read("companies", character = "company_number")
-  if (active) x <- x[x$active, , drop = FALSE]
-  x <- .ofwat_filter(x, "code", code)
-  x <- .ofwat_filter(x, "type", type)
-  .ofwat_tidy(x)
+  valid <- list(code = x$code)
+  hint <- NULL
+  if (active) {
+    x <- x[x$active, , drop = FALSE]
+    hint <- "Former companies need {.code active = FALSE}."
+  }
+  .ofwat_tidy(.ofwat_filter(x, list(code = code, type = type), valid, hint))
 }

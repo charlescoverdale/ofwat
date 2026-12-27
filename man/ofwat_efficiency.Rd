@@ -13,7 +13,7 @@ ofwat_efficiency(area = NULL, company = NULL, catch_up = FALSE)
 \item{company}{Company code, for example \code{"ANH"}.}
 
 \item{catch_up}{If \code{TRUE}, only the triangulated scores that the
-catch-up challenge applies to. Default \code{FALSE}.}
+catch-up challenge is set from. Default \code{FALSE}.}
 }
 \value{
 A data frame with one row per area, level and company, and
@@ -24,10 +24,11 @@ columns:
 \code{"wholesale_water"}.}
 \item{level_name}{The level in words.}
 \item{company}{Company code.}
-\item{efficiency_score}{Actual over modelled base costs, 2019-20 to
-2023-24.}
-\item{catch_up}{\code{TRUE} for the level the catch-up challenge applies
-to.}
+\item{period}{Years the score covers.}
+\item{efficiency_score}{Actual over modelled base costs in those
+years.}
+\item{catch_up}{\code{TRUE} for the level the catch-up challenge is set
+at.}
 \item{location}{Sheet, rows and column in the workbook.}
 \item{benchmark}{Catch-up efficiency benchmark (upper quartile), on
 \code{catch_up} rows; \code{NA} otherwise.}
@@ -41,13 +42,20 @@ Ofwat set from them.
 }
 \details{
 An efficiency score is a company's actual base costs over its modelled
-costs for the five years 2019-20 to 2023-24: below 1, the company spent
-less than the models predict. Scores are given for each cost group
-(bottom-up and top-down) and for the triangulated level at which Ofwat
-applies its catch-up challenge (\code{catch_up = TRUE}). The catch-up
-benchmark is the upper quartile of the triangulated scores (the score
-a quarter of the way up from the most efficient company), and is given
-on those rows.
+costs: below 1, the company spent less than the models predict. Both are
+added up over the years in \code{period}: the five years 2019-20 to 2023-24
+for water, wastewater and retail, but all thirteen years from 2011-12 for
+bioresources, where what is added up is the cost per tonne of dry solids
+of each year. Bioresources scores are therefore not comparable with the
+others.
+
+Scores are given for each cost group (bottom-up and top-down) and for the
+triangulated level at which Ofwat sets its catch-up challenge
+(\code{catch_up = TRUE}); \code{\link[=ofwat_benchmark]{ofwat_benchmark()}} has the weights. The catch-up
+benchmark is the upper quartile of the triangulated scores (the score a
+quarter of the way up from the most efficient company), and is given on
+those rows. In the workbooks Ofwat multiplies the modelled costs of every
+company by it, including those of the companies that score below it.
 
 The wastewater and bioresources scores treat Severn Trent and Hafren
 Dyfrdwy together, as \code{"SVH"}; see \code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}}.

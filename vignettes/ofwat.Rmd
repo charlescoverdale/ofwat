@@ -41,8 +41,8 @@ from the source documents, and every value records where it came from.
 | `ofwat_efficiency()` | Efficiency scores and the catch-up benchmark |
 | `ofwat_sources()` | The documents behind every value |
 
-For PR24, Ofwat's final determination covers all 17 companies and comes
-from Ofwat's own tables, alongside the CMA's redeterminations for the five
+For PR24, Ofwat's final determination covers every company and comes from
+Ofwat's own tables, alongside the CMA's redeterminations for the five
 companies that appealed (Anglian, Northumbrian, South East, Southern and
 Wessex, 2026). For earlier reviews the package is built from the
 redetermination reports: PR09 (Bristol Water, 2010), PR14 (Bristol Water,
@@ -51,18 +51,18 @@ Ofwat's figures as those reports state them.
 
 ## The companies
 
-Sixteen companies hold an appointment today: eleven water and sewerage
-companies (WaSCs) and five water only companies (WoCs). Ofwat's data use
-a three-letter code for each.
+The register holds the 16 regional companies: eleven water and sewerage
+companies (WaSCs) and five water only companies (WoCs). Ofwat's data use a
+three-letter code for each.
 
 ```{r}
 co <- ofwat_companies()
 co[, c("code", "name", "type", "owner")]
 ```
 
-Bristol Water (`BRL`) appears in the older determinations. It merged into
-South West Water in 2023 but is still reported as a separate price
-control, so it is kept as a former company:
+Bristol Water (`BRL`) merged into South West Water in 2023, but it appears
+in the older determinations and has its own rows for totex at PR24, so it
+is kept as a former company:
 
 ```{r}
 bristol <- ofwat_companies("BRL", active = FALSE)
@@ -101,9 +101,7 @@ sum(wide$change)
 
 The CMA allowed the five companies GBP `r sum(wide$change)`m more
 revenue over 2025-30 than Ofwat's updated determination, in 2022-23
-prices. Northumbrian ended up with slightly less: the CMA moved one of its
-large schemes into a "gated" process, where funding is released once costs
-are clearer.
+prices. Northumbrian ended up with slightly less.
 
 Totex splits into base costs (running and maintaining the existing
 system) and enhancement (new obligations and improvements). The CMA's
@@ -123,9 +121,18 @@ tx <- reshape(tx[, c("company", "metric", "decided_by", "value")],
 tx[order(tx$metric, tx$company), ]
 ```
 
-Northumbrian's CMA enhancement total of GBP 3,110m includes GBP 450m of
-gated funding, which is why its totex rises while its confirmed revenue
-falls.
+```{r, include = FALSE}
+nes <- function(m, who) tx[tx$metric == m & tx$company == "NES", paste0("value.", who)]
+up <- function(m) nes(m, "CMA") - nes(m, "Ofwat")
+gated <- nes("totex_enhancement_gated", "CMA")
+```
+
+Northumbrian shows why the split matters. The CMA's totals are GBP
+`r up("totex_base") + up("totex_enhancement")`m higher than Ofwat's for
+base and enhancement together, but GBP `r gated`m of that is gated funding
+for three schemes. Without it, Northumbrian was allowed less than Ofwat had
+given it. On base costs alone the CMA allowed GBP `r -up("totex_base")`m
+less.
 
 Ofwat's own PR24 figures cover every company, by price control. Totex is
 after frontier shift and real price effects, in 2022-23 prices:
@@ -140,8 +147,10 @@ wide[, -1] <- round(wide[, -1])
 wide[order(-wide$value.totex), ]
 ```
 
-Bristol Water has totex but no revenue row: Ofwat's Key Dataset 2 gives
-revenue and bills for South West Water including Bristol, under `SWB`.
+Bristol Water (`BRL`) has totex but no revenue row: Ofwat's Key Dataset 2
+gives revenue and bills for South West Water including Bristol, under
+`SWB`. Add the two companies' totex before setting it against that
+revenue.
 For Southern and Thames the figures exclude the delivery mechanism for
 large schemes; `notes` gives the revenue including it.
 
@@ -162,9 +171,10 @@ w <- ofwat_wacc(component = "wacc_appointee")
 w[, c("review", "decided_by", "company", "value", "basis")]
 ```
 
-A missing `company` is the return set for the whole sector; a code is a
-return specific to that company. Compare the components of the PR24
-return:
+A missing `company` means the return was not set for one company alone.
+Ofwat's then applies across the sector, and the CMA's to the companies that
+appealed. A code is a return set for that company. Compare the components
+of the PR24 return:
 
 ```{r}
 pr24 <- ofwat_wacc("PR24", component = c("cost_of_equity", "cost_of_debt",
@@ -198,27 +208,29 @@ CPIH-real terms, well above the 2.96% it set at PR19.
 Ofwat sets most of each company's base cost allowance from econometric
 models: costs are explained by drivers such as network length, property
 density and treatment complexity, on a panel of all companies from
-2011-12. `ofwat_cost_panel()` returns that panel, `ofwat_benchmark()` the
-coefficients of the 43 models, and `ofwat_efficiency()` the efficiency
-scores they produce.
+2011-12 (2013-14 for retail). `ofwat_cost_panel()` returns that panel,
+`ofwat_benchmark()` the coefficients of the 43 models, and
+`ofwat_efficiency()` the efficiency scores they produce.
 
 ```{r}
 b <- ofwat_benchmark(model = "WRP1")
 b[, c("variable", "description", "coefficient")]
 ```
 
-Each model is one of several in a cost group, and Ofwat averages their
-predictions using `weight`:
+Each model is one of several in a cost group. Ofwat averages their
+predictions with `weight`, and then adds up the groups of an area with
+`group_weight`:
 
 ```{r}
 m <- ofwat_benchmark("water")
-m <- m[!duplicated(m$model), c("cost_group_name", "model", "weight", "dependent")]
+m <- m[!duplicated(m$model), c("cost_group", "group_weight", "model", "weight", "dependent")]
 head(m, 8)
 ```
 
 The panel has the dependent variables and the drivers, so the models can
-be re-estimated. Costs are in GBP m at 2022-23 prices; drivers after
-2023-24 are Ofwat's forecasts:
+be re-estimated: all 43 come out within 1e-4 of Ofwat's coefficients. The
+help page of `ofwat_benchmark()` describes the estimator. Costs are in GBP
+m at 2022-23 prices; drivers after 2023-24 are Ofwat's forecasts:
 
 ```{r}
 p <- ofwat_cost_panel("water", company = "ANH", period = "actual",
@@ -227,13 +239,13 @@ reshape(p[, c("year", "variable", "value")], idvar = "year",
         timevar = "variable", direction = "wide")
 ```
 
-An efficiency score is actual over modelled costs for 2019-20 to 2023-24.
-Ofwat set the catch-up benchmark at the upper quartile of the
-triangulated scores, and challenged companies above it to close the gap:
+An efficiency score is actual over modelled costs, for the years in
+`period`. Ofwat set the catch-up benchmark at the upper quartile of the
+triangulated scores, and multiplied every company's modelled costs by it:
 
 ```{r}
 e <- ofwat_efficiency("water", catch_up = TRUE)
-e <- e[order(e$efficiency_score), c("company", "efficiency_score", "benchmark")]
+e <- e[order(e$efficiency_score), c("company", "period", "efficiency_score", "benchmark")]
 e$above_benchmark <- e$efficiency_score > e$benchmark
 e
 ```
@@ -266,10 +278,11 @@ for events, `source_url`), and the date each owner was last confirmed
 
 The tables are snapshots. When a source is reissued, or a new
 determination is published, the tables are rebuilt and the change is
-listed in the package news. Ofwat is expected to be replaced by a new
-water regulator, following the Independent Water Commission's 2025 report;
-every table has a `regulator` column so that a successor's decisions can
-sit alongside Ofwat's.
+listed in the package news. The government plans to abolish Ofwat and
+create a single water regulator, following the Independent Water
+Commission's 2025 report. The determinations and allowed returns have a
+`regulator` column, so that a successor's decisions can sit alongside
+Ofwat's.
 
 ## Further reading
 
@@ -283,6 +296,9 @@ sit alongside Ofwat's.
 - Competition Commission (2010). *Bristol Water plc: a reference under
   section 12(3)(a) of the Water Industry Act 1991*.
   <https://www.gov.uk/cma-cases/bristol-water-plc-price-determination-cc>
+- Department for Environment, Food and Rural Affairs (2026). *A new vision
+  for water* (white paper).
+  <https://www.gov.uk/government/publications/a-new-vision-for-water-white-paper/a-new-vision-for-water>
 - Independent Water Commission (2025). *Final report*. The case for
   replacing Ofwat and how the next price controls might be set.
   <https://assets.publishing.service.gov.uk/media/687dfcc4312ee8a5f0806be6/Independent_Water_Commission_-_Final_Report_-_21_July.pdf>

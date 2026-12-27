@@ -1,0 +1,31 @@
+# ofwat
+
+> Curated, sourced data on the economic regulation of the water and sewerage companies of England and Wales by the Water Services Regulation Authority ('Ofwat'). Provides a register of the regulated companies with their 'Ofwat' company codes and corporate history, headline values from price review determinations (totex allowances, allowed revenue and average bills) including redeterminations by the Competition and Markets Authority and the former Competition Commission, the components of the allowed return on capital with the price basis in which each was set, and the panel data, coefficients and efficiency scores of the base cost models in the final determinations of the 2024 price review by 'Ofwat'. Every value is a dated snapshot that records its source document, table and retrieval date. Nothing is downloaded at run time. Not yet on CRAN: install with `pak::pak("charlescoverdale/ofwat")`.
+
+Full API reference (for agents): https://raw.githubusercontent.com/charlescoverdale/ofwat/main/llms-full.txt
+
+Version: 0.1.0.9000. License: MIT.
+
+## Functions
+
+- [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.html): PR24 base cost model coefficients
+- [`ofwat_companies()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_companies.html): Regulated water companies of England and Wales
+- [`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.html): Mergers, renames and acquisitions among the water companies
+- [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.html): PR24 base cost modelling panel
+- [`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.html): Headline values from price determinations
+- [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.html): PR24 efficiency scores and catch-up benchmarks
+- [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.html): Provenance of the bundled data
+- [`ofwat_wacc()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_wacc.html): Allowed return on capital and its components
+
+## Guides
+
+- [Getting started with ofwat](https://charlescoverdale.github.io/ofwat/articles/ofwat.html)
+
+## Articles
+
+- [Fifteen years of water price appeals in five charts](https://charlescoverdale.github.io/ofwat/articles/appeals.html): what Ofwat allowed, and what the appeal bodies gave instead
+
+## Documentation
+
+- [Full reference](https://charlescoverdale.github.io/ofwat/reference/)
+- [GitHub](https://github.com/charlescoverdale/ofwat)

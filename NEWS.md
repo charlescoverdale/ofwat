@@ -6,6 +6,9 @@ changed; some of what the package said about them was wrong.
 
 ## Corrections
 
+* `rlang` is now installed with the package. On a computer without it, every
+  error message was replaced by "there is no package called 'rlang'".
+
 * All 43 of Ofwat's PR24 base cost models re-estimate from the bundled panel.
   Version 0.1.0 said that six retail models did not, and that Ofwat's bill
   series appeared to differ from the one it had estimated on. That was wrong:

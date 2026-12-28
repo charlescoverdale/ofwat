@@ -7,70 +7,55 @@
 [![CRAN
 status](https://www.r-pkg.org/badges/version/ofwat)](https://CRAN.R-project.org/package=ofwat)
 [![R-CMD-check](https://github.com/charlescoverdale/ofwat/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ofwat/actions/workflows/R-CMD-check.yaml)
-[![Lifecycle:
-experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-An R package of sourced data on the price controls of the water and
-sewerage companies of England and Wales: the regulated companies and
-their history, what each price review allowed them to spend and charge,
-the allowed return on capital with its components, and the data and
-coefficients of Ofwat’s PR24 base cost models. Every value records the
-document, table and page or sheet it came from.
+**ofwat** holds the figures that decide water bills in England and
+Wales: what each company may spend, charge and earn, with the page each
+number came from.
 
-## What is Ofwat?
+## Who decides your water bill?
 
-Ofwat (the Water Services Regulation Authority) is the economic
-regulator of the privatised water industry in England and Wales. Every
-five years it runs a price review that sets, for each company:
+Households in England and Wales can’t choose their water company. So a
+regulator, Ofwat, decides what each company may charge. Every five years
+it runs a price review, and sets three things for each company:
 
-- **Totex**: the total expenditure allowance, split into base costs
-  (running and maintaining the existing system) and enhancement (new
-  obligations and improvements).
-- **Allowed revenue**: what the company may collect from customers over
-  the five years, which sets average bills.
-- **The allowed return**: the weighted average cost of capital (WACC)
-  the company may earn on its regulatory capital value, built up from a
-  risk-free rate, an expected market return, a beta and a cost of debt.
+- **What it may spend.** This is called totex (total expenditure): the
+  cost of running the pipes and treatment works, plus improvements such
+  as fewer sewage spills.
+- **What it may collect** from customers, which sets average bills.
+- **What it may earn** for its investors: the allowed return on capital,
+  built up from interest rates, the risk of the business, and the cost
+  of its debt.
 
-A company that rejects Ofwat’s final determination can ask for a
-redetermination: by the Competition Commission until 2014, and by the
-Competition and Markets Authority (CMA) since. Bristol Water did so in
-2010 and 2015, four companies in 2020 and five in 2025. Each
-redetermination reports Ofwat’s figures next to the appeal body’s.
+A company that rejects the result can appeal. The Competition Commission
+heard appeals until 2014, and the Competition and Markets Authority
+(CMA) has heard them since. Bristol Water appealed in 2010 and 2015,
+four companies did in 2020, and five in 2025.
+
+The figures are public, but hard to use. They sit in PDF tables spread
+over several volumes, and in large workbooks. Older reviews use a
+different measure of inflation, so the numbers can’t be compared as they
+stand. `ofwat` collects them in tidy tables, and records the document,
+table and page behind each one.
 
 The government plans to abolish Ofwat and create a single water
 regulator ([A new vision for
 water](https://www.gov.uk/government/publications/a-new-vision-for-water-white-paper/a-new-vision-for-water),
-2026).
+2026). Every figure says who decided it, so a successor’s decisions can
+sit next to Ofwat’s.
 
-## Why does this package exist?
+## How is this different from what already exists?
 
-The numbers sit in PDF tables spread over several volumes per review and
-in large modelling workbooks, in different price bases (RPI-real up to
-PR14, CPIH-real since), and for earlier reviews some appear only in the
-CMA’s restatements.
+No other package on CRAN covers Ofwat’s price reviews, and Ofwat has no
+data service that code can call. The alternative is to find the right
+volume, copy the table by hand and note which prices it uses.
 
-``` r
-# Without this package
-# ... find the right volume of the CMA's PR24 final decision, page to the
-#     company chapter, copy Table 13.3 by hand, note that the CMA's
-#     enhancement total includes funding for schemes that may never go
-#     ahead, check which price base the table uses, repeat for each
-#     company and review ...
-
-# With this package
-library(ofwat)
-ofwat_determinations("PR24", company = "SRN", metric = "totex")
-```
-
-The tables are built by scripts that parse the published PDFs and
-workbooks, record a SHA-256 checksum for each document, and check the
-parsed values against the totals the documents themselves report. As
-part of that check, Ofwat’s 43 PR24 base cost models are re-estimated
-from the bundled panel, and its efficiency scores are rebuilt from the
-panel, coefficients and weights. Nothing is fetched at run time.
+Nothing is downloaded when you use this package: the tables come with
+it. They were read from the published documents by scripts, and checked
+against the totals those documents print. Ofwat’s 43 cost models for the
+2024 review were also run again on the data, as a test that the data are
+complete.
 
 ## Installation
 
@@ -80,33 +65,16 @@ panel, coefficients and weights. Nothing is fetched at run time.
 devtools::install_github("charlescoverdale/ofwat")
 ```
 
-## Quick start
+## Examples
+
+Reviews are named after the year they were decided: PR24 was settled in
+December 2024, and sets bills for 2025 to 2030.
+
+### 1. How much more did the companies that appealed get?
 
 ``` r
 library(ofwat)
 
-# The regional water companies
-co <- ofwat_companies()
-head(co[, c("code", "name", "type", "company_number")])
-#>   code               name type company_number
-#> 1  AFW     Affinity Water  WoC       02546950
-#> 2  ANH      Anglian Water WaSC       02366656
-#> 3  HDD     Hafren Dyfrdwy WaSC       03527628
-#> 4  NES Northumbrian Water WaSC       02366703
-#> 5  PRT   Portsmouth Water  WoC       02536455
-#> 6  SES          SES Water  WoC       02447875
-
-table(co$type)
-#> 
-#> WaSC  WoC 
-#>   11    5
-```
-
-## Examples
-
-### What did the CMA allow at PR24?
-
-``` r
 # Total allowed revenue for 2025-30, GBP m in 2022-23 prices: the CMA
 # against Ofwat's determination as updated after December 2024
 rev <- ofwat_determinations("PR24", metric = "allowed_revenue")
@@ -121,12 +89,26 @@ reshape(rev[, c("company", "decided_by", "value")], idvar = "company",
 #> 120     WSX      3734        3628
 ```
 
+``` r
+extra <- tapply(ifelse(rev$decided_by == "CMA", 1, -1) * rev$value, rev$company, sum)
+names(extra) <- c(ANH = "Anglian", NES = "Northumbrian", SEW = "South East",
+                  SRN = "Southern", WSX = "Wessex")[names(extra)]
+extra <- sort(extra)
+par(mar = c(4.5, 7.5, 2.5, 2), las = 1)
+bar <- barplot(extra, horiz = TRUE, col = "#1f4e79", border = NA, xlim = c(-25, 175),
+               xlab = "GBP million over five years, 2022-23 prices")
+text(pmax(extra, 0) + 3, bar, extra, adj = 0)
+title("Change in allowed revenue after appeal", adj = 0, font.main = 1)
+```
+
+<img src="man/figures/README-extra-1.png" alt="Bar chart of the change in allowed revenue for 2025 to 2030 after appeal, in GBP million: Southern 155, Anglian 150, Wessex 106, South East 61 and Northumbrian minus 9."  />
+
 The five companies gained GBP 463m between them, which the CMA put at
 17% of what they had sought. Northumbrian came out slightly below Ofwat:
 the CMA allowed it less for base costs, and moved its Suffolk network
 scheme into a gated process, where it can apply for the funding later.
 
-### Which companies did Ofwat’s cost models find most efficient?
+### 2. Which companies did Ofwat’s cost models find most efficient?
 
 ``` r
 # Wastewater network plus: actual over modelled base costs, against the
@@ -146,7 +128,7 @@ A score below 1 means the company spent less than the models predict.
 behind these scores and `ofwat_cost_panel()` the panel they were
 estimated on, so the models can be re-run and the scores rebuilt.
 
-### How has the allowed return moved?
+### 3. How has the allowed return moved?
 
 ``` r
 w <- ofwat_wacc(component = "wacc_appointee")
@@ -171,7 +153,7 @@ convert RPI-real to CPIH-real before comparing PR14 with PR19 (the
 vignette](https://charlescoverdale.github.io/ofwat/articles/ofwat.html)
 shows how).
 
-### Where did a number come from?
+### 4. Where did a number come from?
 
 ``` r
 d <- ofwat_determinations("PR24", company = "SRN", metric = "totex",
@@ -190,7 +172,7 @@ src[src$source_id == d$source_id, c("title", "published")]
 #> 3 2026-03-26
 ```
 
-### How did today’s companies come to be?
+### 5. What happened to a company that has gone?
 
 ``` r
 ofwat_company_events(code = "BRL")[, c("date", "event", "code")]
@@ -206,128 +188,105 @@ company.
 
 ## Functions
 
-| Function | Returns |
+### Price reviews
+
+| Function | What it gives |
 |----|----|
-| `ofwat_companies()` | The 16 regional companies, and Bristol Water: Ofwat code, legal name, water and sewerage (WaSC) or water only (WoC), Companies House number, region, owner, successor |
-| `ofwat_company_events()` | Licence mergers, renames and acquisitions among the companies since 2000, each with a source URL |
-| `ofwat_determinations()` | Totex (base, enhancement and the CMA’s gated funding), allowed revenue, average bills, net capex and K factors by review, company, price control and decision |
-| `ofwat_wacc()` | The allowed return and its components: risk-free rate, total market return, equity risk premium, betas, gearing, cost of equity and cost of debt |
-| `ofwat_cost_panel()` | The company-year panel behind Ofwat’s PR24 base cost models: modelled base costs and cost drivers, 2011-12 to 2023-24 (retail from 2013-14), with Ofwat’s driver forecasts to 2029-30 |
-| `ofwat_benchmark()` | Coefficients and weights of the 43 PR24 base cost models |
-| `ofwat_efficiency()` | Efficiency scores from those models and the catch-up benchmark |
-| `ofwat_sources()` | The document behind every value: URL, publication and retrieval dates, licence and SHA-256 checksum |
+| `ofwat_determinations()` | Spending, revenue and average bills allowed, by review, company and decision |
+| `ofwat_wacc()` | The allowed return, and the parts it is built from |
 
-## Coverage
+### Cost models for the 2024 review
 
-| Review | Period | Ofwat’s determination | Redetermined by | Price base |
-|----|----|----|----|----|
-| PR09 | 2010-15 | Bristol, as the Competition Commission reports it | Competition Commission (2010): Bristol | 2007-08 prices (RPI) |
-| PR14 | 2015-20 | Bristol, as the CMA reports it | CMA (2015): Bristol | 2012-13 prices (RPI) |
-| PR19 | 2020-25 | The four appellants, as the CMA reports them | CMA (2021): Anglian, Bristol, Northumbrian, Yorkshire | 2017-18 prices (CPIH) |
-| PR24 | 2025-30 | Every company, from Ofwat’s own tables | CMA (2026): Anglian, Northumbrian, South East, Southern, Wessex | 2022-23 prices (CPIH) |
+| Function | What it gives |
+|----|----|
+| `ofwat_cost_panel()` | Costs and cost drivers for each company and year, from 2011-12, with Ofwat’s forecasts of the drivers to 2029-30 |
+| `ofwat_benchmark()` | Coefficients and weights of the 43 models |
+| `ofwat_efficiency()` | Each company’s efficiency score, and the benchmark it was set |
 
-Each review also has the allowed return: Ofwat’s for the whole sector at
-PR14, PR19 and PR24, and for Bristol Water at PR09, with the appeal
-body’s next to it. For PR24, Ofwat’s totex (by price control, after
-frontier shift and real price effects), allowed revenue (by price
-control) and average bills (annual and the 2025-30 mean) cover every
-company, with Bristol Water’s totex apart from South West Water’s but
-its revenue and bills included in them; the CMA’s reports of the same
-figures for the appellants agree to the CMA’s rounding. The PR24 cost
-assessment tables cover Ofwat’s final determination base cost models for
-wholesale water, wastewater network plus, bioresources and residential
-retail. For PR19 and earlier, companies that accepted Ofwat’s
-determination are not yet covered.
+### Companies and sources
 
-## Vignettes
+| Function | What it gives |
+|----|----|
+| `ofwat_companies()` | The 16 regional companies, and Bristol Water: codes, legal names, region and owner |
+| `ofwat_company_events()` | Mergers, new names and changes of owner since 2000 |
+| `ofwat_sources()` | The document behind every figure, with its address, date and licence |
 
-- [Getting
-  started](https://charlescoverdale.github.io/ofwat/articles/ofwat.html):
-  the tables, price bases and how to convert between them, and the PR24
-  base cost models.
-- [Fifteen years of water price appeals in five
-  charts](https://charlescoverdale.github.io/ofwat/articles/appeals.html):
-  the allowed return from PR09 to PR24 on one basis, and where the money
-  from the 2026 redeterminations went.
+### Good to know
 
-## Notes on the data
+- **Which companies are covered?** Every company for PR24. For PR19 and
+  earlier, only the companies that appealed, because the figures come
+  from the appeal reports.
 
-**Curated snapshots.** The tables are snapshots with a vintage. Each
-source document has a publication date, a retrieval date and a checksum
-in `ofwat_sources()`; the tables are rebuilt when a source changes, and
-each release says what changed in `NEWS.md`. The company register
-records owners as of the date in `owner_as_of`.
+| Review | Years | Appeals decided by | Prices |
+|----|----|----|----|
+| PR09 | 2010-15 | Competition Commission (2010): Bristol | 2007-08 (RPI) |
+| PR14 | 2015-20 | CMA (2015): Bristol | 2012-13 (RPI) |
+| PR19 | 2020-25 | CMA (2021): Anglian, Bristol, Northumbrian, Yorkshire | 2017-18 (CPIH) |
+| PR24 | 2025-30 | CMA (2026): Anglian, Northumbrian, South East, Southern, Wessex | 2022-23 (CPIH) |
 
-**Price bases.** Values are kept exactly as published. Monetary values
-carry their price base (for example `"2022-23 CPIH-deflated"`) and
-allowed returns their basis (`"RPI-real"` or `"CPIH-real"`). Nothing is
-converted for you.
+- **Nothing is converted.** Money stays in the prices of its own review,
+  and returns stay on the RPI or CPIH basis they were set on. The
+  [guide](https://charlescoverdale.github.io/ofwat/articles/ofwat.html)
+  shows how to convert between them.
+- **Some of the CMA’s money is conditional.** Its PR24 totals include
+  funding that is released only if certain schemes go ahead.
+  `metric = "totex_enhancement_gated"` gives that part alone.
+- **Cost model codes differ in places.** Severn Trent and Dee Valley are
+  `SVT` and `DVW` up to 2017-18, and the wastewater models treat Severn
+  Trent and Hafren Dyfrdwy together as `SVH`.
+- **Efficiency scores** for water, wastewater and retail cover five
+  years. Those for bioresources (sewage sludge) cover thirteen, so don’t
+  compare them with the others.
+- **More reading:** [fifteen years of water price appeals in five
+  charts](https://charlescoverdale.github.io/ofwat/articles/appeals.html).
 
-**Gated funding.** The CMA’s PR24 enhancement and total totex include
-“potential further funding” for schemes it moved into Ofwat’s gated
-processes, released only if the schemes go ahead. The amount is given
-separately as `metric = "totex_enhancement_gated"` and flagged in
-`notes`.
+## Academic references
 
-**Cost model codes.** The cost assessment tables keep Ofwat’s modelling
-codes, which differ from the company register in places: Severn Trent
-and Dee Valley appear as `SVT` and `DVW` up to 2017-18, the wastewater
-and bioresources models treat Severn Trent and Hafren Dyfrdwy together
-as `SVH`, and United Utilities is `UUW` throughout. Cost drivers after
-2023-24 are Ofwat’s forecasts.
+- Competition and Markets Authority (2026). [Water PR24 price
+  redeterminations: final
+  determinations](https://www.gov.uk/cma-cases/water-pr24-price-redeterminations).
+  The five appeals decided in 2026.
+- Competition and Markets Authority (2021). [Anglian Water, Bristol
+  Water, Northumbrian Water and Yorkshire Water price determinations:
+  final
+  report](https://www.gov.uk/cma-cases/ofwat-price-determinations). The
+  four appeals of the 2019 review.
+- Ofwat (2024). [PR24 final
+  determinations](https://www.ofwat.gov.uk/regulated-companies/price-review/2024-price-review/final-determinations-models/).
+  The decisions and cost models for 2025 to 2030.
+- Saal, D. S., Parker, D. and Weyman-Jones, T. (2007). Determining the
+  contribution of technical change, efficiency change and scale change
+  to productivity growth in the privatized English and Welsh water and
+  sewerage industry: 1985-2000. *Journal of Productivity Analysis*,
+  28(1-2), 127-139.
+  [doi:10.1007/s11123-007-0040-z](https://doi.org/10.1007/s11123-007-0040-z).
+  A study of the companies’ productivity before and after privatisation.
 
-**Efficiency scores.** The scores for water, wastewater and retail cover
-the five years to 2023-24. Those for bioresources are ratios of unit
-costs over the thirteen years from 2011-12, so they are not comparable
-with the others. The `period` column says which.
-
-**A successor regulator.** The determinations and allowed returns have a
-`regulator` column, so that decisions by Ofwat’s successor can sit
-alongside Ofwat’s.
-
-## Data source and licence
-
-The determinations and allowed returns come from reports published on
-GOV.UK by the Competition and Markets Authority and the former
-Competition Commission, and the PR24 determinations and cost assessment
-data from Ofwat’s final determination publications. All are reused under
-the [Open Government Licence
-v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/),
-which Ofwat states covers its publications except where otherwise
-stated; the licence of each document is recorded in `ofwat_sources()`.
-The company register and its history record facts (names, company
-numbers, dates, owners) from Companies House, legislation.gov.uk, the
-Drinking Water Inspectorate, CMA reports and the companies’ own reports,
-with a URL for each.
-
-This package is not affiliated with or endorsed by Ofwat, the CMA or any
-water company.
+`ofwat_sources()` lists all 14 documents used.
 
 ## Related packages
 
-| Package | Description |
+| Package | What it does |
 |----|----|
-| [`readofgem`](https://github.com/charlescoverdale/readofgem) | Ofgem data: the energy price cap and the RIIO network price controls |
-| [`boe`](https://github.com/charlescoverdale/boe) | Bank of England data: gilt yields and rates behind the cost of capital |
-| [`ons`](https://github.com/charlescoverdale/ons) | Office for National Statistics data, including CPIH and RPI |
-| [`inflateR`](https://github.com/charlescoverdale/inflateR) | Inflation adjustment for converting between price bases |
-| [`greenbook`](https://github.com/charlescoverdale/greenbook) | HM Treasury Green Book appraisal |
+| [readofgem](https://github.com/charlescoverdale/readofgem) | The same for energy: the price cap and network price controls |
+| [boe](https://github.com/charlescoverdale/boe) | Bank of England interest rates, which feed into the allowed return |
+| [ons](https://github.com/charlescoverdale/ons) | UK statistics, including the CPIH and RPI measures of inflation |
+| [greenbook](https://github.com/charlescoverdale/greenbook) | Appraisal of public projects under HM Treasury’s Green Book |
 
-## Citation
+## Licence
 
-``` r
-citation("ofwat")
-```
+The package is under the MIT licence. The reports are published by the
+CMA, the former Competition Commission and Ofwat under the [Open
+Government Licence
+v3.0](https://www.nationalarchives.gov.uk/doc/open-government-licence/version/3/).
+`ofwat_sources()` gives the licence of each. The package is not
+connected with Ofwat, the CMA or any water company.
 
-## Issues
-
-Please report bugs or requests at
-<https://github.com/charlescoverdale/ofwat/issues>.
+Please report problems at [GitHub
+Issues](https://github.com/charlescoverdale/ofwat/issues).
 
 ## Keywords
 
-Ofwat, water regulation, price review, price control, PR09, PR14, PR19,
-PR24, redetermination, Competition and Markets Authority, Competition
-Commission, totex, allowed revenue, cost of capital, WACC, water
-companies, England and Wales, UK utilities, regulatory economics, R
-package
+Ofwat, water regulation, price review, PR24, PR19, Competition and
+Markets Authority, totex, allowed revenue, cost of capital, WACC, water
+companies, England and Wales, utilities

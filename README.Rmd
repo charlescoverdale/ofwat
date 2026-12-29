@@ -10,28 +10,31 @@ output:
 
 ```{r setup, include = FALSE}
 knitr::opts_chunk$set(collapse = TRUE, comment = "#>", fig.path = "man/figures/README-", dpi = 150)
+# The style of the charts. Their code is in the chunks with echo = FALSE
+source(".github/chart-style.R")
+knitr::opts_chunk$set(dev = "ragg_png", dpi = 200, fig.width = 8, fig.height = 4.6)
 options(width = 100)
 ```
 
 # ofwat
 
-[![R-CMD-check](https://github.com/charlescoverdale/ofwat/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ofwat/actions/workflows/R-CMD-check.yaml) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
+[![R-CMD-check](https://github.com/charlescoverdale/ofwat/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ofwat/actions/workflows/R-CMD-check.yaml) [![Lifecycle: experimental](https://img.shields.io/badge/lifecycle-experimental-orange.svg)](https://lifecycle.r-lib.org/articles/stages.html#experimental) [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
-**ofwat** holds the figures that decide water bills in England and Wales: what each company may spend, charge and earn, with the place in the source that each number came from.
+**This package is experimental.** It is still being built, so the functions may change.
 
-## Who decides your water bill?
+The figures behind water bills in England and Wales, as data frames: what each water company may spend, charge and earn, with the source of every number.
 
-Households in England and Wales can't choose their water company. So a regulator, Ofwat, decides what each company may charge. Every five years it runs a price review, and sets three things for each company:
+## About the data
 
-- **What it may spend.** This is called totex (total expenditure): the cost of running the pipes and treatment works, plus improvements such as fewer sewage spills.
-- **What it may collect** from customers, which sets average bills.
-- **What it may earn** for its investors: the allowed return on capital, built up from interest rates, the risk of the business, and the cost of its debt.
+Households in England and Wales can't choose their water company, so a regulator, Ofwat, sets limits on what each company may charge. It does this every five years, in a price review. The review sets three things for each company:
 
-A company that rejects the result can appeal. The Competition Commission heard appeals until 2014, and the Competition and Markets Authority (CMA) has heard them since. There have been appeals in four years from 2010 on: by Bristol Water in 2010 and 2015, by four companies in 2020, and by five in 2025.
+- What it may spend on running and improving its network. This is called totex (total expenditure)
+- What it may collect from customers
+- The return its investors may earn, called the allowed return on capital
 
-The figures are public, but hard to use. They sit in PDF tables spread over several volumes, and in large workbooks. Older reviews use a different measure of inflation, so the numbers can't be compared as they stand. `ofwat` collects them in tidy tables, and records the document behind each one, and the page, table or cell.
+A company can appeal, and the Competition and Markets Authority then decides. Its decisions are included.
 
-A government white paper of January 2026 plans to abolish Ofwat and create a single water regulator for England ([A new vision for water](https://www.gov.uk/government/publications/a-new-vision-for-water-white-paper/a-new-vision-for-water)). Every figure says who decided it, so a successor's decisions can sit next to Ofwat's.
+Ofwat publishes the figures in PDF reports and large workbooks. `ofwat` has the main tables ready to use. Each row records the document it came from, and the page, table or cell. Older reviews use a different measure of inflation, so check the price base before you compare them.
 
 ## How is this different from what already exists?
 
@@ -69,17 +72,31 @@ uplift <- sum(ifelse(rev$decided_by == "CMA", 1, -1) * rev$value)
 stopifnot(uplift == 463)
 ```
 
-```{r extra, fig.width = 7, fig.height = 3.6, fig.alt = "Bar chart of the change in allowed revenue for 2025 to 2030 after appeal, in GBP million: Southern 155, Anglian 150, Wessex 106, South East 61 and Northumbrian minus 9."}
+```{r}
 extra <- tapply(ifelse(rev$decided_by == "CMA", 1, -1) * rev$value, rev$company, sum)
 names(extra) <- c(ANH = "Anglian", NES = "Northumbrian", SEW = "South East",
                   SRN = "Southern", WSX = "Wessex")[names(extra)]
 extra <- sort(extra)
-par(mar = c(4.5, 7.5, 2.5, 2), las = 1)
-bar <- barplot(extra, horiz = TRUE, col = "#1f4e79", border = NA, xlim = c(-25, 175),
-               xlab = "GBP million over five years, 2022-23 prices")
-text(pmax(extra, 0) + 3, bar, extra, adj = 0)
-title("Change in allowed revenue after appeal", adj = 0, font.main = 1)
 ```
+
+```{r extra, echo = FALSE, fig.height = 3.8, fig.cap = "", fig.alt = "Bar chart of the change in allowed revenue for 2025 to 2030 after appeal, in GBP million: Southern 155, Anglian 150, Wessex 106, South East 61 and Northumbrian minus 9."}
+local({
+  bars <- data.frame(company = factor(names(extra), names(extra)), gbp = as.numeric(extra))
+  ggplot(bars, aes(gbp, company, fill = gbp > 0)) +
+    geom_col(width = 0.68) +
+    geom_vline(xintercept = 0, colour = ink, linewidth = 0.4) +
+    geom_text(aes(label = minus(ifelse(gbp > 0, paste0("+", gbp), gbp)), hjust = ifelse(gbp > 0, -0.25, 1.25)),
+              family = face, fontface = "bold", colour = ink, size = 4.4) +
+    scale_fill_manual(values = c(`TRUE` = blue, `FALSE` = red)) +
+    scale_x_continuous(limits = c(-20, 172), expand = c(0, 0)) +
+    words("Four of the five water companies that appealed got more money",
+          "Change in allowed revenue for 2025 to 2030 after appeal, GBP million in 2022-23 prices",
+          "Ofwat and Competition and Markets Authority") +
+    theme_readme("none") + theme(axis.text.x = element_blank(), axis.text.y = element_text(colour = ink, size = 13))
+})
+```
+
+<sub>The code for the charts on this page is in [README.Rmd](https://github.com/charlescoverdale/ofwat/blob/main/README.Rmd).</sub>
 
 ```{r, include = FALSE}
 stopifnot(identical(as.numeric(extra), c(-9, 61, 106, 150, 155)))

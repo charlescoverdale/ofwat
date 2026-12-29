@@ -490,11 +490,11 @@ confirmed (`owner_as_of`).
 
 The tables are snapshots. When a source is reissued, or a new
 determination is published, the tables are rebuilt and the change is
-listed in the package news. The government plans to abolish Ofwat and
-create a single water regulator, following the Independent Water
-Commission’s 2025 report. The determinations and allowed returns have a
-`regulator` column, so that a successor’s decisions can sit alongside
-Ofwat’s.
+listed in the package news. A government white paper of January 2026
+plans to abolish Ofwat and create a single water regulator for England,
+following the Independent Water Commission’s 2025 report. The
+determinations and allowed returns have a `regulator` column, so that a
+successor’s decisions can sit alongside Ofwat’s.
 
 ## Further reading
 

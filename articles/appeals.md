@@ -4,8 +4,9 @@ Every five years Ofwat sets how much each water company in England and
 Wales may spend, how much it may charge and what return it may earn on
 its regulated capital. A company that rejects the decision can ask for a
 redetermination: from the Competition Commission until 2014 and from the
-Competition and Markets Authority (CMA) since. Bristol Water appealed in
-2010 and 2015, four companies in 2020, and five in 2025.
+Competition and Markets Authority (CMA) since. There have been appeals
+in four years from 2010 on: by Bristol Water in 2010 and 2015, by four
+companies in 2020, and by five in 2025.
 
 `ofwat` bundles the numbers from those decisions, each traced to a table
 and page. Everything below comes from three of its functions, except one

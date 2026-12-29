@@ -30,6 +30,10 @@ have not changed; some of what the package said about them was wrong.
   five years to 2023-24, but the bioresources scores are ratios of unit
   costs over the thirteen years from 2011-12.
 
+- The `location` of the 85 retail scores in
+  [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md)
+  named the column to the left of the right one. The scores were right.
+
 - The article on appeals had the CMA’s confirmed increase in enhancement
   money the wrong way round. More of it comes from the CMA’s changes to
   modelling and scheme assessments (GBP 284m) than from a lower frontier

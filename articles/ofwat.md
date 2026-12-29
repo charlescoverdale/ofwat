@@ -220,30 +220,33 @@ wide <- reshape(d[, c("company", "metric", "value")], idvar = "company",
 wide[, -1] <- round(wide[, -1])
 wide[order(-wide$value.totex), ]
 #>     company value.allowed_revenue value.totex
-#> 128     TMS                 16404       20464
-#> 101     SVE                 12980       14917
+#> 127     TMS                 16404       20464
+#> 103     SVE                 12980       14917
 #> 140     UUW                 12669       13312
 #> 9       ANH                  9634       10971
-#> 79      SRN                  6466        8530
+#> 81      SRN                  6466        8530
 #> 179     YKY                  8189        8345
-#> 39      NES                  5205        6153
+#> 41      NES                  5205        6153
 #> 152     WSH                  5546        5997
 #> 165     WSX                  3632        4231
 #> 115     SWB                  4412        3847
 #> 1       AFW                  2123        2341
-#> 69      SEW                  1679        1821
-#> 93      SSC                   900         926
-#> 23      BRL                    NA         709
-#> 53      PRT                   294         471
-#> 61      SES                   392         367
-#> 26      HDD                   217         266
+#> 71      SEW                  1679        1821
+#> 95      SSC                   900         926
+#> 25      BRL                    NA         709
+#> 55      PRT                   294         471
+#> 63      SES                   392         367
+#> 28      HDD                   217         266
 ```
 
-Bristol Water (`BRL`) has totex but no revenue row: Ofwat’s Key Dataset
-2 gives revenue and bills for South West Water including Bristol, under
-`SWB`. Add the two companies’ totex before setting it against that
-revenue. For Southern and Thames the figures exclude the delivery
-mechanism for large schemes; `notes` gives the revenue including it.
+Two pairs of figures in that table do not cover the same thing:
+
+- **Southern and Thames.** Totex includes the delivery mechanism, money
+  for large schemes whose costs were not yet confirmed: GBP 538m for
+  Southern and GBP 1,184m for Thames. Revenue leaves it out, and `notes`
+  gives the revenue including it.
+- **South West and Bristol.** Total revenue for the two is under `SWB`.
+  Add Bristol’s totex (`BRL`) before setting it against that revenue.
 
 Values are kept in the price base in which they were published (the
 `price_base` column). PR24 figures are in 2022-23 prices deflated by

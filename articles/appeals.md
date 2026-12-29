@@ -180,9 +180,9 @@ uplift
 #> 57    PR19     NES      3230        3115  3.6918138
 #> 75    PR19     YKY      4971        4823  3.0686295
 #> 108   PR24     ANH      9797        9647  1.5548875
-#> 187   PR24     NES      5190        5199 -0.1731102
-#> 268   PR24     SEW      1740        1679  3.6331149
-#> 301   PR24     SRN      6646        6491  2.3879217
+#> 189   PR24     NES      5190        5199 -0.1731102
+#> 270   PR24     SEW      1740        1679  3.6331149
+#> 303   PR24     SRN      6646        6491  2.3879217
 #> 502   PR24     WSX      3734        3628  2.9217200
 ```
 
@@ -235,8 +235,9 @@ over Ofwat, by company, next to the part that is potential further
 funding for gated schemes. In total the increase is GBP 1,344m, of which
 GBP 897m is gated.](figures/appeals-gated-1.png)
 
-The other GBP 447m is confirmed, and the CMA’s tables show where it
-comes from:
+The other GBP 447m or so is confirmed. It is a rough figure, because the
+gated amounts are before frontier shift and the increase is after it.
+The CMA’s tables show where it comes from:
 
 ``` r
 

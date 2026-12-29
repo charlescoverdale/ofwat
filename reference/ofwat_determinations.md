@@ -73,10 +73,10 @@ A data frame with one row per value and columns:
   `"appointee"`, `"wholesale"`, a wholesale control
   (`"water_resources"`, `"water_network_plus"`,
   `"wastewater_network_plus"`, `"bioresources"`,
-  `"additional_control_1"`, `"additional_control_2"`), a retail control
-  (`"residential_retail"`, `"business_retail"`) or, for PR24 totex,
-  `"wholesale_water"` (water resources and water network plus together)
-  and `"retail"` (residential and non-household together).
+  `"thames_tideway_tunnel"`), a retail control (`"residential_retail"`,
+  `"business_retail"`) or, for PR24 totex, `"wholesale_water"` (water
+  resources and water network plus together) and `"retail"` (residential
+  and non-household together).
 
 - metric:
 
@@ -126,15 +126,26 @@ control after frontier shift and real price effects (Expenditure
 allowances summary tables), and allowed revenue by price control and the
 average bill, annual and the 2025-30 mean (Key Dataset 2). The CMA's
 reports of the same figures for the disputing companies agree to the
-CMA's rounding. For Southern Water and Thames Water the figures exclude
-the delivery mechanism (the note gives the appointee revenue including
-it). Revenue and bills for South West Water include Bristol Water, which
-Key Dataset 2 does not give separately, while its totex does not: add
-the `"BRL"` rows before comparing totex with revenue. Retail totex
-covers residential and non-household retail together (`"retail"`), which
-the revenue figures separate. For earlier reviews, Ofwat's figures
-appear only for companies that sought a redetermination, as the CMA or
-the Competition Commission reported them.
+CMA's rounding.
+
+Two things to allow for before setting that totex against revenue:
+
+- **Southern Water and Thames Water.** Totex includes the delivery
+  mechanism, money for large schemes whose costs were not yet confirmed
+  (GBP 537.7m and GBP 1,183.7m). Revenue and bills exclude it, and the
+  note gives the appointee revenue including it.
+
+- **South West Water and Bristol Water.** They are one appointee. Total,
+  wholesale and retail revenue and bills under `"SWB"` include Bristol,
+  and totex does not: add the `"BRL"` rows. Bristol's two wholesale
+  water controls are under `"BRL"`. Ofwat's file calls them only South
+  West's additional controls 1 and 2; they are matched to Bristol by
+  table 2M of South West Water's annual performance report for 2025-26.
+
+Retail totex covers residential and non-household retail together
+(`"retail"`), which the revenue figures separate. For earlier reviews,
+Ofwat's figures appear only for companies that sought a redetermination,
+as the CMA or the Competition Commission reported them.
 
 The CMA's PR24 enhancement and total totex include "potential further
 funding" for schemes it moved to Ofwat's gated processes, money that is
@@ -146,6 +157,16 @@ At PR14 a company's totex allowance depended on where it chose to sit on
 Ofwat's totex menu. For Bristol Water, Ofwat's `"totex"` is its baseline
 (GBP 409m), which is what the CMA compared its own GBP 428.6m with; the
 allowance after Bristol's menu choice (GBP 437.8m) is `"totex_menu"`.
+
+## References
+
+Competition and Markets Authority (2026). Water PR24 price
+redeterminations: final determinations, Volume 5, Figure 13.2, note 2,
+on the delivery mechanism in Southern Water's totex.
+
+South West Water (2026). Annual Performance Report and Regulatory
+Reporting 2026, table 2M, pages 145 and 235 of the PDF.
+<https://www.bristolwater.co.uk/hubfs/SBB_APR_2026.pdf>.
 
 ## See also
 
@@ -167,15 +188,15 @@ rev[, c("company", "decided_by", "stage", "value")]
 #> 6       ANH        CMA             redetermination 9797.000
 #> 7       ANH      Ofwat         final_determination 9634.407
 #> 8       ANH      Ofwat final_determination_updated 9647.000
-#> 28      NES        CMA             redetermination 5190.000
-#> 29      NES      Ofwat         final_determination 5204.734
-#> 30      NES      Ofwat final_determination_updated 5199.000
-#> 52      SEW        CMA             redetermination 1740.000
-#> 53      SEW      Ofwat         final_determination 1678.533
-#> 54      SEW      Ofwat final_determination_updated 1679.000
-#> 62      SRN        CMA             redetermination 6646.000
-#> 63      SRN      Ofwat         final_determination 6466.264
-#> 64      SRN      Ofwat final_determination_updated 6491.000
+#> 30      NES        CMA             redetermination 5190.000
+#> 31      NES      Ofwat         final_determination 5204.734
+#> 32      NES      Ofwat final_determination_updated 5199.000
+#> 54      SEW        CMA             redetermination 1740.000
+#> 55      SEW      Ofwat         final_determination 1678.533
+#> 56      SEW      Ofwat final_determination_updated 1679.000
+#> 64      SRN        CMA             redetermination 6646.000
+#> 65      SRN      Ofwat         final_determination 6466.264
+#> 66      SRN      Ofwat final_determination_updated 6491.000
 #> 120     WSX        CMA             redetermination 3734.000
 #> 121     WSX      Ofwat         final_determination 3631.506
 #> 122     WSX      Ofwat final_determination_updated 3628.000

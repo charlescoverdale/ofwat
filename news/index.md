@@ -11,6 +11,21 @@ have not changed; some of what the package said about them was wrong.
 
 ### Corrections
 
+- PR24 totex for Southern Water and Thames Water includes the delivery
+  mechanism for large schemes (GBP 537.7m and GBP 1,183.7m). The help
+  said that it does not. Revenue and bills do leave it out.
+
+- Bristol Water’s PR24 revenue for its two wholesale water controls is
+  now under `"BRL"`. It was under `"SWB"` as `"additional_control_1"`
+  and `"additional_control_2"`, with a note that no figure for Bristol
+  exists. South West Water’s own water controls were marked as including
+  Bristol; they do not.
+
+- Thames Water’s `"additional_control_1"` is now
+  `"thames_tideway_tunnel"`.
+
+- An empty filter, such as `company = character(0)`, is an error.
+
 - `rlang` is now installed with the package. On a computer without it,
   every error message was replaced by “there is no package called
   ‘rlang’”.

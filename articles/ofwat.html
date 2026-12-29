@@ -289,29 +289,35 @@ is after frontier shift and real price effects, in 2022-23 prices:</p>
 <span><span class="va">wide</span><span class="op">[</span>, <span class="op">-</span><span class="fl">1</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">wide</span><span class="op">[</span>, <span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span></span>
 <span><span class="va">wide</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="op">-</span><span class="va">wide</span><span class="op">$</span><span class="va">value.totex</span><span class="op">)</span>, <span class="op">]</span></span>
 <span><span class="co">#&gt;     company value.allowed_revenue value.totex</span></span>
-<span><span class="co">#&gt; 128     TMS                 16404       20464</span></span>
-<span><span class="co">#&gt; 101     SVE                 12980       14917</span></span>
+<span><span class="co">#&gt; 127     TMS                 16404       20464</span></span>
+<span><span class="co">#&gt; 103     SVE                 12980       14917</span></span>
 <span><span class="co">#&gt; 140     UUW                 12669       13312</span></span>
 <span><span class="co">#&gt; 9       ANH                  9634       10971</span></span>
-<span><span class="co">#&gt; 79      SRN                  6466        8530</span></span>
+<span><span class="co">#&gt; 81      SRN                  6466        8530</span></span>
 <span><span class="co">#&gt; 179     YKY                  8189        8345</span></span>
-<span><span class="co">#&gt; 39      NES                  5205        6153</span></span>
+<span><span class="co">#&gt; 41      NES                  5205        6153</span></span>
 <span><span class="co">#&gt; 152     WSH                  5546        5997</span></span>
 <span><span class="co">#&gt; 165     WSX                  3632        4231</span></span>
 <span><span class="co">#&gt; 115     SWB                  4412        3847</span></span>
 <span><span class="co">#&gt; 1       AFW                  2123        2341</span></span>
-<span><span class="co">#&gt; 69      SEW                  1679        1821</span></span>
-<span><span class="co">#&gt; 93      SSC                   900         926</span></span>
-<span><span class="co">#&gt; 23      BRL                    NA         709</span></span>
-<span><span class="co">#&gt; 53      PRT                   294         471</span></span>
-<span><span class="co">#&gt; 61      SES                   392         367</span></span>
-<span><span class="co">#&gt; 26      HDD                   217         266</span></span></code></pre></div>
-<p>Bristol Water (<code>BRL</code>) has totex but no revenue row:
-Ofwat’s Key Dataset 2 gives revenue and bills for South West Water
-including Bristol, under <code>SWB</code>. Add the two companies’ totex
-before setting it against that revenue. For Southern and Thames the
-figures exclude the delivery mechanism for large schemes;
-<code>notes</code> gives the revenue including it.</p>
+<span><span class="co">#&gt; 71      SEW                  1679        1821</span></span>
+<span><span class="co">#&gt; 95      SSC                   900         926</span></span>
+<span><span class="co">#&gt; 25      BRL                    NA         709</span></span>
+<span><span class="co">#&gt; 55      PRT                   294         471</span></span>
+<span><span class="co">#&gt; 63      SES                   392         367</span></span>
+<span><span class="co">#&gt; 28      HDD                   217         266</span></span></code></pre></div>
+<p>Two pairs of figures in that table do not cover the same thing:</p>
+<ul>
+<li>
+<strong>Southern and Thames.</strong> Totex includes the delivery
+mechanism, money for large schemes whose costs were not yet confirmed:
+GBP 538m for Southern and GBP 1,184m for Thames. Revenue leaves it out,
+and <code>notes</code> gives the revenue including it.</li>
+<li>
+<strong>South West and Bristol.</strong> Total revenue for the two
+is under <code>SWB</code>. Add Bristol’s totex (<code>BRL</code>) before
+setting it against that revenue.</li>
+</ul>
 <p>Values are kept in the price base in which they were published (the
 <code>price_base</code> column). PR24 figures are in 2022-23 prices
 deflated by CPIH, PR19 figures in 2017-18 prices, and older reviews in

@@ -100,9 +100,9 @@
 <span>        timevar <span class="op">=</span> <span class="st">"decided_by"</span>, direction <span class="op">=</span> <span class="st">"wide"</span><span class="op">)</span></span>
 <span><span class="co">#&gt;     company value.CMA value.Ofwat</span></span>
 <span><span class="co">#&gt; 6       ANH      9797        9647</span></span>
-<span><span class="co">#&gt; 28      NES      5190        5199</span></span>
-<span><span class="co">#&gt; 52      SEW      1740        1679</span></span>
-<span><span class="co">#&gt; 62      SRN      6646        6491</span></span>
+<span><span class="co">#&gt; 30      NES      5190        5199</span></span>
+<span><span class="co">#&gt; 54      SEW      1740        1679</span></span>
+<span><span class="co">#&gt; 64      SRN      6646        6491</span></span>
 <span><span class="co">#&gt; 120     WSX      3734        3628</span></span></code></pre></div>
 <div class="sourceCode" id="cb3"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">extra</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/tapply.html" class="external-link">tapply</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/ifelse.html" class="external-link">ifelse</a></span><span class="op">(</span><span class="va">rev</span><span class="op">$</span><span class="va">decided_by</span> <span class="op">==</span> <span class="st">"CMA"</span>, <span class="fl">1</span>, <span class="op">-</span><span class="fl">1</span><span class="op">)</span> <span class="op">*</span> <span class="va">rev</span><span class="op">$</span><span class="va">value</span>, <span class="va">rev</span><span class="op">$</span><span class="va">company</span>, <span class="va">sum</span><span class="op">)</span></span>
@@ -115,7 +115,7 @@
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">pmax</a></span><span class="op">(</span><span class="va">extra</span>, <span class="fl">0</span><span class="op">)</span> <span class="op">+</span> <span class="fl">3</span>, <span class="va">bar</span>, <span class="va">extra</span>, adj <span class="op">=</span> <span class="fl">0</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/title.html" class="external-link">title</a></span><span class="op">(</span><span class="st">"Change in allowed revenue after appeal"</span>, adj <span class="op">=</span> <span class="fl">0</span>, font.main <span class="op">=</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p><img src="reference/figures/README-extra-1.png" alt="Bar chart of the change in allowed revenue for 2025 to 2030 after appeal, in GBP million: Southern 155, Anglian 150, Wessex 106, South East 61 and Northumbrian minus 9."></p>
-<p>The five companies gained GBP 463m between them, which the CMA put at 17% of what they had sought. Northumbrian came out slightly below Ofwat: the CMA allowed it less for base costs, and moved its Suffolk network scheme into a gated process, where it can apply for the funding later.</p>
+<p>The five companies gained GBP 463m between them, which the CMA put at 17% of what they had sought. (The CMA’s own table has South East at 62: it subtracts before it rounds.) Northumbrian came out slightly below Ofwat: the CMA allowed it less for base costs, and moved its Suffolk network scheme into a gated process, where it can apply for the funding later.</p>
 </div>
 <div class="section level3">
 <h3 id="id_2-which-companies-did-ofwats-cost-models-find-most-efficient">2. Which companies did Ofwat’s cost models find most efficient?<a class="anchor" aria-label="anchor" href="#id_2-which-companies-did-ofwats-cost-models-find-most-efficient"></a>
@@ -255,7 +255,7 @@
 </tr>
 <tr>
 <td><code><a href="reference/ofwat_company_events.html">ofwat_company_events()</a></code></td>
-<td>Mergers, new names and changes of owner since 2000</td>
+<td>Mergers, new names and takeovers by the owner of another water company, since 2000</td>
 </tr>
 <tr>
 <td><code><a href="reference/ofwat_sources.html">ofwat_sources()</a></code></td>

@@ -37,15 +37,15 @@ of inflation, so check the price base before you compare them.
 ## How is this different from what already exists?
 
 No other package on CRAN covers Ofwat’s price reviews, and Ofwat
-publishes the figures as reports and workbooks. The alternative is to
-find the right volume, copy the table by hand and note which prices it
-uses.
+publishes the figures as reports and workbooks. Without a package, you
+have to find the right volume, copy the table by hand and note which
+prices it uses.
 
-Nothing is downloaded when you use this package: the tables come with
-it. They were read from the published documents by scripts, and checked
-against the totals those documents print. Ofwat’s 43 cost models for the
-2024 review were also run again on the data, as a test that the data are
-complete.
+We built `ofwat` with the tables already in it, so there is nothing to
+download. They were read from the published documents by scripts, and
+checked against the totals those documents print. Ofwat’s 43 cost models
+for the 2024 review were also run again on the data, as a test that the
+data are complete.
 
 ## Installation
 

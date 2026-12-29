@@ -489,6 +489,9 @@ parse_efficiency <- function(area, path, source_id) {
   if (area == "bioresources") cols <- which(ef[code_row, ] == "BR")[1]
   lv <- pr24_eff_levels[[area]]
   period <- paste(parse_eff_years(path), collapse = " to ")
+  # Company codes are in column B of every workbook. The retail sheet is read
+  # without its empty column A, so its positions are one short.
+  col_letter <- function(j) LETTERS[j + 2 - co_col]
   out <- lapply(seq_len(nrow(lv)), function(i) {
     hits <- cols[grepl(lv$code[i], ef[code_row, cols])]
     j <- hits[lv$occurrence[i]]
@@ -499,7 +502,7 @@ parse_efficiency <- function(area, path, source_id) {
       efficiency_score = as.numeric(ef[rows, j]),
       catch_up = lv$catch_up[i],
       location = sprintf("Sheet 'Efficiency', unsorted efficiency table (rows %d to %d), column %s ('%s')",
-                         min(rows), max(rows), LETTERS[j], ef[code_row, j])
+                         min(rows), max(rows), col_letter(j), ef[code_row, j])
     )
   })
   out <- do.call(rbind, out)

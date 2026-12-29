@@ -4,15 +4,13 @@
 
 # ofwat
 
-[![CRAN
-status](https://www.r-pkg.org/badges/version/ofwat)](https://CRAN.R-project.org/package=ofwat)
 [![R-CMD-check](https://github.com/charlescoverdale/ofwat/actions/workflows/R-CMD-check.yaml/badge.svg)](https://github.com/charlescoverdale/ofwat/actions/workflows/R-CMD-check.yaml)
 [![License:
 MIT](https://img.shields.io/badge/License-MIT-blue.svg)](https://opensource.org/licenses/MIT)
 
 **ofwat** holds the figures that decide water bills in England and
-Wales: what each company may spend, charge and earn, with the page each
-number came from.
+Wales: what each company may spend, charge and earn, with the place in
+the source that each number came from.
 
 ## Who decides your water bill?
 
@@ -30,26 +28,28 @@ it runs a price review, and sets three things for each company:
 
 A company that rejects the result can appeal. The Competition Commission
 heard appeals until 2014, and the Competition and Markets Authority
-(CMA) has heard them since. Bristol Water appealed in 2010 and 2015,
-four companies did in 2020, and five in 2025.
+(CMA) has heard them since. There have been appeals in four years from
+2010 on: by Bristol Water in 2010 and 2015, by four companies in 2020,
+and by five in 2025.
 
 The figures are public, but hard to use. They sit in PDF tables spread
 over several volumes, and in large workbooks. Older reviews use a
 different measure of inflation, so the numbers can’t be compared as they
-stand. `ofwat` collects them in tidy tables, and records the document,
-table and page behind each one.
+stand. `ofwat` collects them in tidy tables, and records the document
+behind each one, and the page, table or cell.
 
-The government plans to abolish Ofwat and create a single water
-regulator ([A new vision for
-water](https://www.gov.uk/government/publications/a-new-vision-for-water-white-paper/a-new-vision-for-water),
-2026). Every figure says who decided it, so a successor’s decisions can
-sit next to Ofwat’s.
+A government white paper of January 2026 plans to abolish Ofwat and
+create a single water regulator for England ([A new vision for
+water](https://www.gov.uk/government/publications/a-new-vision-for-water-white-paper/a-new-vision-for-water)).
+Every figure says who decided it, so a successor’s decisions can sit
+next to Ofwat’s.
 
 ## How is this different from what already exists?
 
-No other package on CRAN covers Ofwat’s price reviews, and Ofwat has no
-data service that code can call. The alternative is to find the right
-volume, copy the table by hand and note which prices it uses.
+No other package on CRAN covers Ofwat’s price reviews, and Ofwat
+publishes the figures as reports and workbooks. The alternative is to
+find the right volume, copy the table by hand and note which prices it
+uses.
 
 Nothing is downloaded when you use this package: the tables come with
 it. They were read from the published documents by scripts, and checked
@@ -213,9 +213,9 @@ company.
 
 ### Good to know
 
-- **Which companies are covered?** Every company for PR24. For PR19 and
-  earlier, only the companies that appealed, because the figures come
-  from the appeal reports.
+- **Which companies are covered?** All the regional companies for PR24,
+  but not the small local ones. For PR19 and earlier, only the companies
+  that appealed, because the figures come from the appeal reports.
 
 | Review | Years | Appeals decided by | Prices |
 |----|----|----|----|

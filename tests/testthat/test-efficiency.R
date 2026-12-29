@@ -74,6 +74,18 @@ test_that("the benchmark is the upper quartile of the triangulated scores", {
   expect_equal(nrow(e[e$area == "wastewater", ]), 10)
 })
 
+test_that("a score's location names its own column of the workbook", {
+  # 'Efficiency' sheets, headings two rows above the first company. In CA12 the
+  # retail scores run from column C (RDC) to column G (Triangulated).
+  e <- unique(ofwat_efficiency()[, c("area", "level", "location")])
+  col <- sub(".*column ([A-Z]) .*", "\\1", e$location)
+  expect_equal(stats::setNames(col, e$level)[e$area == "retail"],
+               c(RDC = "C", ROC = "D", RDC_ROC = "E", RTC = "F", residential_retail = "G"))
+  expect_equal(col[e$area == "water"], c("C", "D", "E", "H"))
+  expect_equal(col[e$area == "wastewater"], c("C", "D", "E", "F", "G"))
+  expect_equal(col[e$area == "bioresources"], "D")
+})
+
 test_that("arguments are checked", {
   expect_error(ofwat_efficiency(catch_up = NA), "catch_up")
   expect_error(ofwat_efficiency(catch_up = "yes"), "catch_up")

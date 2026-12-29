@@ -92,11 +92,28 @@ test_that("retail totex covers all retail and Bristol is apart from South West",
                     "retail", "appointee"))
   expect_true(all(grepl("Excludes Bristol Water", tx$notes[tx$company == "SWB"])))
   expect_equal(sum(grepl("Excludes Bristol Water", d$notes)), sum(tx$company == "SWB") +
-                 sum(d$company == "SWB" & d$metric %in% c("totex_base", "totex_enhancement")))
+                 sum(d$company == "SWB" & d$metric %in% c("totex_base", "totex_enhancement")) +
+                 2) # revenue from the two water controls
   # The controls add up to the appointee total.
   parts <- tx[tx$price_control != "appointee", ]
   all <- tx[tx$price_control == "appointee", ]
   expect_equal(as.vector(tapply(parts$value, parts$company, sum)[all$company]), all$value)
+})
+
+test_that("the notes say where the delivery mechanism is counted", {
+  # Expenditure allowances summary tables, sheet 'Allow by cost sharing category'
+  d <- ofwat_determinations("PR24", c("SRN", "TMS"), decided_by = "Ofwat")
+  d <- d[d$stage == "final_determination", ]
+  tx <- d[d$metric %in% c("totex", "totex_enhancement") & d$price_control == "appointee", ]
+  expect_match(tx$notes[tx$company == "SRN"], "Includes the delivery mechanism (GBP 537.7m", fixed = TRUE)
+  expect_match(tx$notes[tx$company == "TMS"], "Includes the delivery mechanism (GBP 1183.7m", fixed = TRUE)
+  expect_match(d$notes[d$metric %in% c("allowed_revenue", "average_bill")], "Excludes the delivery mechanism")
+  expect_no_match(d$notes[d$metric == "totex_base"], "delivery mechanism")
+})
+
+test_that("an empty filter is an error", {
+  expect_error(ofwat_determinations(company = character(0)), "is empty", class = "ofwat_bad_input")
+  expect_error(ofwat_wacc(review = character(0)), "is empty", class = "ofwat_bad_input")
 })
 
 test_that("the CMA's PR24 increase splits as its report says", {
@@ -123,8 +140,24 @@ test_that("Ofwat's PR24 figures cover all 17 companies and add up", {
   appt <- rev[rev$price_control == "appointee", ]
   parts <- rev[rev$price_control %in% c("wholesale", "residential_retail", "business_retail"), ]
   expect_equal(as.vector(tapply(parts$value, parts$company, sum)[appt$company]), appt$value)
-  # Bristol Water's revenue and bills sit under South West Water.
-  expect_false("BRL" %in% rev$company)
+  # Bristol Water's total revenue and bills sit under South West Water, and its
+  # two wholesale water controls under its own code.
+  brl <- rev[rev$company == "BRL", ]
+  expect_setequal(brl$price_control, c("water_resources", "water_network_plus"))
+  # South West Water's performance report for 2025-26, table 2M: water resources
+  # is 17.7% of the two caps in the Bristol area (page 235) and 13.0% in the
+  # South West area (page 145)
+  share <- function(co) {
+    x <- rev[rev$company == co & rev$price_control %in% brl$price_control, ]
+    x$value[x$price_control == "water_resources"] / sum(x$value)
+  }
+  expect_equal(share("BRL"), 24.316 / (24.316 + 113.133), tolerance = 0.005)
+  expect_equal(share("SWB"), 46.235 / (46.235 + 309.464), tolerance = 0.005)
+  # The controls add up to wholesale revenue, Bristol's to South West's.
+  controls <- rev[!rev$price_control %in% c("appointee", "wholesale", "residential_retail", "business_retail"), ]
+  whole <- rev[rev$price_control == "wholesale", ]
+  owner <- ifelse(controls$company == "BRL", "SWB", controls$company)
+  expect_equal(as.vector(tapply(controls$value, owner, sum)[whole$company]), whole$value)
   bills <- d[d$metric == "average_bill", ]
   amp <- bills[bills$period == "2025-30", ]
   ann <- bills[bills$period != "2025-30", ]

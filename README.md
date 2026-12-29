@@ -83,9 +83,9 @@ reshape(rev[, c("company", "decided_by", "value")], idvar = "company",
         timevar = "decided_by", direction = "wide")
 #>     company value.CMA value.Ofwat
 #> 6       ANH      9797        9647
-#> 28      NES      5190        5199
-#> 52      SEW      1740        1679
-#> 62      SRN      6646        6491
+#> 30      NES      5190        5199
+#> 54      SEW      1740        1679
+#> 64      SRN      6646        6491
 #> 120     WSX      3734        3628
 ```
 
@@ -104,9 +104,11 @@ title("Change in allowed revenue after appeal", adj = 0, font.main = 1)
 <img src="man/figures/README-extra-1.png" alt="Bar chart of the change in allowed revenue for 2025 to 2030 after appeal, in GBP million: Southern 155, Anglian 150, Wessex 106, South East 61 and Northumbrian minus 9."  />
 
 The five companies gained GBP 463m between them, which the CMA put at
-17% of what they had sought. Northumbrian came out slightly below Ofwat:
-the CMA allowed it less for base costs, and moved its Suffolk network
-scheme into a gated process, where it can apply for the funding later.
+17% of what they had sought. (The CMA’s own table has South East at 62:
+it subtracts before it rounds.) Northumbrian came out slightly below
+Ofwat: the CMA allowed it less for base costs, and moved its Suffolk
+network scheme into a gated process, where it can apply for the funding
+later.
 
 ### 2. Which companies did Ofwat’s cost models find most efficient?
 
@@ -208,7 +210,7 @@ company.
 | Function | What it gives |
 |----|----|
 | `ofwat_companies()` | The 16 regional companies, and Bristol Water: codes, legal names, region and owner |
-| `ofwat_company_events()` | Mergers, new names and changes of owner since 2000 |
+| `ofwat_company_events()` | Mergers, new names and takeovers by the owner of another water company, since 2000 |
 | `ofwat_sources()` | The document behind every figure, with its address, date and licence |
 
 ### Good to know

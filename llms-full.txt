@@ -234,7 +234,7 @@ A data frame with one row per value and columns:
 - `decided_by`: Body that made the decision.
 - `stage`: `"final_determination"`, `"final_determination_updated"` (Ofwat's determination after later adjustments, as reported by the CMA) or `"redetermination"`.
 - `company`: Ofwat company code.
-- `price_control`: `"appointee"`, `"wholesale"`, a wholesale control (`"water_resources"`, `"water_network_plus"`, `"wastewater_network_plus"`, `"bioresources"`, `"additional_control_1"`, `"additional_control_2"`), a retail control (`"residential_retail"`, `"business_retail"`) or, for PR24 totex, `"wholesale_water"` (water resources and water network plus together) and `"retail"` (residential and non-household together).
+- `price_control`: `"appointee"`, `"wholesale"`, a wholesale control (`"water_resources"`, `"water_network_plus"`, `"wastewater_network_plus"`, `"bioresources"`, `"thames_tideway_tunnel"`), a retail control (`"residential_retail"`, `"business_retail"`) or, for PR24 totex, `"wholesale_water"` (water resources and water network plus together) and `"retail"` (residential and non-household together).
 - `metric`: What the value measures.
 - `period`: Price control period (for example `"2025-30"`) or, for annual values, the charging year (for example `"2011-12"`).
 - `value`: The value.

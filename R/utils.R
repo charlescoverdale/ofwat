@@ -31,6 +31,12 @@
     cli::cli_abort("{.arg {arg}} must be a character vector without missing values.",
                    class = "ofwat_bad_input")
   }
+  if (!length(values)) {
+    cli::cli_abort(c(
+      "{.arg {arg}} is empty.",
+      "i" = "Leave it out, or set it to {.code NULL}, for every value."
+    ), class = "ofwat_bad_input")
+  }
   values <- trimws(values)
   bad <- unique(values[!toupper(values) %in% toupper(valid)])
   if (length(bad)) {

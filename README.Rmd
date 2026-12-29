@@ -85,7 +85,7 @@ title("Change in allowed revenue after appeal", adj = 0, font.main = 1)
 stopifnot(identical(as.numeric(extra), c(-9, 61, 106, 150, 155)))
 ```
 
-The five companies gained GBP `r uplift`m between them, which the CMA put at 17% of what they had sought. Northumbrian came out slightly below Ofwat: the CMA allowed it less for base costs, and moved its Suffolk network scheme into a gated process, where it can apply for the funding later.
+The five companies gained GBP `r uplift`m between them, which the CMA put at 17% of what they had sought. (The CMA's own table has South East at 62: it subtracts before it rounds.) Northumbrian came out slightly below Ofwat: the CMA allowed it less for base costs, and moved its Suffolk network scheme into a gated process, where it can apply for the funding later.
 
 ### 2. Which companies did Ofwat's cost models find most efficient?
 
@@ -149,7 +149,7 @@ Pennon bought Bristol Water in 2021 and moved its business into South West Water
 | Function | What it gives |
 |---|---|
 | `ofwat_companies()` | The 16 regional companies, and Bristol Water: codes, legal names, region and owner |
-| `ofwat_company_events()` | Mergers, new names and changes of owner since 2000 |
+| `ofwat_company_events()` | Mergers, new names and takeovers by the owner of another water company, since 2000 |
 | `ofwat_sources()` | The document behind every figure, with its address, date and licence |
 
 ### Good to know

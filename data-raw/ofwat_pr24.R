@@ -9,13 +9,19 @@
 #
 # Southern Water and Thames Water each appear twice in Key Dataset 2, with
 # and without the delivery mechanism for large schemes whose costs were not
-# yet confirmed. The rows here exclude it, as the CMA does for Southern;
-# the note on each row gives the figure including it.
+# yet confirmed. The revenue and bill rows here exclude it, as the CMA does for
+# Southern; the note gives the figure including it. The expenditure tables
+# include it: see pr24_delivery_mechanism().
 #
-# Key Dataset 2 gives revenue and bills for South West Water including
-# Bristol Water (acronym 'SBB'), one appointee, and none for the two
-# separately; those rows are kept under SWB with a note. The expenditure
-# tables keep SWB and BRL apart, and the note on SWB's rows says so.
+# Key Dataset 2 has one block for South West Water including Bristol Water
+# (acronym 'SBB'), one appointee. Its totals, retail and bills cover both and
+# are kept under SWB with a note. Its two additional controls are Bristol
+# Water's own: see bristol_controls. The expenditure tables keep SWB and BRL
+# apart, and the note on SWB's rows says so.
+#
+# Thames Water's additional control is the Thames Tideway Tunnel. Sheet
+# 'Wastewater Enhancement Allowanc' of Key Dataset 2 calls it 'Additional
+# Control TTT', with the same reference, ADDN1.
 #
 # Needs readxl (not a package dependency). Uses read_sheet() and
 # cost_company() from ofwat_pr24_cost.R.
@@ -35,6 +41,34 @@ pr24_exp_controls <- c(
   "Retail" = "retail", # residential and non-household retail together
   "Total" = "appointee"
 )
+
+# The delivery mechanism in Ofwat's enhancement allowances, after frontier
+# shift and real price effects, for the companies that have one. The CMA says
+# the same of Southern: PR24 final determinations, Volume 5, Figure 13.2, note 2.
+pr24_delivery_mechanism <- function(enhancement) {
+  m <- read_sheet(fetch_source("ofwat_pr24_expenditure_tables"), "Allow by cost sharing category")
+  h <- which(m[, 2] == "Company")[1]
+  j <- which(startsWith(m[h, ], "Delivery mechanism allowance"))
+  total <- which(m[h, ] == "Total")
+  stopifnot(length(j) == 1, length(total) == 1, startsWith(m[h - 2, 2], "ENHANCEMENT"))
+  rows <- setdiff(which(nzchar(m[, j]) & m[, j] != "0"), h)
+  rows <- rows[rows > h & rows < h + 18 & m[rows, 2] != "Total"]
+  out <- stats::setNames(as.numeric(m[rows, j]),
+                         c("Southern Water" = "SRN", "Thames Water" = "TMS")[m[rows, 2]])
+  # It is part of the total that Table 54 gives
+  stopifnot(setequal(names(out), c("SRN", "TMS")),
+            max(abs(as.numeric(m[rows, total]) - enhancement[names(out)])) < 1e-6)
+  out
+}
+
+# South West Water's two additional controls in Key Dataset 2 are Bristol
+# Water's water resources and water network plus controls. Its annual
+# performance report for 2025-26 has a table 2M for each area, with the first
+# year's revenue cap in that year's prices (pages 145 and 235 of the PDF,
+# https://www.bristolwater.co.uk/hubfs/SBB_APR_2026.pdf). All four caps are
+# the same multiple, about 1.115, of the 2022-23 price figures in Key Dataset 2.
+bristol_controls <- c(ADDN1 = "water_resources", ADDN2 = "water_network_plus")
+sbb_caps_2025_26 <- c(WR = 46.235, WN = 309.464, ADDN1 = 24.316, ADDN2 = 113.133)
 
 parse_pr24_expenditure <- function() {
   path <- fetch_source("ofwat_pr24_expenditure_tables")
@@ -112,6 +146,11 @@ parse_pr24_key_dataset_2 <- function() {
     as.numeric(m[r, col])
   }
 
+  inflation <- sbb_caps_2025_26 / vapply(names(sbb_caps_2025_26), function(s) {
+    val("SBB", paste0("C_PR24FM_RR10_012", s, "_PR24"), col_yr[1])
+  }, numeric(1))
+  stopifnot(diff(range(inflation)) < 0.0025, all(inflation > 1.11, inflation < 1.12))
+
   rev <- list(); bills <- list()
   for (i in seq_along(companies)) {
     co <- companies[i]; a <- acr[i]
@@ -129,6 +168,7 @@ parse_pr24_key_dataset_2 <- function() {
     )
     keep <- v != 0 | names(v) == "TOT"
     note <- NA_character_
+    s <- names(v)[keep]
     if (co %in% names(dm)) {
       with_dm <- val(co, "C_PR24FM_RR10_001TOT_PR24", col_amp)
       note <- sprintf(paste("Excludes the delivery mechanism; including it, appointee",
@@ -136,21 +176,35 @@ parse_pr24_key_dataset_2 <- function() {
                       with_dm, co)
     }
     if (co == "SWB") {
-      note <- paste("South West Water including Bristol Water (one appointee; Key Dataset 2",
-                    "acronym 'SBB'). No separate figure for Bristol Water.")
+      note <- ifelse(
+        s %in% c("TOT", "WT", "RR", "RB"),
+        "South West Water including Bristol Water (one appointee; Key Dataset 2 acronym 'SBB').",
+        ifelse(s %in% names(bristol_controls),
+               paste0("Key Dataset 2 calls this South West Water's additional control ",
+                      sub("ADDN", "", s), ". It matches Bristol Water's ",
+                      gsub("_", " ", bristol_controls[s]), " control in table 2M of South West ",
+                      "Water's annual performance report for 2025-26."),
+               ifelse(s %in% c("WR", "WN"),
+                      "Excludes Bristol Water, whose control has its own row (BRL).", NA)))
     }
     if (co %in% names(dm)) {
-      note <- ifelse(names(v)[keep] == "TOT", note, "Excludes the delivery mechanism.")
+      note <- ifelse(s == "TOT", note, "Excludes the delivery mechanism.")
+    }
+    control <- unname(pr24_rev_refs[s])
+    if (co == "TMS") {
+      control[s == "ADDN1"] <- "thames_tideway_tunnel"
+      note[s == "ADDN1"] <- paste(note[s == "ADDN1"], "Key Dataset 2 calls this additional control 1.")
+    }
+    own <- rep(co, length(s))
+    if (co == "SWB") {
+      own[s %in% names(bristol_controls)] <- "BRL"
+      control[s %in% names(bristol_controls)] <- bristol_controls[s[s %in% names(bristol_controls)]]
     }
     rev[[i]] <- data.frame(
-      company = co, price_control = unname(pr24_rev_refs[names(v)[keep]]),
-      value = unname(v[keep]),
+      company = own, price_control = control, value = unname(v[keep]),
       location = sprintf("Sheet 'F_Inputs', acronym '%s', reference 'C_PR24FM_RR10_001%s_PR24', column '2025-30'",
-                         a, names(v)[keep]),
-      notes = ifelse(grepl("^ADDN", names(v)[keep]),
-                     trimws(paste(ifelse(is.na(note), "", note),
-                                  "Key Dataset 2 labels this only as an additional control.")),
-                     note)
+                         a, s),
+      notes = note
     )
     b <- vapply(col_yr, function(j) val(a, "C_PR24FM_RR14_001_PR24", j), numeric(1))
     bill_note <- if (co %in% names(dm)) "Excludes the delivery mechanism." else
@@ -181,6 +235,12 @@ build_ofwat_pr24 <- function() {
   ex_notes <- ifelse(ex$company == "SWB",
                      paste(exp_note, "Excludes Bristol Water, which has its own rows (BRL)."),
                      exp_note)
+  appointee <- ex$metric == "totex_enhancement" & ex$price_control == "appointee"
+  dm <- pr24_delivery_mechanism(stats::setNames(ex$value[appointee], ex$company[appointee]))
+  with_dm <- ex$company %in% names(dm) & ex$metric != "totex_base" & ex$price_control != "retail"
+  ex_notes[with_dm] <- paste(ex_notes[with_dm], sprintf(
+    "Includes the delivery mechanism (GBP %.1fm over all controls), which the revenue rows exclude.",
+    dm[ex$company[with_dm]]))
   bill_base <- paste("Average household bill (wholesale and residential retail) before",
                      "inflation, from Ofwat's financial model.")
   det <- rbind(

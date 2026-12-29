@@ -39,7 +39,7 @@ test_that("filters work", {
   expect_true(all(ofwat_companies(type = "WoC")$type == "WoC"))
   expect_equal(ofwat_companies(factor(c("TMS", "ANH")))$code, c("ANH", "TMS"))
   expect_equal(ofwat_companies(" anh ")$code, "ANH")
-  expect_equal(nrow(ofwat_companies(character(0))), 0)
+  expect_error(ofwat_companies(character(0)), "is empty", class = "ofwat_bad_input")
 })
 
 test_that("bad arguments are errors", {

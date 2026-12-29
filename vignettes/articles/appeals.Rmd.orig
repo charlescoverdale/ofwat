@@ -445,8 +445,9 @@ ggplot(long, aes(value, name, fill = what)) +
   theme(panel.grid.major.y = element_blank())
 ```
 
-The other GBP `r sum(enh$increase) - sum(enh$gated)`m is confirmed, and the
-CMA's tables show where it comes from:
+The other GBP `r sum(enh$increase) - sum(enh$gated)`m or so is confirmed. It is a
+rough figure, because the gated amounts are before frontier shift and the
+increase is after it. The CMA's tables show where it comes from:
 
 ```{r confirmed-data}
 # CMA (2026), Volume 5, Tables 10.2 to 14.2, GBP m. Changes to modelling and

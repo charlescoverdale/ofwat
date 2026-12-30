@@ -214,7 +214,10 @@ Two pairs of figures in that table do not cover the same thing:
 - **Southern and Thames.** Totex includes the delivery mechanism, money
   for large schemes whose costs were not yet confirmed: GBP 538m for
   Southern and GBP 1,184m for Thames. Revenue leaves it out, and `notes`
-  gives the revenue including it.
+  gives the revenue including it. That is Ofwat’s determination of
+  December 2024. By the time of its updated figures and the CMA’s, about
+  GBP 392m of Southern’s had moved into the allowances, and so into
+  revenue. About GBP 155m was still outside.
 - **South West and Bristol.** Total revenue for the two is under `SWB`.
   Add Bristol’s totex (`BRL`) before setting it against that revenue.
 

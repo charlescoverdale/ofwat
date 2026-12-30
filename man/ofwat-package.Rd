@@ -13,8 +13,6 @@ sewerage companies of England and Wales.
 \itemize{
 \item \code{\link[=ofwat_companies]{ofwat_companies()}}: the regulated companies, their Ofwat codes and
 types.
-\item \code{\link[=ofwat_company_events]{ofwat_company_events()}}: mergers, renames and acquisitions among
-them.
 \item \code{\link[=ofwat_determinations]{ofwat_determinations()}}: headline values from price determinations
 and redeterminations.
 \item \code{\link[=ofwat_wacc]{ofwat_wacc()}}: the allowed return on capital and its components.

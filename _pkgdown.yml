@@ -18,7 +18,6 @@ reference:
     desc: "The water companies of England and Wales and how they came to be"
     contents:
       - ofwat_companies
-      - ofwat_company_events
 
   - title: "Price determinations"
     desc: "Allowed revenue, totex, bills and the allowed return, by review"

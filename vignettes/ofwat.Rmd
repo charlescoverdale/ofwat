@@ -33,7 +33,6 @@ from the source documents, and every value records where it came from.
 | Function | Returns |
 |---|---|
 | `ofwat_companies()` | The regulated companies, with Ofwat codes, type and owner |
-| `ofwat_company_events()` | Licence mergers, renames and acquisitions since 2000 |
 | `ofwat_determinations()` | Totex, allowed revenue, average bills and price limits |
 | `ofwat_wacc()` | The allowed return on capital and its components |
 | `ofwat_cost_panel()` | The panel behind Ofwat's PR24 base cost models |
@@ -67,14 +66,6 @@ is kept as a former company:
 ```{r}
 bristol <- ofwat_companies("BRL", active = FALSE)
 bristol[, c("code", "legal_name", "successor")]
-```
-
-`ofwat_company_events()` dates each merger, so older data can be matched
-to today's companies:
-
-```{r}
-ev <- ofwat_company_events(event = "licence merger")
-ev[, c("date", "code", "companies")]
 ```
 
 ## Determinations: Ofwat and the CMA side by side
@@ -273,9 +264,8 @@ src <- ofwat_sources()
 src[, c("source_id", "publisher", "published", "licence")]
 ```
 
-Company facts carry their own source URLs (`company_url`, `owner_url` and,
-for events, `source_url`), and the date each owner was last confirmed
-(`owner_as_of`).
+Company facts carry their own source URLs (`company_url` and `owner_url`),
+and the date each owner was last confirmed (`owner_as_of`).
 
 ## Vintage and updates
 

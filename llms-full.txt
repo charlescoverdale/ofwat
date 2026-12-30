@@ -112,47 +112,6 @@ ofwat_companies("BRL", active = FALSE)[, c("code", "name", "successor")]
 
 ---
 
-## `ofwat_company_events()`
-
-**Mergers, renames and acquisitions among the water companies**
-
-Returns the dated history behind the current set of appointees: licence mergers (one appointee taking over another's area), licence variations, renames of an appointed company (including a change between PLC and Limited), and acquisitions of an appointee's group by the owner of another water company. It explains why older data use codes or names that no longer appear in `ofwat_companies()`.
-
-**Usage**
-
-```r
-ofwat_company_events(code = NULL, event = NULL)
-```
-
-**Arguments**
-
-- `code`: Optional. Ofwat company codes. Keeps every event that concerns any of them.
-- `event`: Optional. One or more of `"licence merger"`, `"licence variation"`, `"rename"` and `"acquisition"`.
-
-**Returns**
-
-A data frame with one row per event and columns:
-
-- `date`: Date of the event, `"YYYY-MM-DD"`.
-- `event`: Type of event.
-- `code`: Codes in `ofwat_companies()` of the companies concerned, separated by `"; "`.
-- `companies`: Companies involved, by their names at the time; for a rename, the old name and then the new one.
-- `description`: What happened.
-- `source_url`: Document the date is taken from.
-- `retrieved`: Date the source was checked.
-
-**Example**
-
-```r
-ev <- ofwat_company_events()
-ev[, c("date", "event", "code", "companies")]
-
-# How Affinity Water was put together
-ofwat_company_events("AFW")[, c("date", "event", "description")]
-```
-
----
-
 ## `ofwat_cost_panel()`
 
 **PR24 base cost modelling panel**
@@ -311,7 +270,7 @@ e[order(e$efficiency_score), c("company", "efficiency_score", "benchmark")]
 
 **Provenance of the bundled data**
 
-Returns one row per source document used by the package: publisher, title, publication date, download URL, file name, retrieval date, licence and SHA-256 checksum of the file the values were taken from. Each data row in `ofwat_determinations()`, `ofwat_wacc()`, `ofwat_companies()`, `ofwat_cost_panel()`, `ofwat_benchmark()` and `ofwat_efficiency()` carries a `source_id` that matches this table; determinations, allowed returns, coefficients and efficiency scores also carry a `location` naming the table, row, column and page, or the sheet and column of a workbook. Company facts and events carry their own source URLs.
+Returns one row per source document used by the package: publisher, title, publication date, download URL, file name, retrieval date, licence and SHA-256 checksum of the file the values were taken from. Each data row in `ofwat_determinations()`, `ofwat_wacc()`, `ofwat_companies()`, `ofwat_cost_panel()`, `ofwat_benchmark()` and `ofwat_efficiency()` carries a `source_id` that matches this table; determinations, allowed returns, coefficients and efficiency scores also carry a `location` naming the table, row, column and page, or the sheet and column of a workbook. Company facts carry their own source URLs.
 
 **Usage**
 

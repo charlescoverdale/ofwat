@@ -8,8 +8,8 @@
 #' [ofwat_efficiency()] carries a `source_id` that matches this table;
 #' determinations, allowed returns, coefficients and efficiency scores also
 #' carry a `location` naming the table, row, column and page, or the sheet
-#' and column of a workbook. Company facts and events carry their own
-#' source URLs.
+#' and column of a workbook. Company facts carry their own source
+#' URLs.
 #'
 #' The data are curated snapshots, rebuilt by hand when sources change.
 #' The `retrieved` date is the vintage of each document.

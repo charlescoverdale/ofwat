@@ -1,9 +1,7 @@
-# Company register and company history.
+# Company register.
 #
-# Both tables are curated by hand in data-raw/: companies.csv has one row
-# per Ofwat appointee, current and former, and company_events.csv one row
-# per licence merger, variation, rename or acquisition by another water
-# group. Every row carries the URL of its source. This script checks:
+# The table is curated by hand: data-raw/companies.csv has one row per Ofwat
+# appointee, current and former, with the URL of its source. This script checks:
 #
 # * each code and legal name against the CMA's PR24 glossary, which lists
 #   the company acronyms in Ofwat's PR24 glossary;
@@ -68,21 +66,4 @@ build_companies <- function() {
 
   attr(co, "source_ids") <- c(unique(co$source_id), "cma_pr19_final")
   co
-}
-
-build_company_events <- function(companies) {
-  ev <- utils::read.csv(file.path("data-raw", "company_events.csv"), stringsAsFactors = FALSE,
-                        na.strings = "", encoding = "UTF-8")
-  need <- c("date", "event", "code", "companies", "description", "source_url", "retrieved")
-  if (!identical(names(ev), need)) stop("data-raw/company_events.csv columns are not as expected.")
-  codes <- unlist(strsplit(ev$code, "; ", fixed = TRUE))
-  stopifnot(
-    !anyNA(ev),
-    !anyNA(as.Date(ev$date)),
-    all(ev$event %in% c("licence merger", "licence variation", "rename", "acquisition")),
-    all(codes %in% companies$code),
-    all(grepl("^https://", ev$source_url)),
-    !anyDuplicated(ev[, c("date", "event", "companies")])
-  )
-  ev[order(ev$date, ev$code), ]
 }

@@ -43,7 +43,6 @@ write_table(cost$efficiency, "efficiency")
 
 comp <- build_companies()
 write_table(comp, "companies")
-write_table(build_company_events(comp), "company_events")
 
 # Provenance: one row per document, with the datasets that use it.
 reg <- read_register()

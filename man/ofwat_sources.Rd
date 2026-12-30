@@ -25,8 +25,8 @@ Each data row in \code{\link[=ofwat_determinations]{ofwat_determinations()}}, \c
 \code{\link[=ofwat_efficiency]{ofwat_efficiency()}} carries a \code{source_id} that matches this table;
 determinations, allowed returns, coefficients and efficiency scores also
 carry a \code{location} naming the table, row, column and page, or the sheet
-and column of a workbook. Company facts and events carry their own
-source URLs.
+and column of a workbook. Company facts carry their own source
+URLs.
 }
 \details{
 The data are curated snapshots, rebuilt by hand when sources change.

@@ -5,8 +5,6 @@
 #'
 #' * [ofwat_companies()]: the regulated companies, their Ofwat codes and
 #'   types.
-#' * [ofwat_company_events()]: mergers, renames and acquisitions among
-#'   them.
 #' * [ofwat_determinations()]: headline values from price determinations
 #'   and redeterminations.
 #' * [ofwat_wacc()]: the allowed return on capital and its components.

@@ -4,6 +4,11 @@ Every bundled table was checked again against its source. The figures in
 `ofwat_determinations()`, `ofwat_wacc()` and `ofwat_cost_panel()` have not
 changed; some of what the package said about them was wrong.
 
+## Removed
+
+* `ofwat_company_events()`, a list of mergers and renames. `ofwat_companies(active =
+  FALSE)` still has Bristol Water with the company it merged into.
+
 ## Corrections
 
 * The help and the README said that Ofwat's allowed return applies across the sector.
@@ -49,19 +54,13 @@ changed; some of what the package said about them was wrong.
   `"residential_retail"`. Notes on South West Water's totex say that it leaves
   out Bristol Water, while its revenue and bills do not.
 * In `ofwat_companies()`, Southern Water's owner is up to date (Sandstone Bidco
-  Limited, since July 2025) and so is Affinity Water's population. In
-  `ofwat_company_events()`, the company that merged into Yorkshire Water in
-  2000 was The York Waterworks Limited.
+  Limited, since July 2025) and so is Affinity Water's population.
 
 ## New
 
 * `ofwat_benchmark()` gains `group_weight`, the weight of each cost group in
   the modelled cost of its area. With it, the efficiency scores can be rebuilt
   from the bundled tables; the tests do so for all of them.
-* `ofwat_company_events()` gains eleven events, among them the acquisitions of
-  South East Water by the owners of Mid Kent Water (2006) and of Cambridge
-  Water by South Staffordshire Plc (2011), and the transfer of Bournemouth
-  Water to South West Water (2016).
 * Filters accept factors, and are checked against the whole table. A value that
   exists but has no rows with the other filters now gives an empty table and a
   message, where some gave an error saying the value was unknown:

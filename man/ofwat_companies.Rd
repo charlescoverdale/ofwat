@@ -53,7 +53,7 @@ The register covers the companies that have price reviews of the kind in
 \code{\link[=ofwat_determinations]{ofwat_determinations()}}. It leaves out the smaller providers appointed
 through "new appointments and variations" (NAVs), and the companies that
 had merged into another before the PR24 cost models or the
-redeterminations covered here: \code{\link[=ofwat_company_events]{ofwat_company_events()}} has those.
+redeterminations covered here.
 
 Codes and legal names follow the company acronyms in Ofwat's PR24
 glossary, as listed by the CMA (\code{source_id}), and each company's type
@@ -71,6 +71,5 @@ ofwat_companies()[, c("code", "name", "type")]
 ofwat_companies("BRL", active = FALSE)[, c("code", "name", "successor")]
 }
 \seealso{
-\code{\link[=ofwat_company_events]{ofwat_company_events()}} for mergers and renames,
 \code{\link[=ofwat_determinations]{ofwat_determinations()}}, \code{\link[=ofwat_sources]{ofwat_sources()}}.
 }

@@ -11,7 +11,7 @@
 #' [ofwat_determinations()]. It leaves out the smaller providers appointed
 #' through "new appointments and variations" (NAVs), and the companies that
 #' had merged into another before the PR24 cost models or the
-#' redeterminations covered here: [ofwat_company_events()] has those.
+#' redeterminations covered here.
 #'
 #' Codes and legal names follow the company acronyms in Ofwat's PR24
 #' glossary, as listed by the CMA (`source_id`), and each company's type
@@ -52,8 +52,7 @@
 #'   \item{notes}{Sources of the area and owner, former names and caveats.}
 #' }
 #'
-#' @seealso [ofwat_company_events()] for mergers and renames,
-#'   [ofwat_determinations()], [ofwat_sources()].
+#' @seealso [ofwat_determinations()], [ofwat_sources()].
 #' @export
 #' @examples
 #' ofwat_companies()[, c("code", "name", "type")]

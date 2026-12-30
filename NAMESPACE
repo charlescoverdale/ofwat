@@ -2,7 +2,6 @@
 
 export(ofwat_benchmark)
 export(ofwat_companies)
-export(ofwat_company_events)
 export(ofwat_cost_panel)
 export(ofwat_determinations)
 export(ofwat_efficiency)

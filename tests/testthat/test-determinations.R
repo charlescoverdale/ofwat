@@ -109,6 +109,13 @@ test_that("the notes say where the delivery mechanism is counted", {
   expect_match(tx$notes[tx$company == "TMS"], "Includes the delivery mechanism (GBP 1183.7m", fixed = TRUE)
   expect_match(d$notes[d$metric %in% c("allowed_revenue", "average_bill")], "Excludes the delivery mechanism")
   expect_no_match(d$notes[d$metric == "totex_base"], "delivery mechanism")
+
+  # CMA, Volume 5: GBP 392.4m moved into the allowances (paragraph 9.9), about GBP
+  # 155m was left (footnote 464)
+  cma <- ofwat_determinations("PR24", "SRN", metric = "allowed_revenue", decided_by = "CMA")
+  cma <- cma[cma$price_control != "appointee", ]
+  expect_identical(nrow(cma), 5L)
+  expect_match(cma$notes, "about GBP 155m of totex).*About GBP 392m", fixed = FALSE)
 })
 
 test_that("an empty filter is an error", {

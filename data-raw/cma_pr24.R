@@ -125,7 +125,12 @@ build_cma_pr24 <- function() {
     r <- row_values(tr, "^Total(?=\\s+-?[0-9])", n = 5, fixed_label = FALSE)
     loc <- page_ref(paste0("Table ", ch, ".6"), r$page)
     keep <- !is.na(r$values)
-    rev_note <- if (code == "SRN") "Excludes Southern's delivery mechanism." else NA_character_
+    rev_note <- if (code == "SRN") {
+      paste("Excludes what is left of Southern's delivery mechanism (about GBP 155m of totex).",
+            "About GBP 392m had already moved from it into the allowances (paragraph 9.9; footnote 464).")
+    } else {
+      NA_character_
+    }
     out[[length(out) + 1]] <- det_row(
       "PR24", "CMA", "redetermination", code, controls[keep], "allowed_revenue",
       r$values[keep], "GBP m", pb_pr24, "2025-30", "cma_pr24_vol5",

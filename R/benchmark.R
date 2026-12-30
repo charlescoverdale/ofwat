@@ -42,7 +42,7 @@
 #'     years. A company's averages of the two are equal, so they are
 #'     collinear in the regression between companies, whose degrees of
 #'     freedom must be counted from its rank. Counting its columns moves the
-#'     coefficients by up to 3.4 percent, and `plm::plm()` (version 2.6-7)
+#'     coefficients by up to 18 percent, and `plm::plm()` (version 2.6-7)
 #'     stops with a singular matrix.
 #' }
 #'

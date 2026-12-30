@@ -174,8 +174,9 @@ w[, c("review", "decided_by", "company", "value", "basis")]
 ```
 
 A missing `company` means the return was not set for one company alone.
-Ofwat's then applies across the sector, and the CMA's to the companies that
-appealed. A code is a return set for that company. Compare the components
+Ofwat's is then the one for the sector, and the CMA's is for the companies that
+appealed. At PR14 and PR19 Ofwat gave a few companies a little more: `?ofwat_wacc`
+names them. A code is a return set for that company. Compare the components
 of the PR24 return:
 
 ```{r}

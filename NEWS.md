@@ -6,6 +6,12 @@ changed; some of what the package said about them was wrong.
 
 ## Corrections
 
+* The help and the README said that Ofwat's allowed return applies across the sector.
+  At PR14 four companies got more, and at PR19 two did. The help of `ofwat_wacc()` names
+  them, with the CMA's paragraphs. The figures in the table are right for the rest.
+* The help gave the asset beta as using notional gearing. It uses the gearing of the
+  listed companies it is estimated from.
+
 * PR24 totex for Southern Water and Thames Water includes the delivery mechanism
   for large schemes (GBP 537.7m and GBP 1,183.7m). The help said that it does not.
   Revenue and bills do leave it out.

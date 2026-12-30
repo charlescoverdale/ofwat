@@ -43,6 +43,8 @@ test_that("wholesale WACC equals appointee WACC plus the retail adjustment", {
 test_that("another company's name leads to the rows without one", {
   expect_message(w <- ofwat_wacc("PR24", company = "ANH"), "company = NA")
   expect_equal(nrow(w), 0)
+  # Portsmouth got more than the sector at PR19, so the rows without a name are not its own
+  expect_message(ofwat_wacc("PR19", company = "PRT"), "A few companies got more")
   expect_equal(unique(ofwat_wacc(company = "brl")$company), "BRL")
   expect_error(ofwat_wacc(company = "XXX"), "Unknown")
   expect_error(ofwat_wacc(component = "wacc"), "wacc_appointee")

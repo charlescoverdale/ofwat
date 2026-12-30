@@ -12,18 +12,29 @@
 #' numbers.
 #'
 #' Rows with `company = NA` are the values of a decision that names no
-#' single company. Ofwat's (PR14 to PR24) are for a notional company and
-#' apply across the sector; the CMA's apply only to the companies that sought
-#' the redetermination (four at PR19 and five at PR24, listed in `notes`).
+#' single company. Ofwat's (PR14 to PR24) are for a notional company, and
+#' apply to most of the sector (see below); the CMA's apply only to the
+#' companies that sought the redetermination (four at PR19 and five at PR24,
+#' listed in `notes`).
 #' Rows with a company code are values set for Bristol Water: its own cost of
 #' debt and the return that follows in the CMA's PR19 redetermination, and
-#' every value at PR09 and in the CMA's PR14 redetermination. Asking for another company returns no rows, because the values that apply
-#' to it are in the rows without one. The `retail_margin_adjustment` is signed so that `wacc_wholesale` equals
+#' every value at PR09 and in the CMA's PR14 redetermination. Asking for another company returns no rows, because the values set for
+#' the sector are in the rows without one. The `retail_margin_adjustment` is signed so that `wacc_wholesale` equals
 #' `wacc_appointee` plus the adjustment.
+#'
+#' **A few companies got more than the sector.** Those returns are not in the
+#' table. At PR14 the wholesale return was 3.7 percent for South West Water
+#' and Affinity Water, and 0.15 points above the 3.6 percent of the sector for
+#' Portsmouth Water and Sembcorp Bournemouth Water (CMA 2015, Bristol Water,
+#' paragraph 2.65). At PR19 Portsmouth Water and South Staffordshire Water got
+#' 0.33 points more on the cost of debt (CMA 2021, paragraphs 2.120 and 9.913).
+#' At PR24 Ofwat looked at claims from Portsmouth, South Staffordshire and South
+#' East Water: its allowed return appendix has the outcome.
 #'
 #' Betas follow the reports: `unlevered_beta` excludes the debt beta term,
 #' and `asset_beta` adds it (`unlevered_beta` plus `debt_beta` times
-#' notional gearing, up to rounding). Some reviews give only one of the two,
+#' the gearing of the listed companies it is estimated from,
+#' `comparator_gearing`, up to rounding). Some reviews give only one of the two,
 #' so compare like with like.
 #'
 #' In this version, Ofwat's own values appear as reported in CMA and
@@ -55,7 +66,7 @@
 ofwat_wacc <- function(review = NULL, component = NULL, decided_by = NULL,
                        company = NULL) {
   hint <- if (!is.null(company)) {
-    "Returns that apply to more than one company have {.code company = NA}."
+    c("Returns set for more than one company have {.code company = NA}. A few companies got more than those: see {.help ofwat_wacc}.")
   }
   x <- .ofwat_filter(
     .ofwat_read("wacc"),

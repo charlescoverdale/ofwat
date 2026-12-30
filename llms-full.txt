@@ -181,7 +181,7 @@ A data frame with one row per company, year and variable, and columns:
 - `year`: Financial year, for example `"2023-24"`.
 - `variable`: Variable name, following Ofwat's model labels. The prefix `ln` marks a log and the suffix `2` a squared log.
 - `role`: `"cost"` (a modelled base cost), `"driver"` (as it enters the models) or `"level"` (a logged driver in levels).
-- `description`: What the variable measures.
+- `description`: What the variable measures. Names that start with `ln` are logs, and `lnhh_t` is the log of the number of households, where `hh_t` is in thousands.
 - `value`: The value.
 - `unit`: Unit as the workbook gives it; `"log"` for logged drivers; `"nr"` covers counts and ratios.
 - `period`: `"actual"` or `"forecast"` (Ofwat's forecast).

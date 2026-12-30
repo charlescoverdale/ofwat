@@ -35,8 +35,9 @@ decides. Its decisions are included.
 
 Ofwat publishes the figures in PDF reports and large workbooks. `ofwat`
 has the main tables ready to use. Each row records the document it came
-from, and the page, table or cell. Older reviews use a different measure
-of inflation, so check the price base before you compare them.
+from, and most also the page, table or cell. Older reviews use a
+different measure of inflation, so check the price base before you
+compare them.
 
 ## How is this different from what already exists?
 
@@ -140,10 +141,11 @@ w[, c("review", "decided_by", "company", "value", "basis")]
 ```
 
 `company` is set where a value applies to one company. Where it is
-missing, Ofwat’s value applies across the sector and the CMA’s to the
-companies that appealed. Values are kept on the basis they were set:
-convert RPI-real to CPIH-real before comparing PR14 with PR19 (the
-[getting-started
+missing, Ofwat’s value is the one for the sector and the CMA’s is for
+the companies that appealed. At PR14 and PR19 Ofwat gave a few companies
+a little more: `?ofwat_wacc` names them. Values are kept on the basis
+they were set: convert RPI-real to CPIH-real before comparing PR14 with
+PR19 (the [getting-started
 vignette](https://charlescoverdale.github.io/ofwat/articles/ofwat.html)
 shows how).
 

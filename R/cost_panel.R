@@ -50,7 +50,9 @@
 #'     prefix `ln` marks a log and the suffix `2` a squared log.}
 #'   \item{role}{`"cost"` (a modelled base cost), `"driver"` (as it enters
 #'     the models) or `"level"` (a logged driver in levels).}
-#'   \item{description}{What the variable measures.}
+#'   \item{description}{What the variable measures. Names that start with
+#'     `ln` are logs, and `lnhh_t` is the log of the number of households,
+#'     where `hh_t` is in thousands.}
 #'   \item{value}{The value.}
 #'   \item{unit}{Unit as the workbook gives it; `"log"` for logged
 #'     drivers; `"nr"` covers counts and ratios.}

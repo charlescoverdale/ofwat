@@ -22,7 +22,6 @@ from the source documents, and every value records where it came from.
 | Function | Returns |
 |----|----|
 | [`ofwat_companies()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_companies.md) | The regulated companies, with Ofwat codes, type and owner |
-| [`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md) | Licence mergers, renames and acquisitions since 2000 |
 | [`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md) | Totex, allowed revenue, average bills and price limits |
 | [`ofwat_wacc()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_wacc.md) | The allowed return on capital and its components |
 | [`ofwat_cost_panel()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_cost_panel.md) | The panel behind Ofwat’s PR24 base cost models |
@@ -94,35 +93,6 @@ bristol <- ofwat_companies("BRL", active = FALSE)
 bristol[, c("code", "legal_name", "successor")]
 #>   code                                        legal_name successor
 #> 1  BRL South West Water Limited trading as Bristol Water       SWB
-```
-
-[`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md)
-dates each merger, so older data can be matched to today’s companies:
-
-``` r
-
-ev <- ofwat_company_events(event = "licence merger")
-ev[, c("date", "code", "companies")]
-#>         date     code
-#> 1 2000-04-01      ANH
-#> 2 2000-04-01      NES
-#> 3 2000-04-01      YKY
-#> 4 2000-10-01      AFW
-#> 5 2007-12-14      SEW
-#> 6 2012-07-27      AFW
-#> 7 2013-04-01      SSC
-#> 8 2016-04-01      SWB
-#> 9 2023-02-01 BRL; SWB
-#>                                                                                 companies
-#> 1                                    Hartlepool Water plc; Anglian Water Services Limited
-#> 2                                 Essex and Suffolk Water plc; Northumbrian Water Limited
-#> 3                           The York Waterworks Limited; Yorkshire Water Services Limited
-#> 4                                     North Surrey Water Limited; Three Valleys Water PLC
-#> 5                                        Mid Kent Water Limited; South East Water Limited
-#> 6 Veolia Water East Limited; Veolia Water Southeast Limited; Veolia Water Central Limited
-#> 7                                      Cambridge Water PLC; South Staffordshire Water PLC
-#> 8                                     Bournemouth Water Limited; South West Water Limited
-#> 9                                             Bristol Water plc; South West Water Limited
 ```
 
 ## Determinations: Ofwat and the CMA side by side
@@ -488,9 +458,9 @@ src[, c("source_id", "publisher", "published", "licence")]
 #> 14                           Open Government Licence v3.0
 ```
 
-Company facts carry their own source URLs (`company_url`, `owner_url`
-and, for events, `source_url`), and the date each owner was last
-confirmed (`owner_as_of`).
+Company facts carry their own source URLs (`company_url` and
+`owner_url`), and the date each owner was last confirmed
+(`owner_as_of`).
 
 ## Vintage and updates
 

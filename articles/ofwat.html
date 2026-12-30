@@ -91,30 +91,26 @@ it came from.</p>
 <td>The regulated companies, with Ofwat codes, type and owner</td>
 </tr>
 <tr class="even">
-<td><code><a href="../reference/ofwat_company_events.html">ofwat_company_events()</a></code></td>
-<td>Licence mergers, renames and acquisitions since 2000</td>
-</tr>
-<tr class="odd">
 <td><code><a href="../reference/ofwat_determinations.html">ofwat_determinations()</a></code></td>
 <td>Totex, allowed revenue, average bills and price limits</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/ofwat_wacc.html">ofwat_wacc()</a></code></td>
 <td>The allowed return on capital and its components</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/ofwat_cost_panel.html">ofwat_cost_panel()</a></code></td>
 <td>The panel behind Ofwat’s PR24 base cost models</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/ofwat_benchmark.html">ofwat_benchmark()</a></code></td>
 <td>The coefficients and weights of those models</td>
 </tr>
-<tr class="odd">
+<tr class="even">
 <td><code><a href="../reference/ofwat_efficiency.html">ofwat_efficiency()</a></code></td>
 <td>Efficiency scores and the catch-up benchmark</td>
 </tr>
-<tr class="even">
+<tr class="odd">
 <td><code><a href="../reference/ofwat_sources.html">ofwat_sources()</a></code></td>
 <td>The documents behind every value</td>
 </tr>
@@ -179,31 +175,6 @@ for totex at PR24, so it is kept as a former company:</p>
 <span><span class="va">bristol</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code"</span>, <span class="st">"legal_name"</span>, <span class="st">"successor"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   code                                        legal_name successor</span></span>
 <span><span class="co">#&gt; 1  BRL South West Water Limited trading as Bristol Water       SWB</span></span></code></pre></div>
-<p><code><a href="../reference/ofwat_company_events.html">ofwat_company_events()</a></code> dates each merger, so older data
-can be matched to today’s companies:</p>
-<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_company_events.html">ofwat_company_events</a></span><span class="op">(</span>event <span class="op">=</span> <span class="st">"licence merger"</span><span class="op">)</span></span>
-<span><span class="va">ev</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"code"</span>, <span class="st">"companies"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;         date     code</span></span>
-<span><span class="co">#&gt; 1 2000-04-01      ANH</span></span>
-<span><span class="co">#&gt; 2 2000-04-01      NES</span></span>
-<span><span class="co">#&gt; 3 2000-04-01      YKY</span></span>
-<span><span class="co">#&gt; 4 2000-10-01      AFW</span></span>
-<span><span class="co">#&gt; 5 2007-12-14      SEW</span></span>
-<span><span class="co">#&gt; 6 2012-07-27      AFW</span></span>
-<span><span class="co">#&gt; 7 2013-04-01      SSC</span></span>
-<span><span class="co">#&gt; 8 2016-04-01      SWB</span></span>
-<span><span class="co">#&gt; 9 2023-02-01 BRL; SWB</span></span>
-<span><span class="co">#&gt;                                                                                 companies</span></span>
-<span><span class="co">#&gt; 1                                    Hartlepool Water plc; Anglian Water Services Limited</span></span>
-<span><span class="co">#&gt; 2                                 Essex and Suffolk Water plc; Northumbrian Water Limited</span></span>
-<span><span class="co">#&gt; 3                           The York Waterworks Limited; Yorkshire Water Services Limited</span></span>
-<span><span class="co">#&gt; 4                                     North Surrey Water Limited; Three Valleys Water PLC</span></span>
-<span><span class="co">#&gt; 5                                        Mid Kent Water Limited; South East Water Limited</span></span>
-<span><span class="co">#&gt; 6 Veolia Water East Limited; Veolia Water Southeast Limited; Veolia Water Central Limited</span></span>
-<span><span class="co">#&gt; 7                                      Cambridge Water PLC; South Staffordshire Water PLC</span></span>
-<span><span class="co">#&gt; 8                                     Bournemouth Water Limited; South West Water Limited</span></span>
-<span><span class="co">#&gt; 9                                             Bristol Water plc; South West Water Limited</span></span></code></pre></div>
 </div>
 <div class="section level2">
 <h2 id="determinations-ofwat-and-the-cma-side-by-side">Determinations: Ofwat and the CMA side by side<a class="anchor" aria-label="anchor" href="#determinations-ofwat-and-the-cma-side-by-side"></a>
@@ -214,7 +185,7 @@ decision it belongs to. For the five companies that appealed PR24 there
 are three figures each: Ofwat’s final determination of December 2024,
 Ofwat’s determination as updated afterwards, and the CMA’s
 redetermination of March 2026.</p>
-<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb4"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">appellants</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"ANH"</span>, <span class="st">"NES"</span>, <span class="st">"SEW"</span>, <span class="st">"SRN"</span>, <span class="st">"WSX"</span><span class="op">)</span></span>
 <span><span class="va">rev</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_determinations.html">ofwat_determinations</a></span><span class="op">(</span><span class="st">"PR24"</span>, company <span class="op">=</span> <span class="va">appellants</span>,</span>
 <span>                            metric <span class="op">=</span> <span class="st">"allowed_revenue"</span><span class="op">)</span></span>
@@ -248,7 +219,7 @@ enhancement figures include “potential further funding” for schemes it
 moved into Ofwat’s gated processes: money released only if those schemes
 go ahead. That amount is a separate metric, so the confirmed change can
 be told apart:</p>
-<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb5"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">tx</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_determinations.html">ofwat_determinations</a></span><span class="op">(</span><span class="st">"PR24"</span>, metric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"totex_base"</span>, <span class="st">"totex_enhancement"</span>,</span>
 <span>                                              <span class="st">"totex_enhancement_gated"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co"># The CMA compared its figures with Ofwat's updated determination.</span></span>
@@ -280,7 +251,7 @@ allowed less than Ofwat had given it. On base costs alone the CMA
 allowed GBP 90m less.</p>
 <p>Ofwat’s own PR24 figures cover every company, by price control. Totex
 is after frontier shift and real price effects, in 2022-23 prices:</p>
-<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb6"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">d</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_determinations.html">ofwat_determinations</a></span><span class="op">(</span><span class="st">"PR24"</span>, decided_by <span class="op">=</span> <span class="st">"Ofwat"</span>,</span>
 <span>                          metric <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"totex"</span>, <span class="st">"allowed_revenue"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="va">d</span> <span class="op">&lt;-</span> <span class="va">d</span><span class="op">[</span><span class="va">d</span><span class="op">$</span><span class="va">stage</span> <span class="op">==</span> <span class="st">"final_determination"</span> <span class="op">&amp;</span> <span class="va">d</span><span class="op">$</span><span class="va">price_control</span> <span class="op">==</span> <span class="st">"appointee"</span>, <span class="op">]</span></span>
@@ -330,7 +301,7 @@ RPI terms, so convert before comparing across reviews.</p>
 and its components. Rates are decimals (0.042 is 4.2%). The
 <code>basis</code> column matters: up to PR14 Ofwat set the return in
 RPI-real terms, and from PR19 in CPIH-real terms.</p>
-<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_wacc.html">ofwat_wacc</a></span><span class="op">(</span>component <span class="op">=</span> <span class="st">"wacc_appointee"</span><span class="op">)</span></span>
 <span><span class="va">w</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"review"</span>, <span class="st">"decided_by"</span>, <span class="st">"company"</span>, <span class="st">"value"</span>, <span class="st">"basis"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;   review             decided_by company  value     basis</span></span>
@@ -349,7 +320,7 @@ for the companies that appealed. At PR14 and PR19 Ofwat gave a few
 companies a little more: <code><a href="../reference/ofwat_wacc.html">?ofwat_wacc</a></code> names them. A code is
 a return set for that company. Compare the components of the PR24
 return:</p>
-<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb8"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pr24</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_wacc.html">ofwat_wacc</a></span><span class="op">(</span><span class="st">"PR24"</span>, component <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cost_of_equity"</span>, <span class="st">"cost_of_debt"</span>,</span>
 <span>                                         <span class="st">"equity_beta"</span>, <span class="st">"notional_gearing"</span>,</span>
 <span>                                         <span class="st">"wacc_appointee"</span><span class="op">)</span><span class="op">)</span></span>
@@ -367,7 +338,7 @@ offset by a lower allowance for the cost of debt.</p>
 the Fisher relation with an assumed gap between RPI and CPIH inflation.
 The CMA’s PR19 report assumed CPIH of 2.0% and an RPI-CPI wedge of 0.9
 percentage points:</p>
-<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">to_cpih</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">r_rpi</span>, <span class="va">cpih</span> <span class="op">=</span> <span class="fl">0.02</span>, <span class="va">wedge</span> <span class="op">=</span> <span class="fl">0.009</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">r_rpi</span><span class="op">)</span> <span class="op">*</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cpih</span> <span class="op">+</span> <span class="va">wedge</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">cpih</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span></span>
 <span><span class="op">}</span></span>
@@ -387,7 +358,7 @@ companies from 2011-12 (2013-14 for retail).
 <code><a href="../reference/ofwat_cost_panel.html">ofwat_cost_panel()</a></code> returns that panel,
 <code><a href="../reference/ofwat_benchmark.html">ofwat_benchmark()</a></code> the coefficients of the 43 models, and
 <code><a href="../reference/ofwat_efficiency.html">ofwat_efficiency()</a></code> the efficiency scores they produce.</p>
-<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb10"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">b</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_benchmark.html">ofwat_benchmark</a></span><span class="op">(</span>model <span class="op">=</span> <span class="st">"WRP1"</span><span class="op">)</span></span>
 <span><span class="va">b</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"variable"</span>, <span class="st">"description"</span>, <span class="st">"coefficient"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                      variable                                                 description</span></span>
@@ -405,7 +376,7 @@ companies from 2011-12 (2013-14 for retail).
 <p>Each model is one of several in a cost group. Ofwat averages their
 predictions with <code>weight</code>, and then adds up the groups of an
 area with <code>group_weight</code>:</p>
-<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb11"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">m</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_benchmark.html">ofwat_benchmark</a></span><span class="op">(</span><span class="st">"water"</span><span class="op">)</span></span>
 <span><span class="va">m</span> <span class="op">&lt;-</span> <span class="va">m</span><span class="op">[</span><span class="op">!</span><span class="fu"><a href="https://rdrr.io/r/base/duplicated.html" class="external-link">duplicated</a></span><span class="op">(</span><span class="va">m</span><span class="op">$</span><span class="va">model</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cost_group"</span>, <span class="st">"group_weight"</span>, <span class="st">"model"</span>, <span class="st">"weight"</span>, <span class="st">"dependent"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">head</a></span><span class="op">(</span><span class="va">m</span>, <span class="fl">8</span><span class="op">)</span></span>
@@ -423,7 +394,7 @@ can be re-estimated: all 43 come out within 1e-4 of Ofwat’s
 coefficients. The help page of <code><a href="../reference/ofwat_benchmark.html">ofwat_benchmark()</a></code> describes
 the estimator. Costs are in GBP m at 2022-23 prices; drivers after
 2023-24 are Ofwat’s forecasts:</p>
-<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_cost_panel.html">ofwat_cost_panel</a></span><span class="op">(</span><span class="st">"water"</span>, company <span class="op">=</span> <span class="st">"ANH"</span>, period <span class="op">=</span> <span class="st">"actual"</span>,</span>
 <span>                      variable <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"realbotexwrp_plus"</span>, <span class="st">"properties"</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/stats/reshape.html" class="external-link">reshape</a></span><span class="op">(</span><span class="va">p</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"year"</span>, <span class="st">"variable"</span>, <span class="st">"value"</span><span class="op">)</span><span class="op">]</span>, idvar <span class="op">=</span> <span class="st">"year"</span>,</span>
@@ -446,7 +417,7 @@ the estimator. Costs are in GBP m at 2022-23 prices; drivers after
 <code>period</code>. Ofwat set the catch-up benchmark at the upper
 quartile of the triangulated scores, and multiplied every company’s
 modelled costs by it:</p>
-<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">e</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_efficiency.html">ofwat_efficiency</a></span><span class="op">(</span><span class="st">"water"</span>, catch_up <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">e</span> <span class="op">&lt;-</span> <span class="va">e</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/order.html" class="external-link">order</a></span><span class="op">(</span><span class="va">e</span><span class="op">$</span><span class="va">efficiency_score</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"company"</span>, <span class="st">"period"</span>, <span class="st">"efficiency_score"</span>, <span class="st">"benchmark"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">e</span><span class="op">$</span><span class="va">above_benchmark</span> <span class="op">&lt;-</span> <span class="va">e</span><span class="op">$</span><span class="va">efficiency_score</span> <span class="op">&gt;</span> <span class="va">e</span><span class="op">$</span><span class="va">benchmark</span></span>
@@ -476,7 +447,7 @@ modelled costs by it:</p>
 <p>Every determination and return carries a <code>source_id</code> and a
 <code>location</code>: the table, column and PDF page it was read
 from.</p>
-<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb14"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">x</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_determinations.html">ofwat_determinations</a></span><span class="op">(</span><span class="st">"PR24"</span>, company <span class="op">=</span> <span class="st">"SRN"</span>, metric <span class="op">=</span> <span class="st">"totex"</span>,</span>
 <span>                          decided_by <span class="op">=</span> <span class="st">"CMA"</span><span class="op">)</span></span>
 <span><span class="va">x</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"value"</span>, <span class="st">"unit"</span>, <span class="st">"price_base"</span>, <span class="st">"source_id"</span>, <span class="st">"location"</span><span class="op">)</span><span class="op">]</span></span>
@@ -487,7 +458,7 @@ from.</p>
 <p><code><a href="../reference/ofwat_sources.html">ofwat_sources()</a></code> describes each document, with its URL,
 publication date, the date it was retrieved, its licence and a SHA-256
 checksum of the file the values were read from:</p>
-<div class="sourceCode" id="cb16"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb15"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">src</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_sources.html">ofwat_sources</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="va">src</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"source_id"</span>, <span class="st">"publisher"</span>, <span class="st">"published"</span>, <span class="st">"licence"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="co">#&gt;                        source_id                         publisher  published</span></span>
@@ -520,9 +491,9 @@ checksum of the file the values were read from:</p>
 <span><span class="co">#&gt; 12                           Open Government Licence v3.0</span></span>
 <span><span class="co">#&gt; 13                           Open Government Licence v3.0</span></span>
 <span><span class="co">#&gt; 14                           Open Government Licence v3.0</span></span></code></pre></div>
-<p>Company facts carry their own source URLs (<code>company_url</code>,
-<code>owner_url</code> and, for events, <code>source_url</code>), and
-the date each owner was last confirmed (<code>owner_as_of</code>).</p>
+<p>Company facts carry their own source URLs (<code>company_url</code>
+and <code>owner_url</code>), and the date each owner was last confirmed
+(<code>owner_as_of</code>).</p>
 </div>
 <div class="section level2">
 <h2 id="vintage-and-updates">Vintage and updates<a class="anchor" aria-label="anchor" href="#vintage-and-updates"></a>

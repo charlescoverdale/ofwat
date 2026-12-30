@@ -8,9 +8,6 @@ sewerage companies of England and Wales.
 - [`ofwat_companies()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_companies.md):
   the regulated companies, their Ofwat codes and types.
 
-- [`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md):
-  mergers, renames and acquisitions among them.
-
 - [`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md):
   headline values from price determinations and redeterminations.
 

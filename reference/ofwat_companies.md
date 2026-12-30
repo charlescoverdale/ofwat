@@ -102,9 +102,7 @@ The register covers the companies that have price reviews of the kind in
 [`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md).
 It leaves out the smaller providers appointed through "new appointments
 and variations" (NAVs), and the companies that had merged into another
-before the PR24 cost models or the redeterminations covered here:
-[`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md)
-has those.
+before the PR24 cost models or the redeterminations covered here.
 
 Codes and legal names follow the company acronyms in Ofwat's PR24
 glossary, as listed by the CMA (`source_id`), and each company's type is
@@ -117,8 +115,6 @@ with the document in `owner_url`. Ownership changes, so check
 
 ## See also
 
-[`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md)
-for mergers and renames,
 [`ofwat_determinations()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_determinations.md),
 [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md).
 

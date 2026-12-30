@@ -14,7 +14,7 @@ and
 carries a `source_id` that matches this table; determinations, allowed
 returns, coefficients and efficiency scores also carry a `location`
 naming the table, row, column and page, or the sheet and column of a
-workbook. Company facts and events carry their own source URLs.
+workbook. Company facts carry their own source URLs.
 
 ## Usage
 

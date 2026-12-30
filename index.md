@@ -179,16 +179,14 @@ src[src$source_id == d$source_id, c("title", "published")]
 
 ``` r
 
-ofwat_company_events(code = "BRL")[, c("date", "event", "code")]
-#>         date          event     code
-#> 1 2021-06-03    acquisition      BRL
-#> 2 2023-02-01 licence merger BRL; SWB
+ofwat_companies("BRL", active = FALSE)[, c("code", "name", "successor")]
+#>   code          name successor
+#> 1  BRL Bristol Water       SWB
 ```
 
 Pennon bought Bristol Water in 2021 and moved its business into South
-West Water in 2023. `ofwat_companies(active = FALSE)` keeps `BRL` with
-`SWB` as its successor, so the PR09 to PR19 determinations still match a
-company.
+West Water in 2023. The register keeps `BRL` with `SWB` as its
+successor, so the PR09 to PR19 determinations still match a company.
 
 ## Functions
 
@@ -212,7 +210,6 @@ company.
 | Function | What it gives |
 |----|----|
 | [`ofwat_companies()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_companies.md) | The 16 regional companies, and Bristol Water: codes, legal names, region and owner |
-| [`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md) | Mergers, new names and takeovers by the owner of another water company, since 2000 |
 | [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md) | The document behind every figure, with its address, date and licence |
 
 ### Good to know

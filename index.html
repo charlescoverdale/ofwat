@@ -10,8 +10,8 @@
 <script src="deps/bootstrap-5.3.8/bootstrap.bundle.min.js"></script><link href="deps/font-awesome-6.5.2/css/all.min.css" rel="stylesheet">
 <link href="deps/font-awesome-6.5.2/css/v4-shims.min.css" rel="stylesheet">
 <script src="deps/headroom-0.11.0/headroom.min.js"></script><script src="deps/headroom-0.11.0/jQuery.headroom.min.js"></script><script src="deps/bootstrap-toc-1.0.1/bootstrap-toc.min.js"></script><script src="deps/clipboard.js-2.0.11/clipboard.min.js"></script><script src="deps/search-1.0.0/autocomplete.jquery.min.js"></script><script src="deps/search-1.0.0/fuse.min.js"></script><script src="deps/search-1.0.0/mark.min.js"></script><!-- pkgdown --><script src="pkgdown.js"></script><meta property="og:title" content="Curated Price Control Data for Water Companies in England and Wales">
-<meta name="description" content="Curated, sourced data on the economic regulation of the water and sewerage companies of England and Wales by the Water Services Regulation Authority (Ofwat). Provides a register of the regulated companies with their Ofwat company codes and corporate history, headline values from price review determinations (totex allowances, allowed revenue and average bills) including redeterminations by the Competition and Markets Authority and the former Competition Commission, the components of the allowed return on capital with the price basis in which each was set, and the panel data, coefficients and efficiency scores of the base cost models in the final determinations of the 2024 price review by Ofwat. Every value is a dated snapshot that records its source document, table and retrieval date. Nothing is downloaded at run time.">
-<meta property="og:description" content="Curated, sourced data on the economic regulation of the water and sewerage companies of England and Wales by the Water Services Regulation Authority (Ofwat). Provides a register of the regulated companies with their Ofwat company codes and corporate history, headline values from price review determinations (totex allowances, allowed revenue and average bills) including redeterminations by the Competition and Markets Authority and the former Competition Commission, the components of the allowed return on capital with the price basis in which each was set, and the panel data, coefficients and efficiency scores of the base cost models in the final determinations of the 2024 price review by Ofwat. Every value is a dated snapshot that records its source document, table and retrieval date. Nothing is downloaded at run time.">
+<meta name="description" content="Curated, sourced data on the economic regulation of the water and sewerage companies of England and Wales by the Water Services Regulation Authority (Ofwat). Provides a register of the regulated companies with their Ofwat company codes and owners, headline values from price review determinations (totex allowances, allowed revenue and average bills) including redeterminations by the Competition and Markets Authority and the former Competition Commission, the components of the allowed return on capital with the price basis in which each was set, and the panel data, coefficients and efficiency scores of the base cost models in the final determinations of the 2024 price review by Ofwat. Every value is a dated snapshot that records its source document, table and retrieval date. Nothing is downloaded at run time.">
+<meta property="og:description" content="Curated, sourced data on the economic regulation of the water and sewerage companies of England and Wales by the Water Services Regulation Authority (Ofwat). Provides a register of the regulated companies with their Ofwat company codes and owners, headline values from price review determinations (totex allowances, allowed revenue and average bills) including redeterminations by the Competition and Markets Authority and the former Competition Commission, the components of the allowed return on capital with the price basis in which each was set, and the panel data, coefficients and efficiency scores of the base cost models in the final determinations of the 2024 price review by Ofwat. Every value is a dated snapshot that records its source document, table and retrieval date. Nothing is downloaded at run time.">
 </head>
 <body>
     <a href="#main" class="visually-hidden-focusable">Skip to contents</a>
@@ -167,11 +167,10 @@
 <h3 id="id_5-what-happened-to-a-company-that-has-gone">5. What happened to a company that has gone?<a class="anchor" aria-label="anchor" href="#id_5-what-happened-to-a-company-that-has-gone"></a>
 </h3>
 <div class="sourceCode" id="cb7"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="reference/ofwat_company_events.html">ofwat_company_events</a></span><span class="op">(</span>code <span class="op">=</span> <span class="st">"BRL"</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"date"</span>, <span class="st">"event"</span>, <span class="st">"code"</span><span class="op">)</span><span class="op">]</span></span>
-<span><span class="co">#&gt;         date          event     code</span></span>
-<span><span class="co">#&gt; 1 2021-06-03    acquisition      BRL</span></span>
-<span><span class="co">#&gt; 2 2023-02-01 licence merger BRL; SWB</span></span></code></pre></div>
-<p>Pennon bought Bristol Water in 2021 and moved its business into South West Water in 2023. <code>ofwat_companies(active = FALSE)</code> keeps <code>BRL</code> with <code>SWB</code> as its successor, so the PR09 to PR19 determinations still match a company.</p>
+<code class="sourceCode R"><span><span class="fu"><a href="reference/ofwat_companies.html">ofwat_companies</a></span><span class="op">(</span><span class="st">"BRL"</span>, active <span class="op">=</span> <span class="cn">FALSE</span><span class="op">)</span><span class="op">[</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"code"</span>, <span class="st">"name"</span>, <span class="st">"successor"</span><span class="op">)</span><span class="op">]</span></span>
+<span><span class="co">#&gt;   code          name successor</span></span>
+<span><span class="co">#&gt; 1  BRL Bristol Water       SWB</span></span></code></pre></div>
+<p>Pennon bought Bristol Water in 2021 and moved its business into South West Water in 2023. The register keeps <code>BRL</code> with <code>SWB</code> as its successor, so the PR09 to PR19 determinations still match a company.</p>
 </div>
 </div>
 <div class="section level2">
@@ -245,10 +244,6 @@
 <tr>
 <td><code><a href="reference/ofwat_companies.html">ofwat_companies()</a></code></td>
 <td>The 16 regional companies, and Bristol Water: codes, legal names, region and owner</td>
-</tr>
-<tr>
-<td><code><a href="reference/ofwat_company_events.html">ofwat_company_events()</a></code></td>
-<td>Mergers, new names and takeovers by the owner of another water company, since 2000</td>
 </tr>
 <tr>
 <td><code><a href="reference/ofwat_sources.html">ofwat_sources()</a></code></td>

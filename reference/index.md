@@ -2,12 +2,10 @@
 
 ## Companies
 
-The water companies of England and Wales and how they came to be
+The water companies of England and Wales
 
 - [`ofwat_companies()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_companies.md)
   : Regulated water companies of England and Wales
-- [`ofwat_company_events()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_company_events.md)
-  : Mergers, renames and acquisitions among the water companies
 
 ## Price determinations
 

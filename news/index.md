@@ -18,9 +18,9 @@ have not changed; some of what the package said about them was wrong.
 ### Corrections
 
 - The notes on the CMA’s revenue for Southern Water say how much of the
-  delivery mechanism it leaves out: about GBP 155m of totex. They did
-  not say that about GBP 392m had already moved into the allowances. No
-  figure has changed.
+  delivery mechanism it leaves out: about GBP 155m of totex, which would
+  add about GBP 14m to revenue. They did not say that about GBP 392m had
+  already moved into the allowances. No figure has changed.
 
 - The help of
   [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)

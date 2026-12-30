@@ -127,7 +127,8 @@ build_cma_pr24 <- function() {
     keep <- !is.na(r$values)
     rev_note <- if (code == "SRN") {
       paste("Excludes what is left of Southern's delivery mechanism (about GBP 155m of totex).",
-            "About GBP 392m had already moved from it into the allowances (paragraph 9.9; footnote 464).")
+            "About GBP 392m had already moved from it into the allowances (paragraph 9.9; footnote 464).",
+            "The rest would add about GBP 14m to wholesale revenue (paragraph 13.33).")
     } else {
       NA_character_
     }

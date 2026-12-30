@@ -12,8 +12,9 @@ changed; some of what the package said about them was wrong.
 ## Corrections
 
 * The notes on the CMA's revenue for Southern Water say how much of the delivery mechanism
-  it leaves out: about GBP 155m of totex. They did not say that about GBP 392m had already
-  moved into the allowances. No figure has changed.
+  it leaves out: about GBP 155m of totex, which would add about GBP 14m to revenue. They
+  did not say that about GBP 392m had already moved into the allowances. No figure has
+  changed.
 * The help of `ofwat_benchmark()` said that counting columns instead of the rank moves the
   coefficients by up to 3.4 percent. It is up to 18 percent: the largest move is in the
   intercept of model RTC4.

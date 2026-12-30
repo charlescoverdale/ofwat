@@ -111,11 +111,11 @@ test_that("the notes say where the delivery mechanism is counted", {
   expect_no_match(d$notes[d$metric == "totex_base"], "delivery mechanism")
 
   # CMA, Volume 5: GBP 392.4m moved into the allowances (paragraph 9.9), about GBP
-  # 155m was left (footnote 464)
+  # 155m was left (footnote 464), which would add GBP 14m to revenue (paragraph 13.33)
   cma <- ofwat_determinations("PR24", "SRN", metric = "allowed_revenue", decided_by = "CMA")
   cma <- cma[cma$price_control != "appointee", ]
   expect_identical(nrow(cma), 5L)
-  expect_match(cma$notes, "about GBP 155m of totex).*About GBP 392m", fixed = FALSE)
+  expect_match(cma$notes, "about GBP 155m of totex\\).*About GBP 392m.*about GBP 14m")
 })
 
 test_that("an empty filter is an error", {

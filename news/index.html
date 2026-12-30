@@ -39,7 +39,9 @@
 <p>Every bundled table was checked again against its source. The figures in <code><a href="../reference/ofwat_determinations.html">ofwat_determinations()</a></code>, <code><a href="../reference/ofwat_wacc.html">ofwat_wacc()</a></code> and <code><a href="../reference/ofwat_cost_panel.html">ofwat_cost_panel()</a></code> have not changed; some of what the package said about them was wrong.</p>
 <div class="section level3">
 <h3 id="corrections-development-version">Corrections<a class="anchor" aria-label="anchor" href="#corrections-development-version"></a></h3>
-<ul><li><p>PR24 totex for Southern Water and Thames Water includes the delivery mechanism for large schemes (GBP 537.7m and GBP 1,183.7m). The help said that it does not. Revenue and bills do leave it out.</p></li>
+<ul><li><p>The help and the README said that Ofwat’s allowed return applies across the sector. At PR14 four companies got more, and at PR19 two did. The help of <code><a href="../reference/ofwat_wacc.html">ofwat_wacc()</a></code> names them, with the CMA’s paragraphs. The figures in the table are right for the rest.</p></li>
+<li><p>The help gave the asset beta as using notional gearing. It uses the gearing of the listed companies it is estimated from.</p></li>
+<li><p>PR24 totex for Southern Water and Thames Water includes the delivery mechanism for large schemes (GBP 537.7m and GBP 1,183.7m). The help said that it does not. Revenue and bills do leave it out.</p></li>
 <li><p>Bristol Water’s PR24 revenue for its two wholesale water controls is now under <code>"BRL"</code>. It was under <code>"SWB"</code> as <code>"additional_control_1"</code> and <code>"additional_control_2"</code>, with a note that no figure for Bristol exists. South West Water’s own water controls were marked as including Bristol; they do not.</p></li>
 <li><p>Thames Water’s <code>"additional_control_1"</code> is now <code>"thames_tideway_tunnel"</code>.</p></li>
 <li><p>An empty filter, such as <code>company = character(0)</code>, is an error.</p></li>

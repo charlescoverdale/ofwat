@@ -61,7 +61,9 @@ A data frame with one row per company, year and variable, and columns:
 
 - description:
 
-  What the variable measures.
+  What the variable measures. Names that start with `ln` are logs, and
+  `lnhh_t` is the log of the number of households, where `hh_t` is in
+  thousands.
 
 - value:
 

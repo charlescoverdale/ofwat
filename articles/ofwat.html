@@ -344,9 +344,11 @@ RPI-real terms, and from PR19 in CPIH-real terms.</p>
 <span><span class="co">#&gt; 8   PR09 Competition Commission     BRL 0.0500  RPI-real</span></span>
 <span><span class="co">#&gt; 9   PR09                  Ofwat     BRL 0.0550  RPI-real</span></span></code></pre></div>
 <p>A missing <code>company</code> means the return was not set for one
-company alone. Ofwat’s then applies across the sector, and the CMA’s to
-the companies that appealed. A code is a return set for that company.
-Compare the components of the PR24 return:</p>
+company alone. Ofwat’s is then the one for the sector, and the CMA’s is
+for the companies that appealed. At PR14 and PR19 Ofwat gave a few
+companies a little more: <code><a href="../reference/ofwat_wacc.html">?ofwat_wacc</a></code> names them. A code is
+a return set for that company. Compare the components of the PR24
+return:</p>
 <div class="sourceCode" id="cb9"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pr24</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/ofwat_wacc.html">ofwat_wacc</a></span><span class="op">(</span><span class="st">"PR24"</span>, component <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"cost_of_equity"</span>, <span class="st">"cost_of_debt"</span>,</span>
 <span>                                         <span class="st">"equity_beta"</span>, <span class="st">"notional_gearing"</span>,</span>

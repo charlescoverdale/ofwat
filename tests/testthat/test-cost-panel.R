@@ -2,7 +2,7 @@ test_that("ofwat_cost_panel returns the documented columns", {
   p <- ofwat_cost_panel()
   expect_s3_class(p, "data.frame")
   expect_named(p, c("area", "company", "year", "variable", "role", "description",
-                    "value", "unit", "period", "source_id"))
+                    "value", "unit", "period", "source_id", "location"))
   expect_setequal(unique(p$area), c("water", "wastewater", "bioresources", "retail"))
   expect_true(all(p$role %in% c("cost", "driver", "level")))
   expect_true(all(p$period %in% c("actual", "forecast")))

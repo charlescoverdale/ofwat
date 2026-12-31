@@ -35,7 +35,7 @@ decides. Its decisions are included.
 
 Ofwat publishes the figures in PDF reports and large workbooks. `ofwat`
 has the main tables ready to use. Each row records the document it came
-from, and most tables also give the page, table or cell. Older reviews
+from, and every figure also has its page, table or sheet. Older reviews
 use a different measure of inflation, so check the price base before you
 compare them.
 

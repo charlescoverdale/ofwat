@@ -5,11 +5,10 @@
 #' licence and SHA-256 checksum of the file the values were taken from.
 #' Each data row in [ofwat_determinations()], [ofwat_wacc()],
 #' [ofwat_companies()], [ofwat_cost_panel()], [ofwat_benchmark()] and
-#' [ofwat_efficiency()] carries a `source_id` that matches this table;
-#' determinations, allowed returns, coefficients and efficiency scores also
-#' carry a `location` naming the table, row, column and page, or the sheet
-#' and column of a workbook. Company facts carry their own source
-#' URLs.
+#' [ofwat_efficiency()] carries a `source_id` that matches this table. All but
+#' the companies also carry a `location`: the table, row, column and page, or
+#' the sheet of a workbook, with the column except in the cost panel. Company
+#' facts carry their own source URLs.
 #'
 #' The data are curated snapshots, rebuilt by hand when sources change.
 #' The `retrieved` date is the vintage of each document.

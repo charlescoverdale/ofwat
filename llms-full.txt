@@ -145,6 +145,7 @@ A data frame with one row per company, year and variable, and columns:
 - `unit`: Unit as the workbook gives it; `"log"` for logged drivers; `"nr"` covers counts and ratios.
 - `period`: `"actual"` or `"forecast"` (Ofwat's forecast).
 - `source_id`: Workbook identifier; see `ofwat_sources()`.
+- `location`: The sheet of the workbook.
 
 **Example**
 
@@ -270,7 +271,7 @@ e[order(e$efficiency_score), c("company", "efficiency_score", "benchmark")]
 
 **Provenance of the bundled data**
 
-Returns one row per source document used by the package: publisher, title, publication date, download URL, file name, retrieval date, licence and SHA-256 checksum of the file the values were taken from. Each data row in `ofwat_determinations()`, `ofwat_wacc()`, `ofwat_companies()`, `ofwat_cost_panel()`, `ofwat_benchmark()` and `ofwat_efficiency()` carries a `source_id` that matches this table; determinations, allowed returns, coefficients and efficiency scores also carry a `location` naming the table, row, column and page, or the sheet and column of a workbook. Company facts carry their own source URLs.
+Returns one row per source document used by the package: publisher, title, publication date, download URL, file name, retrieval date, licence and SHA-256 checksum of the file the values were taken from. Each data row in `ofwat_determinations()`, `ofwat_wacc()`, `ofwat_companies()`, `ofwat_cost_panel()`, `ofwat_benchmark()` and `ofwat_efficiency()` carries a `source_id` that matches this table. All but the companies also carry a `location`: the table, row, column and page, or the sheet of a workbook, with the column except in the cost panel. Company facts carry their own source URLs.
 
 **Usage**
 

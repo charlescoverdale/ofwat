@@ -58,6 +58,7 @@
 #'     drivers; `"nr"` covers counts and ratios.}
 #'   \item{period}{`"actual"` or `"forecast"` (Ofwat's forecast).}
 #'   \item{source_id}{Workbook identifier; see [ofwat_sources()].}
+#'   \item{location}{The sheet of the workbook.}
 #' }
 #'
 #' @family cost assessment
@@ -84,8 +85,9 @@ ofwat_cost_panel <- function(area = NULL, company = NULL, variable = NULL,
   x$description <- v$description[i]
   x$unit <- v$unit[i]
   x$source_id <- v$source_id[i]
+  x$location <- v$location[i]
   x <- x[, c("area", "company", "year", "variable", "role", "description",
-             "value", "unit", "period", "source_id")]
+             "value", "unit", "period", "source_id", "location")]
   .ofwat_tidy(x)
 }
 

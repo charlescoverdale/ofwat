@@ -22,11 +22,10 @@ title, publication date, download URL, file name, retrieval date,
 licence and SHA-256 checksum of the file the values were taken from.
 Each data row in \code{\link[=ofwat_determinations]{ofwat_determinations()}}, \code{\link[=ofwat_wacc]{ofwat_wacc()}},
 \code{\link[=ofwat_companies]{ofwat_companies()}}, \code{\link[=ofwat_cost_panel]{ofwat_cost_panel()}}, \code{\link[=ofwat_benchmark]{ofwat_benchmark()}} and
-\code{\link[=ofwat_efficiency]{ofwat_efficiency()}} carries a \code{source_id} that matches this table;
-determinations, allowed returns, coefficients and efficiency scores also
-carry a \code{location} naming the table, row, column and page, or the sheet
-and column of a workbook. Company facts carry their own source
-URLs.
+\code{\link[=ofwat_efficiency]{ofwat_efficiency()}} carries a \code{source_id} that matches this table. All but
+the companies also carry a \code{location}: the table, row, column and page, or
+the sheet of a workbook, with the column except in the cost panel. Company
+facts carry their own source URLs.
 }
 \details{
 The data are curated snapshots, rebuilt by hand when sources change.

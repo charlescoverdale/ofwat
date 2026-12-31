@@ -36,6 +36,7 @@ where \code{hh_t} is in thousands.}
 drivers; \code{"nr"} covers counts and ratios.}
 \item{period}{\code{"actual"} or \code{"forecast"} (Ofwat's forecast).}
 \item{source_id}{Workbook identifier; see \code{\link[=ofwat_sources]{ofwat_sources()}}.}
+\item{location}{The sheet of the workbook.}
 }
 }
 \description{

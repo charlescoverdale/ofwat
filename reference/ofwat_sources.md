@@ -11,10 +11,10 @@ Each data row in
 [`ofwat_benchmark()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_benchmark.md)
 and
 [`ofwat_efficiency()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_efficiency.md)
-carries a `source_id` that matches this table; determinations, allowed
-returns, coefficients and efficiency scores also carry a `location`
-naming the table, row, column and page, or the sheet and column of a
-workbook. Company facts carry their own source URLs.
+carries a `source_id` that matches this table. All but the companies
+also carry a `location`: the table, row, column and page, or the sheet
+of a workbook, with the column except in the cost panel. Company facts
+carry their own source URLs.
 
 ## Usage
 

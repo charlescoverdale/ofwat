@@ -83,6 +83,10 @@ A data frame with one row per company, year and variable, and columns:
   Workbook identifier; see
   [`ofwat_sources()`](https://charlescoverdale.github.io/ofwat/reference/ofwat_sources.md).
 
+- location:
+
+  The sheet of the workbook.
+
 ## Details
 
 The values come from the "model 3" workbooks Ofwat published with its
